@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  Languages,
   LogOut,
   Mail,
   Moon,
@@ -17,8 +16,6 @@ export const SettingsPage: React.FC = () => {
   const {
     theme,
     setTheme,
-    language,
-    setLanguage,
     hideAmounts,
     setHideAmounts,
     profile,
@@ -61,40 +58,6 @@ export const SettingsPage: React.FC = () => {
           >
             <Sun className="h-4 w-4" />
             <span>{t('settings.dayMode')}</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Language */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#111827]">
-        <div className="mb-3 flex items-center gap-2">
-          <Languages className="h-4 w-4 text-teal-600 dark:text-teal-400" />
-          <h2 className="text-sm font-bold text-slate-900 dark:text-white">
-            {t('settings.language')}
-          </h2>
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <button
-            type="button"
-            onClick={() => setLanguage('en')}
-            className={`min-h-[48px] rounded-xl border p-3 text-sm font-semibold ${
-              language === 'en'
-                ? 'border-teal-500 bg-teal-500/15 text-teal-700 dark:text-teal-300'
-                : 'border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-400'
-            }`}
-          >
-            English
-          </button>
-          <button
-            type="button"
-            onClick={() => setLanguage('ta')}
-            className={`min-h-[48px] rounded-xl border p-3 text-sm font-semibold ${
-              language === 'ta'
-                ? 'border-teal-500 bg-teal-500/15 text-teal-700 dark:text-teal-300'
-                : 'border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-400'
-            }`}
-          >
-            தமிழ் (Tamil)
           </button>
         </div>
       </div>

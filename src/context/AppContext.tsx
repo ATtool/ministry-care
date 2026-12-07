@@ -125,13 +125,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return 'dark';
     }
   });
-  const [language, setLanguageState] = useState<LanguageCode>(() => {
-    try {
-      return localStorage.getItem('mc_language') === 'ta' ? 'ta' : 'en';
-    } catch {
-      return 'en';
-    }
-  });
+  const [language, setLanguageState] = useState<LanguageCode>('en');
   const [hideAmounts, setHideAmountsState] = useState(false);
 
   const [isOnline, setIsOnline] = useState<boolean>(
@@ -224,10 +218,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           setProfile(prof);
           setThemeState(prof.theme || 'dark');
           applyThemeToDOM(prof.theme || 'dark');
-          setLanguageState(prof.language || 'en');
-          i18n.changeLanguage(prof.language || 'en');
+          setLanguageState('en');
+          i18n.changeLanguage('en');
           try {
-            localStorage.setItem('mc_language', prof.language || 'en');
+            localStorage.setItem('mc_language', 'en');
           } catch {
             // ignore
           }

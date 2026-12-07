@@ -18,8 +18,6 @@ export const OnboardingPage: React.FC = () => {
   const {
     firebaseUser,
     profile,
-    language,
-    setLanguage,
     pendingInvites,
     pendingIncomingTransfers,
     refreshIncomingInvites,
@@ -108,31 +106,6 @@ export const OnboardingPage: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900">
-              <button
-                type="button"
-                onClick={() => setLanguage('en')}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
-                  language === 'en'
-                    ? 'bg-teal-600 text-white dark:bg-teal-500 dark:text-slate-950'
-                    : 'text-slate-600 dark:text-slate-400'
-                }`}
-              >
-                English
-              </button>
-              <button
-                type="button"
-                onClick={() => setLanguage('ta')}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
-                  language === 'ta'
-                    ? 'bg-teal-600 text-white dark:bg-teal-500 dark:text-slate-950'
-                    : 'text-slate-600 dark:text-slate-400'
-                }`}
-              >
-                தமிழ்
-              </button>
-            </div>
-
             <button
               type="button"
               onClick={signOut}

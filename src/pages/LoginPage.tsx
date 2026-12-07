@@ -5,7 +5,7 @@ import { useApp } from '../context/AppContext';
 
 export const LoginPage: React.FC = () => {
   const { t } = useTranslation();
-  const { signIn, theme, setTheme, language, setLanguage } = useApp();
+  const { signIn, theme, setTheme } = useApp();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -23,33 +23,8 @@ export const LoginPage: React.FC = () => {
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-[#F8FAFC] px-4 py-8 text-[#0F172A] dark:bg-[#0B1120] dark:text-[#F8FAFC]">
-      {/* Top quick toggles */}
-      <div className="mb-6 flex w-full max-w-md items-center justify-between">
-        <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900">
-          <button
-            type="button"
-            onClick={() => setLanguage('en')}
-            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-              language === 'en'
-                ? 'bg-teal-600 text-white dark:bg-teal-500 dark:text-slate-950'
-                : 'text-slate-600 dark:text-slate-400'
-            }`}
-          >
-            English
-          </button>
-          <button
-            type="button"
-            onClick={() => setLanguage('ta')}
-            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-              language === 'ta'
-                ? 'bg-teal-600 text-white dark:bg-teal-500 dark:text-slate-950'
-                : 'text-slate-600 dark:text-slate-400'
-            }`}
-          >
-            தமிழ்
-          </button>
-        </div>
-
+      {/* Top quick theme toggle */}
+      <div className="mb-6 flex w-full max-w-md items-center justify-end">
         <button
           type="button"
           onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}

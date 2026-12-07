@@ -1,4 +1,4 @@
-export type LanguageCode = 'en' | 'ta';
+export type LanguageCode = 'en';
 export type ThemeMode = 'dark' | 'light';
 
 export type DayOfWeek =
