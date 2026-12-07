@@ -1,0 +1,880 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: {uid} (Firebase Auth UID)
+    // Fields:
+    //   - uid: string (optional/immutable if present, must match {uid})
+    //   - email: string (optional, max 254 chars)
+    //   - display_name / name: string (optional, max 120 chars)
+    //   - preferred_language: string (optional, max 20 chars)
+    //   - photo_url: string (optional, max 500 chars)
+    //   - created_at: timestamp | string (optional, immutable on update)
+    //   - updated_at: timestamp | string (optional)
+    //
+    // Subcollection: users/{uid}/past_churches
+    // Document ID: {archiveId} (Frozen Read-Only Snapshot)
+    // Fields:
+    //   - original_church_id: string (required when created by incoming pastor, max 128 chars)
+    //   - transfer_code: string (required when created by incoming pastor, max 128 chars)
+    //   - church_name / name: string (optional, max 150 chars)
+    //   - archived_at / created_at: timestamp | string (optional)
+    //   [Strictly immutable: update and delete denied]
+    //
+    // Collection: churches
+    // Document ID: {churchId}
+    // Fields:
+    //   - owner_uid: string (required, max 128 chars; immutable except verified transfer acceptance)
+    //   - owner_email: string (optional, max 254 chars)
+    //   - owner_name / pastor_name: string (optional, max 120 chars)
+    //   - name: string (required, 1..150 chars)
+    //   - manager_uids: list<string> (optional/recommended list, max 100 items)
+    //   - transfer_history: list<map> (optional, max 200 items)
+    //   - pending_transfer_to_email: string | null (optional, max 254 chars)
+    //   - pending_transfer_code: string | null (optional, max 128 chars)
+    //   - last_invite_code: string | null (optional, max 128 chars)
+    //   - summary_cache: map (optional, max 30 keys)
+    //   - address / location / denomination / notes: string (optional, bounded)
+    //   - created_at: timestamp | string (optional, immutable on update)
+    //   - updated_at: timestamp | string (optional)
+    //
+    // Subcollection: churches/{churchId}/managers
+    // Document ID: {managerUid}
+    // Fields:
+    //   - uid: string (required on self-accept, immutable if present, matches {managerUid})
+    //   - status: string (required, 'active' | 'revoked' | 'suspended')
+    //   - role: string (optional/required on self-accept, max 60 chars)
+    //   - permissions: map (required, max 20 keys)
+    //   - invite_code: string (optional/required on self-accept, max 128 chars)
+    //   - email: string (optional, max 254 chars)
+    //   - display_name / name: string (optional, max 120 chars)
+    //   - created_at: timestamp | string (optional, immutable on update)
+    //   - updated_at: timestamp | string (optional)
+    //
+    // Subcollection: churches/{churchId}/members
+    // Document ID: {memberId}
+    // Fields:
+    //   - name / full_name: string (optional, max 150 chars)
+    //   - phone / email / address / notes: string (optional, bounded)
+    //   - created_at: timestamp | string (optional, immutable on update)
+    //   - updated_at: timestamp | string (optional)
+    //
+    // Subcollection: churches/{churchId}/house_visits
+    // Document ID: {visitId}
+    // Fields:
+    //   - visit_date: timestamp | string (optional, bounded)
+    //   - member_id / member_name / notes / prayer_requests / purpose: string (optional, bounded)
+    //   - created_at: timestamp | string (optional, immutable on update)
+    //   - updated_at: timestamp | string (optional)
+    //
+    // Subcollection: churches/{churchId}/attendance_sessions
+    // Document ID: {sessionId}
+    // Fields:
+    //   - date: timestamp | string (optional, bounded)
+    //   - is_main_worship: bool (optional)
+    //   - total_count / present_count / men_count / women_count / children_count / visitors_count: number >= 0 (optional)
+    //   - present_member_ids / attendees: list (optional, max 2000 items)
+    //   - entered_by_uid: string (optional, max 128 chars)
+    //   - created_at: timestamp | string (optional, immutable on update)
+    //   - updated_at: timestamp | string (optional)
+    //
+    // Subcollection: churches/{churchId}/offerings
+    // Document ID: {offeringId}
+    // Fields:
+    //   - date: timestamp | string (optional, bounded)
+    //   - amount: number >= 0 (optional)
+    //   - entered_by_uid: string (required for manager create, immutable if present, max 128 chars)
+    //   - category / fund_type / payment_method / currency / notes: string (optional, bounded)
+    //   - created_at: timestamp | string (optional, immutable on update)
+    //   - updated_at: timestamp | string (optional)
+    //
+    // Subcollection: churches/{churchId}/pending_changes
+    // Document ID: {changeId}
+    // Fields:
+    //   - submitted_by_uid: string (required, immutable, max 128 chars)
+    //   - status: string (required, 'pending' | 'approved' | 'denied' | 'rejected')
+    //   - target_collection: string (required, immutable, in allowed collections)
+    //   - action_type: string (required, immutable, 'create' | 'update' | 'delete')
+    //   - target_doc_id: string | null (optional, max 128 chars)
+    //   - payload / data / changes / before_data / after_data: map (optional, max 40 keys)
+    //   - created_at: timestamp | string (optional, immutable on update)
+    //   - updated_at: timestamp | string (optional)
+    //
+    // Collection: church_transfers
+    // Document ID: {transferCode}
+    // Fields:
+    //   - transfer_code: string (required, immutable, matches {transferCode})
+    //   - from_pastor_uid: string (required, immutable, max 128 chars)
+    //   - to_pastor_email: string (required, immutable, max 254 chars)
+    //   - status: string (required, 'pending' | 'cancelled' | 'completed')
+    //   - church_ids: list<string> (required, immutable, 1..50 items)
+    //   - created_at: timestamp | string (optional, immutable on update)
+    //   - updated_at: timestamp | string (optional)
+    //
+    // Collection: manager_invites
+    // Document ID: {inviteCode}
+    // Fields:
+    //   - invite_code: string (required, immutable, matches {inviteCode})
+    //   - pastor_uid: string (required, immutable, max 128 chars)
+    //   - church_id: string (required, immutable, max 128 chars)
+    //   - invited_email: string (required, immutable, max 254 chars)
+    //   - status: string (required, 'pending' | 'revoked' | 'accepted')
+    //   - permissions: map (required, immutable, max 20 keys)
+    //   - role: string (required, immutable, max 60 chars)
+    //   - created_at: timestamp | string (optional, immutable on update)
+    //   - updated_at: timestamp | string (optional)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Core Auth & Utility Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    function verifiedEmail() {
+      return isAuthenticated() &&
+             'email' in request.auth.token &&
+             request.auth.token.email is string &&
+             request.auth.token.email.size() > 0 &&
+             'email_verified' in request.auth.token &&
+             request.auth.token.email_verified == true;
+    }
+
+    function userEmail() {
+      return request.auth.token.email.lower();
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) ||
+             data[field] == null ||
+             isValidString(data[field], minLen, maxLen);
+    }
+
+    function isValidOptionalDateOrTimestamp(data, field) {
+      return !(field in data) ||
+             data[field] == null ||
+             data[field] is timestamp ||
+             isValidString(data[field], 1, 40);
+    }
+
+    function isValidOptionalNonNegativeNumber(data, field) {
+      return !(field in data) ||
+             data[field] == null ||
+             (data[field] is number && data[field] >= 0);
+    }
+
+    function isValidOptionalBool(data, field) {
+      return !(field in data) ||
+             data[field] == null ||
+             data[field] is bool;
+    }
+
+    function isValidOptionalMap(data, field, maxKeys) {
+      return !(field in data) ||
+             data[field] == null ||
+             (data[field] is map && data[field].keys().size() <= maxKeys);
+    }
+
+    function isValidOptionalList(data, field, maxSize) {
+      return !(field in data) ||
+             data[field] == null ||
+             (data[field] is list && data[field].size() <= maxSize);
+    }
+
+    function isFieldImmutableIfPresent(field) {
+      return !(field in resource.data) ||
+             ((field in request.resource.data) && request.resource.data[field] == resource.data[field]);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // ===============================================================
+    // Church & Role Lookup Helper Functions
+    // ===============================================================
+
+    function churchPath(churchId) {
+      return /databases/$(database)/documents/churches/$(churchId);
+    }
+
+    function churchExists(churchId) {
+      return exists(churchPath(churchId));
+    }
+
+    function getChurch(churchId) {
+      return get(churchPath(churchId)).data;
+    }
+
+    function isChurchOwner(churchId) {
+      return isAuthenticated() &&
+             churchExists(churchId) &&
+             getChurch(churchId).owner_uid == request.auth.uid;
+    }
+
+    function managerPath(churchId, uid) {
+      return /databases/$(database)/documents/churches/$(churchId)/managers/$(uid);
+    }
+
+    function isActiveManager(churchId) {
+      return isAuthenticated() &&
+             churchExists(churchId) &&
+             request.auth.uid in getChurch(churchId).get('manager_uids', []) &&
+             exists(managerPath(churchId, request.auth.uid)) &&
+             get(managerPath(churchId, request.auth.uid)).data.status == 'active';
+    }
+
+    function managerPerms(churchId) {
+      return get(managerPath(churchId, request.auth.uid)).data.permissions;
+    }
+
+    function hasManagerPerm(churchId, permKey) {
+      return isActiveManager(churchId) &&
+             managerPerms(churchId) is map &&
+             managerPerms(churchId).get(permKey, false) == true;
+    }
+
+    function transferPath(transferCode) {
+      return /databases/$(database)/documents/church_transfers/$(transferCode);
+    }
+
+    function isValidPendingTransferDoc(t, churchId, expectedFromUid) {
+      return t.status == 'pending' &&
+             t.to_pastor_email == userEmail() &&
+             t.from_pastor_uid == expectedFromUid &&
+             t.church_ids is list &&
+             churchId in t.church_ids;
+    }
+
+    function hasPendingTransferToMe(churchId, churchData) {
+      return verifiedEmail() &&
+             'pending_transfer_to_email' in churchData &&
+             'pending_transfer_code' in churchData &&
+             churchData.pending_transfer_to_email == userEmail() &&
+             churchData.pending_transfer_code is string &&
+             churchData.pending_transfer_code.size() > 0 &&
+             exists(transferPath(churchData.pending_transfer_code)) &&
+             isValidPendingTransferDoc(
+               get(transferPath(churchData.pending_transfer_code)).data,
+               churchId,
+               churchData.owner_uid
+             );
+    }
+
+    function invitePath(inviteCode) {
+      return /databases/$(database)/documents/manager_invites/$(inviteCode);
+    }
+
+    function isValidPendingInviteDoc(inv, churchId) {
+      return inv.status == 'pending' &&
+             inv.church_id == churchId &&
+             inv.invited_email == userEmail();
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update)
+    // ===============================================================
+
+    function isValidUser(data, uid) {
+      return data.keys().size() <= 30 &&
+             (!('uid' in data) || data.uid == uid) &&
+             isValidOptionalString(data, 'email', 3, 254) &&
+             isValidOptionalString(data, 'display_name', 0, 120) &&
+             isValidOptionalString(data, 'name', 0, 120) &&
+             isValidOptionalString(data, 'phone', 0, 40) &&
+             isValidOptionalString(data, 'preferred_language', 1, 20) &&
+             isValidOptionalString(data, 'photo_url', 0, 500) &&
+             isValidOptionalDateOrTimestamp(data, 'created_at') &&
+             isValidOptionalDateOrTimestamp(data, 'updated_at');
+    }
+
+    function isValidPastChurchArchive(data) {
+      return data.keys().size() <= 40 &&
+             isValidOptionalString(data, 'original_church_id', 1, 128) &&
+             isValidOptionalString(data, 'transfer_code', 1, 128) &&
+             isValidOptionalString(data, 'church_name', 1, 150) &&
+             isValidOptionalString(data, 'name', 1, 150) &&
+             isValidOptionalString(data, 'notes', 0, 2000) &&
+             isValidOptionalDateOrTimestamp(data, 'archived_at') &&
+             isValidOptionalDateOrTimestamp(data, 'created_at');
+    }
+
+    function isValidTransferForArchive(t, fromUid, churchId) {
+      return t.status == 'pending' &&
+             t.from_pastor_uid == fromUid &&
+             t.to_pastor_email == userEmail() &&
+             t.church_ids is list &&
+             churchId in t.church_ids;
+    }
+
+    function isIncomingPastorArchiving(uid, data) {
+      return verifiedEmail() &&
+             'transfer_code' in data &&
+             isValidString(data.transfer_code, 1, 128) &&
+             'original_church_id' in data &&
+             isValidString(data.original_church_id, 1, 128) &&
+             exists(transferPath(data.transfer_code)) &&
+             isValidTransferForArchive(
+               get(transferPath(data.transfer_code)).data,
+               uid,
+               data.original_church_id
+             );
+    }
+
+    function isValidChurch(data) {
+      return data.keys().size() <= 40 &&
+             hasRequiredFields(data, ['owner_uid', 'name']) &&
+             isValidString(data.owner_uid, 1, 128) &&
+             isValidString(data.name, 1, 150) &&
+             isValidOptionalString(data, 'owner_email', 3, 254) &&
+             isValidOptionalString(data, 'owner_name', 0, 120) &&
+             isValidOptionalString(data, 'pastor_name', 0, 120) &&
+             isValidOptionalString(data, 'pending_transfer_to_email', 0, 254) &&
+             isValidOptionalString(data, 'pending_transfer_code', 0, 128) &&
+             isValidOptionalString(data, 'last_invite_code', 0, 128) &&
+             isValidOptionalString(data, 'address', 0, 500) &&
+             isValidOptionalString(data, 'location', 0, 300) &&
+             isValidOptionalString(data, 'city', 0, 120) &&
+             isValidOptionalString(data, 'state', 0, 120) &&
+             isValidOptionalString(data, 'country', 0, 120) &&
+             isValidOptionalString(data, 'denomination', 0, 120) &&
+             isValidOptionalString(data, 'phone', 0, 40) &&
+             isValidOptionalString(data, 'email', 0, 254) &&
+             isValidOptionalString(data, 'notes', 0, 2000) &&
+             isValidOptionalList(data, 'manager_uids', 100) &&
+             isValidOptionalList(data, 'transfer_history', 200) &&
+             isValidOptionalMap(data, 'summary_cache', 30) &&
+             isValidOptionalDateOrTimestamp(data, 'created_at') &&
+             isValidOptionalDateOrTimestamp(data, 'updated_at');
+    }
+
+    function isValidManagerAcceptingChurchUpdate(churchId) {
+      let prevManagers = resource.data.get('manager_uids', []);
+      let nextManagers = request.resource.data.manager_uids;
+      let inviteCode = request.resource.data.last_invite_code;
+      return verifiedEmail() &&
+             request.resource.data.diff(resource.data).affectedKeys().hasOnly(['manager_uids', 'updated_at', 'last_invite_code']) &&
+             isValidString(inviteCode, 1, 128) &&
+             exists(invitePath(inviteCode)) &&
+             isValidPendingInviteDoc(get(invitePath(inviteCode)).data, churchId) &&
+             nextManagers is list &&
+             request.auth.uid in nextManagers &&
+             nextManagers.hasAll(prevManagers) &&
+             (
+               (request.auth.uid in prevManagers && nextManagers == prevManagers) ||
+               (!(request.auth.uid in prevManagers) && nextManagers.size() == prevManagers.size() + 1)
+             );
+    }
+
+    function isValidManager(data, managerUid) {
+      return data.keys().size() <= 25 &&
+             hasRequiredFields(data, ['status', 'permissions']) &&
+             (!('uid' in data) || data.uid == managerUid) &&
+             data.status in ['active', 'revoked', 'suspended'] &&
+             data.permissions is map &&
+             data.permissions.keys().size() <= 20 &&
+             isValidOptionalString(data, 'role', 1, 60) &&
+             isValidOptionalString(data, 'email', 3, 254) &&
+             isValidOptionalString(data, 'display_name', 0, 120) &&
+             isValidOptionalString(data, 'name', 0, 120) &&
+             isValidOptionalString(data, 'invite_code', 1, 128) &&
+             isValidOptionalDateOrTimestamp(data, 'created_at') &&
+             isValidOptionalDateOrTimestamp(data, 'updated_at') &&
+             isValidOptionalDateOrTimestamp(data, 'revoked_at');
+    }
+
+    function isValidManagerSelfCreate(churchId, managerUid) {
+      let inviteCode = request.resource.data.invite_code;
+      return verifiedEmail() &&
+             request.auth.uid == managerUid &&
+             hasRequiredFields(request.resource.data, ['uid', 'status', 'invite_code', 'permissions', 'role']) &&
+             request.resource.data.uid == request.auth.uid &&
+             request.resource.data.status == 'active' &&
+             isValidString(inviteCode, 1, 128) &&
+             exists(invitePath(inviteCode)) &&
+             isValidManagerCreateFromInvite(get(invitePath(inviteCode)).data, churchId);
+    }
+
+    function isValidManagerCreateFromInvite(inv, churchId) {
+      return isValidPendingInviteDoc(inv, churchId) &&
+             request.resource.data.permissions == inv.permissions &&
+             request.resource.data.role == inv.role;
+    }
+
+    function isValidMember(data) {
+      return data.keys().size() <= 40 &&
+             isValidOptionalString(data, 'name', 0, 150) &&
+             isValidOptionalString(data, 'full_name', 0, 150) &&
+             isValidOptionalString(data, 'phone', 0, 40) &&
+             isValidOptionalString(data, 'email', 0, 254) &&
+             isValidOptionalString(data, 'address', 0, 500) &&
+             isValidOptionalString(data, 'gender', 0, 30) &&
+             isValidOptionalString(data, 'status', 0, 40) &&
+             isValidOptionalString(data, 'family_id', 0, 128) &&
+             isValidOptionalString(data, 'family_name', 0, 150) &&
+             isValidOptionalString(data, 'notes', 0, 2000) &&
+             isValidOptionalBool(data, 'is_active') &&
+             isValidOptionalDateOrTimestamp(data, 'date_of_birth') &&
+             isValidOptionalDateOrTimestamp(data, 'baptism_date') &&
+             isValidOptionalDateOrTimestamp(data, 'created_at') &&
+             isValidOptionalDateOrTimestamp(data, 'updated_at');
+    }
+
+    function isValidHouseVisit(data) {
+      return data.keys().size() <= 35 &&
+             isValidOptionalString(data, 'member_id', 0, 128) &&
+             isValidOptionalString(data, 'member_name', 0, 150) &&
+             isValidOptionalString(data, 'purpose', 0, 200) &&
+             isValidOptionalString(data, 'status', 0, 40) &&
+             isValidOptionalString(data, 'notes', 0, 3000) &&
+             isValidOptionalString(data, 'prayer_requests', 0, 3000) &&
+             isValidOptionalString(data, 'visited_by', 0, 120) &&
+             isValidOptionalDateOrTimestamp(data, 'visit_date') &&
+             isValidOptionalDateOrTimestamp(data, 'created_at') &&
+             isValidOptionalDateOrTimestamp(data, 'updated_at');
+    }
+
+    function isValidAttendanceSession(data) {
+      return data.keys().size() <= 35 &&
+             isValidOptionalDateOrTimestamp(data, 'date') &&
+             isValidOptionalBool(data, 'is_main_worship') &&
+             isValidOptionalString(data, 'service_name', 0, 150) &&
+             isValidOptionalString(data, 'session_name', 0, 150) &&
+             isValidOptionalString(data, 'title', 0, 150) &&
+             isValidOptionalString(data, 'notes', 0, 2000) &&
+             isValidOptionalString(data, 'entered_by_uid', 1, 128) &&
+             isValidOptionalNonNegativeNumber(data, 'total_count') &&
+             isValidOptionalNonNegativeNumber(data, 'present_count') &&
+             isValidOptionalNonNegativeNumber(data, 'men_count') &&
+             isValidOptionalNonNegativeNumber(data, 'women_count') &&
+             isValidOptionalNonNegativeNumber(data, 'children_count') &&
+             isValidOptionalNonNegativeNumber(data, 'visitors_count') &&
+             isValidOptionalList(data, 'present_member_ids', 2000) &&
+             isValidOptionalList(data, 'attendees', 2000) &&
+             isValidOptionalDateOrTimestamp(data, 'created_at') &&
+             isValidOptionalDateOrTimestamp(data, 'updated_at');
+    }
+
+    function isValidOffering(data) {
+      return data.keys().size() <= 35 &&
+             isValidOptionalDateOrTimestamp(data, 'date') &&
+             isValidOptionalNonNegativeNumber(data, 'amount') &&
+             isValidOptionalString(data, 'entered_by_uid', 1, 128) &&
+             isValidOptionalString(data, 'category', 0, 100) &&
+             isValidOptionalString(data, 'fund_type', 0, 100) &&
+             isValidOptionalString(data, 'payment_method', 0, 60) &&
+             isValidOptionalString(data, 'currency', 0, 16) &&
+             isValidOptionalString(data, 'notes', 0, 2000) &&
+             isValidOptionalString(data, 'description', 0, 2000) &&
+             isValidOptionalDateOrTimestamp(data, 'created_at') &&
+             isValidOptionalDateOrTimestamp(data, 'updated_at');
+    }
+
+    function isValidPendingChange(data) {
+      return data.keys().size() <= 30 &&
+             hasRequiredFields(data, ['submitted_by_uid', 'status', 'target_collection', 'action_type']) &&
+             isValidString(data.submitted_by_uid, 1, 128) &&
+             data.status in ['pending', 'approved', 'denied', 'rejected'] &&
+             data.target_collection in ['members', 'attendance_sessions', 'offerings', 'house_visits', 'church_profile'] &&
+             data.action_type in ['create', 'update', 'delete'] &&
+             isValidOptionalString(data, 'target_doc_id', 1, 128) &&
+             isValidOptionalString(data, 'submitted_by_name', 0, 120) &&
+             isValidOptionalString(data, 'reason', 0, 1000) &&
+             isValidOptionalString(data, 'notes', 0, 1000) &&
+             isValidOptionalString(data, 'review_note', 0, 1000) &&
+             isValidOptionalString(data, 'reviewed_by_uid', 1, 128) &&
+             isValidOptionalMap(data, 'payload', 40) &&
+             isValidOptionalMap(data, 'data', 40) &&
+             isValidOptionalMap(data, 'changes', 40) &&
+             isValidOptionalMap(data, 'before_data', 40) &&
+             isValidOptionalMap(data, 'after_data', 40) &&
+             isValidOptionalDateOrTimestamp(data, 'created_at') &&
+             isValidOptionalDateOrTimestamp(data, 'updated_at') &&
+             isValidOptionalDateOrTimestamp(data, 'reviewed_at');
+    }
+
+    function isValidChurchTransfer(data, transferCode) {
+      return data.keys().size() <= 25 &&
+             hasRequiredFields(data, ['transfer_code', 'from_pastor_uid', 'to_pastor_email', 'status', 'church_ids']) &&
+             isValidString(transferCode, 1, 128) &&
+             data.transfer_code == transferCode &&
+             isValidString(data.from_pastor_uid, 1, 128) &&
+             isValidString(data.to_pastor_email, 3, 254) &&
+             data.status in ['pending', 'cancelled', 'completed'] &&
+             data.church_ids is list &&
+             data.church_ids.size() > 0 &&
+             data.church_ids.size() <= 50 &&
+             isValidOptionalString(data, 'from_pastor_email', 3, 254) &&
+             isValidOptionalString(data, 'from_pastor_name', 0, 120) &&
+             isValidOptionalString(data, 'to_pastor_uid', 1, 128) &&
+             isValidOptionalString(data, 'notes', 0, 1000) &&
+             isValidOptionalList(data, 'church_names', 50) &&
+             isValidOptionalDateOrTimestamp(data, 'created_at') &&
+             isValidOptionalDateOrTimestamp(data, 'updated_at') &&
+             isValidOptionalDateOrTimestamp(data, 'completed_at') &&
+             isValidOptionalDateOrTimestamp(data, 'cancelled_at');
+    }
+
+    function isValidManagerInvite(data, inviteCode) {
+      return data.keys().size() <= 25 &&
+             hasRequiredFields(data, ['invite_code', 'pastor_uid', 'church_id', 'invited_email', 'status', 'permissions', 'role']) &&
+             isValidString(inviteCode, 1, 128) &&
+             data.invite_code == inviteCode &&
+             isValidString(data.pastor_uid, 1, 128) &&
+             isValidString(data.church_id, 1, 128) &&
+             isValidString(data.invited_email, 3, 254) &&
+             data.status in ['pending', 'revoked', 'accepted'] &&
+             data.permissions is map &&
+             data.permissions.keys().size() <= 20 &&
+             isValidString(data.role, 1, 60) &&
+             isValidOptionalString(data, 'church_name', 0, 150) &&
+             isValidOptionalString(data, 'pastor_name', 0, 120) &&
+             isValidOptionalString(data, 'invited_name', 0, 120) &&
+             isValidOptionalString(data, 'accepted_by_uid', 1, 128) &&
+             isValidOptionalDateOrTimestamp(data, 'created_at') &&
+             isValidOptionalDateOrTimestamp(data, 'updated_at') &&
+             isValidOptionalDateOrTimestamp(data, 'accepted_at') &&
+             isValidOptionalDateOrTimestamp(data, 'revoked_at');
+    }
+
+    // ===============================================================
+    // 1. User Profiles & Frozen Past Church Archives
+    // ===============================================================
+
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid) && isValidUser(request.resource.data, uid);
+      allow update: if isOwner(uid) &&
+                       isValidUser(request.resource.data, uid) &&
+                       isFieldImmutableIfPresent('uid') &&
+                       isFieldImmutableIfPresent('created_at');
+      allow delete: if isOwner(uid);
+
+      match /past_churches/{archiveId} {
+        allow read: if isOwner(uid);
+        allow create: if isAuthenticated() &&
+                         isValidPastChurchArchive(request.resource.data) &&
+                         (isOwner(uid) || isIncomingPastorArchiving(uid, request.resource.data));
+        // Strictly immutable frozen archive snapshot
+        allow update, delete: if false;
+      }
+    }
+
+    // ===============================================================
+    // 2. Churches & Subcollections
+    // ===============================================================
+
+    match /churches/{churchId} {
+      allow read: if isAuthenticated() &&
+                     (
+                       resource.data.owner_uid == request.auth.uid ||
+                       request.auth.uid in resource.data.manager_uids ||
+                       (verifiedEmail() && resource.data.pending_transfer_to_email == userEmail())
+                     );
+
+      allow create: if isAuthenticated() &&
+                       request.resource.data.owner_uid == request.auth.uid &&
+                       isValidChurch(request.resource.data);
+
+      allow update: if isAuthenticated() &&
+                       isValidChurch(request.resource.data) &&
+                       isFieldImmutableIfPresent('created_at') &&
+                       (
+                         // Case A: Church Owner updating church profile/settings
+                         (
+                           resource.data.owner_uid == request.auth.uid &&
+                           request.resource.data.owner_uid == resource.data.owner_uid
+                         ) ||
+                         // Case B: Incoming Pastor accepting a verified pending transfer
+                         (
+                           hasPendingTransferToMe(churchId, resource.data) &&
+                           request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                             'owner_uid',
+                             'owner_email',
+                             'owner_name',
+                             'pastor_name',
+                             'pending_transfer_code',
+                             'pending_transfer_to_email',
+                             'manager_uids',
+                             'transfer_history',
+                             'updated_at'
+                           ]) &&
+                           request.resource.data.owner_uid == request.auth.uid &&
+                           request.resource.data.owner_email == userEmail() &&
+                           request.resource.data.pending_transfer_code == null &&
+                           request.resource.data.pending_transfer_to_email == null &&
+                           (
+                             !('manager_uids' in request.resource.data) ||
+                             request.resource.data.manager_uids.size() <= resource.data.get('manager_uids', []).size()
+                           )
+                         ) ||
+                         // Case C: Invited Manager accepting a pending invite
+                         isValidManagerAcceptingChurchUpdate(churchId) ||
+                         // Case D: Active Manager updating ONLY summary_cache
+                         (
+                           isActiveManager(churchId) &&
+                           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['summary_cache', 'updated_at'])
+                         )
+                       );
+
+      allow delete: if isAuthenticated() && resource.data.owner_uid == request.auth.uid;
+
+      // -----------------------------------------------------------
+      // Subcollection: /churches/{churchId}/managers/{managerUid}
+      // -----------------------------------------------------------
+      match /managers/{managerUid} {
+        allow read: if isChurchOwner(churchId) ||
+                       isOwner(managerUid) ||
+                       (churchExists(churchId) && hasPendingTransferToMe(churchId, getChurch(churchId)));
+
+        allow create: if isAuthenticated() &&
+                         isValidManager(request.resource.data, managerUid) &&
+                         (
+                           isChurchOwner(churchId) ||
+                           (churchExists(churchId) && isValidManagerSelfCreate(churchId, managerUid))
+                         );
+
+        allow update: if isAuthenticated() &&
+                         isValidManager(request.resource.data, managerUid) &&
+                         isFieldImmutableIfPresent('uid') &&
+                         isFieldImmutableIfPresent('created_at') &&
+                         (
+                           isChurchOwner(churchId) ||
+                           (
+                             churchExists(churchId) &&
+                             hasPendingTransferToMe(churchId, getChurch(churchId)) &&
+                             request.resource.data.status == 'revoked' &&
+                             request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updated_at', 'revoked_at'])
+                           )
+                         );
+
+        allow delete: if isChurchOwner(churchId);
+      }
+
+      // -----------------------------------------------------------
+      // Subcollection: /churches/{churchId}/members/{memberId}
+      // -----------------------------------------------------------
+      match /members/{memberId} {
+        allow read: if isChurchOwner(churchId) ||
+                       (churchExists(churchId) && hasPendingTransferToMe(churchId, getChurch(churchId))) ||
+                       hasManagerPerm(churchId, 'can_view_members') ||
+                       hasManagerPerm(churchId, 'can_submit_attendance') ||
+                       hasManagerPerm(churchId, 'can_view_visits');
+
+        allow create: if isChurchOwner(churchId) && isValidMember(request.resource.data);
+        allow update: if isChurchOwner(churchId) &&
+                         isValidMember(request.resource.data) &&
+                         isFieldImmutableIfPresent('created_at');
+        allow delete: if isChurchOwner(churchId);
+      }
+
+      // -----------------------------------------------------------
+      // Subcollection: /churches/{churchId}/house_visits/{visitId}
+      // -----------------------------------------------------------
+      match /house_visits/{visitId} {
+        allow read: if isChurchOwner(churchId) ||
+                       (churchExists(churchId) && hasPendingTransferToMe(churchId, getChurch(churchId))) ||
+                       hasManagerPerm(churchId, 'can_view_visits');
+
+        allow create: if isChurchOwner(churchId) && isValidHouseVisit(request.resource.data);
+        allow update: if isChurchOwner(churchId) &&
+                         isValidHouseVisit(request.resource.data) &&
+                         isFieldImmutableIfPresent('created_at');
+        allow delete: if isChurchOwner(churchId);
+      }
+
+      // -----------------------------------------------------------
+      // Subcollection: /churches/{churchId}/attendance_sessions/{sessionId}
+      // -----------------------------------------------------------
+      match /attendance_sessions/{sessionId} {
+        allow read: if isChurchOwner(churchId) ||
+                       (churchExists(churchId) && hasPendingTransferToMe(churchId, getChurch(churchId))) ||
+                       hasManagerPerm(churchId, 'can_submit_attendance') ||
+                       hasManagerPerm(churchId, 'can_view_members');
+
+        allow create: if isValidAttendanceSession(request.resource.data) &&
+                         (
+                           isChurchOwner(churchId) ||
+                           (
+                             hasManagerPerm(churchId, 'can_submit_attendance') &&
+                             hasManagerPerm(churchId, 'direct_submit_routine_attendance') &&
+                             (!('entered_by_uid' in request.resource.data) || request.resource.data.entered_by_uid == request.auth.uid)
+                           )
+                         );
+
+        allow update: if isValidAttendanceSession(request.resource.data) &&
+                         isFieldImmutableIfPresent('created_at') &&
+                         (
+                           isChurchOwner(churchId) ||
+                           (
+                             hasManagerPerm(churchId, 'can_submit_attendance') &&
+                             hasManagerPerm(churchId, 'direct_submit_routine_attendance')
+                           )
+                         );
+
+        allow delete: if isChurchOwner(churchId);
+      }
+
+      // -----------------------------------------------------------
+      // Subcollection: /churches/{churchId}/offerings/{offeringId}
+      // -----------------------------------------------------------
+      match /offerings/{offeringId} {
+        allow read: if isChurchOwner(churchId) ||
+                       (churchExists(churchId) && hasPendingTransferToMe(churchId, getChurch(churchId))) ||
+                       hasManagerPerm(churchId, 'can_view_offerings') ||
+                       hasManagerPerm(churchId, 'can_submit_offerings');
+
+        allow create: if isValidOffering(request.resource.data) &&
+                         (
+                           isChurchOwner(churchId) ||
+                           (
+                             hasManagerPerm(churchId, 'can_submit_offerings') &&
+                             hasManagerPerm(churchId, 'direct_submit_routine_offerings') &&
+                             'entered_by_uid' in request.resource.data &&
+                             request.resource.data.entered_by_uid == request.auth.uid
+                           )
+                         );
+
+        allow update: if isChurchOwner(churchId) &&
+                         isValidOffering(request.resource.data) &&
+                         isFieldImmutableIfPresent('entered_by_uid') &&
+                         isFieldImmutableIfPresent('created_at');
+
+        allow delete: if isChurchOwner(churchId);
+      }
+
+      // -----------------------------------------------------------
+      // Subcollection: /churches/{churchId}/pending_changes/{changeId}
+      // -----------------------------------------------------------
+      match /pending_changes/{changeId} {
+        allow read: if isChurchOwner(churchId) ||
+                       (isActiveManager(churchId) && resource.data.submitted_by_uid == request.auth.uid);
+
+        allow create: if isValidPendingChange(request.resource.data) &&
+                         (
+                           isChurchOwner(churchId) ||
+                           (
+                             isActiveManager(churchId) &&
+                             request.resource.data.submitted_by_uid == request.auth.uid &&
+                             request.resource.data.status == 'pending'
+                           )
+                         );
+
+        allow update: if isChurchOwner(churchId) &&
+                         isValidPendingChange(request.resource.data) &&
+                         areImmutableFieldsUnchanged(['submitted_by_uid', 'target_collection', 'action_type']) &&
+                         isFieldImmutableIfPresent('created_at') &&
+                         resource.data.status == 'pending';
+
+        allow delete: if isChurchOwner(churchId);
+      }
+    }
+
+    // ===============================================================
+    // 3. Church Transfers
+    // ===============================================================
+
+    match /church_transfers/{transferCode} {
+      allow read: if isAuthenticated() &&
+                     (
+                       resource.data.from_pastor_uid == request.auth.uid ||
+                       (verifiedEmail() && resource.data.to_pastor_email == userEmail())
+                     );
+
+      allow create: if isAuthenticated() &&
+                       isValidChurchTransfer(request.resource.data, transferCode) &&
+                       request.resource.data.from_pastor_uid == request.auth.uid &&
+                       request.resource.data.status == 'pending';
+
+      allow update: if isAuthenticated() &&
+                       isValidChurchTransfer(request.resource.data, transferCode) &&
+                       areImmutableFieldsUnchanged(['transfer_code', 'from_pastor_uid', 'to_pastor_email', 'church_ids']) &&
+                       isFieldImmutableIfPresent('created_at') &&
+                       resource.data.status == 'pending' &&
+                       (
+                         (
+                           resource.data.from_pastor_uid == request.auth.uid &&
+                           request.resource.data.status == 'cancelled' &&
+                           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updated_at', 'cancelled_at'])
+                         ) ||
+                         (
+                           verifiedEmail() &&
+                           resource.data.to_pastor_email == userEmail() &&
+                           request.resource.data.status == 'completed' &&
+                           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updated_at', 'completed_at', 'to_pastor_uid']) &&
+                           (!('to_pastor_uid' in request.resource.data) || request.resource.data.to_pastor_uid == request.auth.uid)
+                         )
+                       );
+
+      allow delete: if false;
+    }
+
+    // ===============================================================
+    // 4. Manager Invites
+    // ===============================================================
+
+    match /manager_invites/{inviteCode} {
+      allow read: if isAuthenticated() &&
+                     (
+                       resource.data.pastor_uid == request.auth.uid ||
+                       (verifiedEmail() && resource.data.invited_email == userEmail())
+                     );
+
+      allow create: if isAuthenticated() &&
+                       isValidManagerInvite(request.resource.data, inviteCode) &&
+                       request.resource.data.pastor_uid == request.auth.uid &&
+                       request.resource.data.status == 'pending' &&
+                       isChurchOwner(request.resource.data.church_id);
+
+      allow update: if isAuthenticated() &&
+                       isValidManagerInvite(request.resource.data, inviteCode) &&
+                       areImmutableFieldsUnchanged(['invite_code', 'pastor_uid', 'church_id', 'invited_email', 'permissions', 'role']) &&
+                       isFieldImmutableIfPresent('created_at') &&
+                       resource.data.status == 'pending' &&
+                       (
+                         (
+                           resource.data.pastor_uid == request.auth.uid &&
+                           request.resource.data.status == 'revoked' &&
+                           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updated_at', 'revoked_at'])
+                         ) ||
+                         (
+                           verifiedEmail() &&
+                           resource.data.invited_email == userEmail() &&
+                           request.resource.data.status == 'accepted' &&
+                           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updated_at', 'accepted_at', 'accepted_by_uid']) &&
+                           (!('accepted_by_uid' in request.resource.data) || request.resource.data.accepted_by_uid == request.auth.uid)
+                         )
+                       );
+
+      allow delete: if false;
+    }
+
+    // ===============================================================
+    // Default Deny Fallback
+    // ===============================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
