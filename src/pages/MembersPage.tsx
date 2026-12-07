@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   Calendar,
+  ExternalLink,
   HeartHandshake,
   MapPin,
   MessageCircle,
@@ -26,6 +27,8 @@ import {
 import type { AttendanceCategory, ChurchDataBundle, Member } from '../types';
 import {
   getUpcomingSpecialDays,
+  isUrlString,
+  makeMemberMapsLink,
   makeTelLink,
   makeWhatsAppLink,
 } from '../utils/helpers';
@@ -362,6 +365,7 @@ export const MembersPage: React.FC = () => {
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {flatMembers.map(({ member, bundle }) => {
             const waPhone = member.whatsapp || member.phone;
+            const mapsUrl = makeMemberMapsLink(member.village);
             return (
               <div
                 key={`${bundle.church.id}_${member.id}`}
@@ -383,7 +387,9 @@ export const MembersPage: React.FC = () => {
                       {member.village && (
                         <span className="inline-flex items-center gap-0.5">
                           <MapPin className="h-3 w-3" />
-                          {member.village}
+                          {isUrlString(member.village)
+                            ? t('members.houseLocationSaved')
+                            : member.village}
                         </span>
                       )}
                       {scopedBundles.length > 1 && (
@@ -418,6 +424,18 @@ export const MembersPage: React.FC = () => {
                       <MessageCircle className="h-4 w-4" />
                     </a>
                   )}
+                  {mapsUrl && (
+                    <a
+                      href={mapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={t('common.openMaps')}
+                      title={t('common.openMaps')}
+                      className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-blue-500/15 text-blue-700 hover:bg-blue-500/25 dark:text-blue-300"
+                    >
+                      <MapPin className="h-4 w-4" />
+                    </a>
+                  )}
                 </div>
               </div>
             );
@@ -438,7 +456,9 @@ export const MembersPage: React.FC = () => {
                   </h2>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
                     {profileItem.bundle.church.name}
-                    {profileItem.member.village ? ` • ${profileItem.member.village}` : ''}
+                    {profileItem.member.village && !isUrlString(profileItem.member.village)
+                      ? ` • ${profileItem.member.village}`
+                      : ''}
                   </p>
                 </div>
               </div>
@@ -474,6 +494,17 @@ export const MembersPage: React.FC = () => {
                   >
                     <MessageCircle className="h-4 w-4" />
                     <span>{t('common.whatsapp')}</span>
+                  </a>
+                )}
+                {makeMemberMapsLink(profileItem.member.village) && (
+                  <a
+                    href={makeMemberMapsLink(profileItem.member.village)!}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-sky-600 px-3.5 py-2 text-xs font-semibold text-white"
+                  >
+                    <MapPin className="h-4 w-4" />
+                    <span>{t('members.location')}</span>
                   </a>
                 )}
                 <button
@@ -565,6 +596,25 @@ export const MembersPage: React.FC = () => {
                   <p className="font-medium text-slate-900 dark:text-white">
                     {profileItem.member.address || t('common.notSet')}
                   </p>
+                </div>
+                <div>
+                  <p className="text-xs text-slate-500">{t('members.village')}</p>
+                  {makeMemberMapsLink(profileItem.member.village) ? (
+                    <a
+                      href={makeMemberMapsLink(profileItem.member.village)!}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-0.5 inline-flex items-center gap-1 text-sm font-semibold text-blue-600 hover:underline dark:text-blue-400"
+                    >
+                      <MapPin className="h-3.5 w-3.5" />
+                      <span>{t('common.openMaps')}</span>
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  ) : (
+                    <p className="font-medium text-slate-900 dark:text-white">
+                      {t('common.notSet')}
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -797,15 +847,28 @@ export const MembersPage: React.FC = () => {
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
-                    {t('members.village')}
+                  <label className="mb-1 flex items-center gap-1 text-xs font-medium text-slate-600 dark:text-slate-400">
+                    <MapPin className="h-3.5 w-3.5 text-blue-500" />
+                    <span>{t('members.village')}</span>
                   </label>
                   <input
                     type="text"
                     value={form.village}
                     onChange={(e) => setForm({ ...form, village: e.target.value })}
+                    placeholder={t('members.houseLocationPlaceholder')}
                     className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                   />
+                  {makeMemberMapsLink(form.village) && (
+                    <a
+                      href={makeMemberMapsLink(form.village)!}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:underline dark:text-blue-400"
+                    >
+                      <ExternalLink className="h-3 w-3" />
+                      <span>{t('common.openMaps')}</span>
+                    </a>
+                  )}
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   CheckCircle2,
   HeartHandshake,
+  MapPin,
   MessageCircle,
   Phone,
   Plus,
@@ -24,6 +25,7 @@ import {
 } from '../types';
 import {
   computeVisitReminders,
+  makeMemberMapsLink,
   makeTelLink,
   makeWhatsAppLink,
   todayISO,
@@ -327,6 +329,18 @@ export const VisitsPage: React.FC = () => {
                                 <MessageCircle className="h-4 w-4" />
                               </a>
                             )}
+                            {makeMemberMapsLink(item.member.village) && (
+                              <a
+                                href={makeMemberMapsLink(item.member.village)!}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-blue-500/15 text-blue-700 dark:text-blue-300"
+                                aria-label={t('common.openMaps')}
+                                title={t('common.openMaps')}
+                              >
+                                <MapPin className="h-4 w-4" />
+                              </a>
+                            )}
                             <button
                               type="button"
                               onClick={() => openQuickLogFor(item.churchId, item.member.id)}
@@ -390,6 +404,18 @@ export const VisitsPage: React.FC = () => {
                                 className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
                               >
                                 <MessageCircle className="h-4 w-4" />
+                              </a>
+                            )}
+                            {makeMemberMapsLink(item.member.village) && (
+                              <a
+                                href={makeMemberMapsLink(item.member.village)!}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-blue-500/15 text-blue-700 dark:text-blue-300"
+                                aria-label={t('common.openMaps')}
+                                title={t('common.openMaps')}
+                              >
+                                <MapPin className="h-4 w-4" />
                               </a>
                             )}
                             <button

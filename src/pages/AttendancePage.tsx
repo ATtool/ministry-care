@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   CalendarPlus,
   Check,
+  MapPin,
   MessageCircle,
   Minus,
   Phone,
@@ -26,6 +27,7 @@ import type { AttendanceStatus, WorshipSchedule } from '../types';
 import {
   computeAbsenteeAlerts,
   computeChurchSummaryCache,
+  makeMemberMapsLink,
   makeTelLink,
   makeWhatsAppLink,
   nearestDateForDay,
@@ -316,6 +318,18 @@ export const AttendancePage: React.FC = () => {
                       aria-label={t('common.whatsapp')}
                     >
                       <MessageCircle className="h-4 w-4" />
+                    </a>
+                  )}
+                  {makeMemberMapsLink(item.member.village) && (
+                    <a
+                      href={makeMemberMapsLink(item.member.village)!}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-blue-500/15 text-blue-700 dark:text-blue-300"
+                      aria-label={t('common.openMaps')}
+                      title={t('common.openMaps')}
+                    >
+                      <MapPin className="h-4 w-4" />
                     </a>
                   )}
                   <button

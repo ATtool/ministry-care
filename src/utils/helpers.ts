@@ -479,3 +479,28 @@ export function isValidMapsUrl(url: string): boolean {
     return false;
   }
 }
+
+export function isUrlString(val: string | undefined | null): boolean {
+  if (!val) return false;
+  const trimmed = val.trim();
+  if (!trimmed) return false;
+  try {
+    const parsed = new URL(trimmed);
+    return (
+      parsed.protocol === 'https:' ||
+      parsed.protocol === 'http:' ||
+      parsed.protocol === 'geo:'
+    );
+  } catch {
+    return false;
+  }
+}
+
+export function makeMemberMapsLink(locationValue?: string | null): string | null {
+  const trimmed = (locationValue || '').trim();
+  if (!trimmed) return null;
+  if (isUrlString(trimmed)) {
+    return trimmed;
+  }
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(trimmed)}`;
+}
