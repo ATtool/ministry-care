@@ -47,9 +47,9 @@ export const ChurchesPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-3 sm:space-y-4">
-      <div className="flex items-center justify-between gap-2">
-        <h1 className="text-base font-bold text-slate-900 dark:text-white sm:text-lg">
+    <div className="space-y-2.5 lg:space-y-4">
+      <div className="hidden items-center justify-between gap-2 lg:flex">
+        <h1 className="text-lg font-bold text-slate-900 dark:text-white">
           {t('church.manageTitle')}
         </h1>
         <button
@@ -58,21 +58,21 @@ export const ChurchesPage: React.FC = () => {
             setEditingChurch(null);
             setFormOpen(true);
           }}
-          className="mc-btn-primary h-8 px-3 text-xs sm:h-9 sm:px-3.5"
+          className="app-btn-primary h-9 px-4 text-xs"
         >
-          <Plus className="h-3.5 w-3.5" />
+          <Plus className="h-4 w-4" />
           <span>{t('church.createTitle')}</span>
         </button>
       </div>
 
       {/* Paytm-style Quick Action Bar */}
-      <div className="mc-sheet grid grid-cols-3 divide-x divide-slate-100 py-2.5 dark:divide-white/[0.06]">
+      <div className="app-section grid grid-cols-3 divide-x divide-slate-100 py-3 dark:divide-white/[0.06]">
         <button
           type="button"
           onClick={() => navigate('/transfer?mode=import')}
-          className="flex flex-col items-center justify-center gap-1 px-2 py-1 text-center transition active:scale-95"
+          className="flex flex-col items-center justify-center gap-1.5 px-2 py-1 text-center transition active:scale-95"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0082E6]/10 text-[#0082E6] dark:bg-white/[0.08] dark:text-white">
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#EFF6FF] text-[#0082E6] dark:bg-[#161618] dark:text-white">
             <Download className="h-4 w-4" />
           </span>
           <span className="text-[11px] font-medium leading-tight text-slate-700 dark:text-zinc-300">
@@ -82,9 +82,9 @@ export const ChurchesPage: React.FC = () => {
         <button
           type="button"
           onClick={() => navigate('/transfer')}
-          className="flex flex-col items-center justify-center gap-1 px-2 py-1 text-center transition active:scale-95"
+          className="flex flex-col items-center justify-center gap-1.5 px-2 py-1 text-center transition active:scale-95"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0082E6]/10 text-[#0082E6] dark:bg-white/[0.08] dark:text-white">
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#EFF6FF] text-[#0082E6] dark:bg-[#161618] dark:text-white">
             <ArrowRightLeft className="h-4 w-4" />
           </span>
           <span className="text-[11px] font-medium leading-tight text-slate-700 dark:text-zinc-300">
@@ -94,9 +94,9 @@ export const ChurchesPage: React.FC = () => {
         <button
           type="button"
           onClick={() => navigate('/past-churches')}
-          className="flex flex-col items-center justify-center gap-1 px-2 py-1 text-center transition active:scale-95"
+          className="flex flex-col items-center justify-center gap-1.5 px-2 py-1 text-center transition active:scale-95"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0082E6]/10 text-[#0082E6] dark:bg-white/[0.08] dark:text-white">
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#EFF6FF] text-[#0082E6] dark:bg-[#161618] dark:text-white">
             <Archive className="h-4 w-4" />
           </span>
           <span className="text-[11px] font-medium leading-tight text-slate-700 dark:text-zinc-300">
@@ -106,12 +106,12 @@ export const ChurchesPage: React.FC = () => {
       </div>
 
       {/* Live Churches Clean List */}
-      <div className="mc-sheet divide-y divide-slate-100 overflow-hidden dark:divide-white/[0.06]">
+      <div className="app-section divide-y divide-slate-100 overflow-hidden dark:divide-white/[0.06]">
         {bundles.map((b) => {
           const ch = b.church;
           const isOwner = b.myRole === 'Owner';
           return (
-            <div key={ch.id} className="p-3.5 sm:p-4">
+            <div key={ch.id} className="px-4 py-3.5">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -151,7 +151,7 @@ export const ChurchesPage: React.FC = () => {
                     href={ch.maps_link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mc-btn-ghost h-7 rounded-full px-2.5 text-[11px] sm:h-8 sm:px-3"
+                    className="app-btn-secondary h-8 px-3 text-[11px]"
                   >
                     <MapPin className="h-3.5 w-3.5 text-[#0082E6] dark:text-zinc-300" />
                     <span>{t('common.openMaps')}</span>
@@ -167,7 +167,7 @@ export const ChurchesPage: React.FC = () => {
                         setEditingChurch(ch);
                         setFormOpen(true);
                       }}
-                      className="mc-btn-ghost h-7 rounded-full px-2.5 text-[11px] sm:h-8 sm:px-3"
+                      className="app-btn-secondary h-8 px-3 text-[11px]"
                     >
                       <Pencil className="h-3 w-3" />
                       <span>{t('common.edit')}</span>
@@ -176,7 +176,7 @@ export const ChurchesPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => navigate(`/managers/${ch.id}`)}
-                      className="mc-btn-ghost h-7 rounded-full px-2.5 text-[11px] sm:h-8 sm:px-3"
+                      className="app-btn-secondary h-8 px-3 text-[11px]"
                     >
                       <ShieldCheck className="h-3.5 w-3.5 text-[#0082E6] dark:text-white" />
                       <span>{t('church.managersBtn')}</span>
@@ -188,7 +188,7 @@ export const ChurchesPage: React.FC = () => {
                         setDeletingChurch(ch);
                         setDeleteConfirmText('');
                       }}
-                      className="inline-flex h-7 items-center gap-1 rounded-full bg-red-500/10 px-2.5 text-[11px] font-medium text-red-600 dark:text-red-400 sm:h-8 sm:px-3"
+                      className="inline-flex h-8 items-center gap-1 rounded-full bg-red-500/10 px-3 text-[11px] font-medium text-red-600 dark:text-red-400"
                     >
                       <Trash2 className="h-3 w-3" />
                       <span>{t('church.deleteChurch')}</span>
@@ -201,6 +201,19 @@ export const ChurchesPage: React.FC = () => {
         })}
       </div>
 
+      {/* Mobile Native FAB */}
+      <button
+        type="button"
+        onClick={() => {
+          setEditingChurch(null);
+          setFormOpen(true);
+        }}
+        aria-label={t('church.createTitle')}
+        className="fixed bottom-16 right-4 z-30 flex h-12 w-12 items-center justify-center rounded-full bg-[#0082E6] text-white shadow-lg transition active:scale-95 dark:bg-white dark:text-black lg:hidden"
+      >
+        <Plus className="h-6 w-6" />
+      </button>
+
       <ChurchFormModal
         isOpen={formOpen}
         onClose={() => setFormOpen(false)}
@@ -210,7 +223,7 @@ export const ChurchesPage: React.FC = () => {
       {/* Double Confirmation Delete Modal */}
       {deletingChurch && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 backdrop-blur-sm sm:p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white p-4 shadow-2xl dark:bg-[#0D0D0F] dark:ring-1 dark:ring-white/10 sm:p-5">
+          <div className="w-full max-w-md rounded-2xl bg-white p-4 shadow-2xl dark:bg-[#0A0A0C] dark:ring-1 dark:ring-white/10 sm:p-5">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold text-red-600 dark:text-red-400 sm:text-base">
                 {t('church.deleteConfirmTitle')}
@@ -220,7 +233,7 @@ export const ChurchesPage: React.FC = () => {
                 onClick={() => setDeletingChurch(null)}
                 className="rounded-full p-1.5 text-slate-400 dark:text-zinc-400"
               >
-                <X className="h-4 w-4 sm:h-5 sm:w-5" />
+                <X className="h-5 w-5" />
               </button>
             </div>
             <p className="mt-2 text-xs text-slate-600 dark:text-zinc-300 sm:text-sm">
@@ -232,13 +245,13 @@ export const ChurchesPage: React.FC = () => {
                 value={deleteConfirmText}
                 onChange={(e) => setDeleteConfirmText(e.target.value)}
                 placeholder={deletingChurch.name}
-                className="mc-input"
+                className="app-input"
               />
               <div className="flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setDeletingChurch(null)}
-                  className="mc-btn-ghost h-9 px-3.5 text-xs"
+                  className="app-btn-secondary h-9 px-3.5 text-xs"
                 >
                   {t('common.cancel')}
                 </button>
@@ -248,7 +261,7 @@ export const ChurchesPage: React.FC = () => {
                     deletingBusy ||
                     deleteConfirmText.trim() !== deletingChurch.name.trim()
                   }
-                  className="h-9 rounded-xl bg-red-600 px-3.5 text-xs font-semibold text-white disabled:opacity-40"
+                  className="h-9 rounded-full bg-red-600 px-4 text-xs font-semibold text-white disabled:opacity-40"
                 >
                   {deletingBusy ? t('common.loading') : t('church.deleteChurch')}
                 </button>

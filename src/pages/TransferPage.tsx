@@ -159,26 +159,26 @@ export const TransferPage: React.FC = () => {
     });
 
   return (
-    <div className="space-y-3 sm:space-y-4">
-      <div className="flex items-center gap-2.5">
+    <div className="space-y-2.5 lg:space-y-4">
+      <div className="hidden items-center gap-2.5 lg:flex">
         <button
           type="button"
           onClick={() => navigate('/churches')}
-          className="mc-btn-ghost h-8 w-8 rounded-full p-0"
+          className="app-btn-secondary h-8 w-8 p-0"
         >
           <ArrowLeft className="h-4 w-4" />
         </button>
-        <h1 className="text-base font-bold text-slate-900 dark:text-white sm:text-lg">
+        <h1 className="text-lg font-bold text-slate-900 dark:text-white">
           {mode === 'transfer' ? t('transfer.title') : t('transfer.importTitle')}
         </h1>
       </div>
 
-      {/* Minimal Underline Mode Switch */}
-      <div className="grid grid-cols-2 border-b border-slate-200 dark:border-white/[0.08]">
+      {/* Edge-to-Edge Underline Mode Switch */}
+      <div className="grid grid-cols-2 border-b border-slate-200/80 bg-white dark:border-white/[0.08] dark:bg-[#000000] lg:bg-transparent lg:dark:bg-transparent">
         <button
           type="button"
           onClick={() => setMode('transfer')}
-          className={`flex items-center justify-center gap-1.5 border-b-2 py-2 text-xs font-semibold transition sm:py-2.5 sm:text-sm ${
+          className={`flex items-center justify-center gap-1.5 border-b-2 py-2.5 text-xs font-semibold transition sm:text-sm ${
             mode === 'transfer'
               ? 'border-[#0082E6] text-[#0082E6] dark:border-white dark:text-white'
               : 'border-transparent text-slate-500 dark:text-zinc-400'
@@ -190,7 +190,7 @@ export const TransferPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setMode('import')}
-          className={`flex items-center justify-center gap-1.5 border-b-2 py-2 text-xs font-semibold transition sm:py-2.5 sm:text-sm ${
+          className={`flex items-center justify-center gap-1.5 border-b-2 py-2.5 text-xs font-semibold transition sm:text-sm ${
             mode === 'import'
               ? 'border-[#0082E6] text-[#0082E6] dark:border-white dark:text-white'
               : 'border-transparent text-slate-500 dark:text-zinc-400'
@@ -202,9 +202,9 @@ export const TransferPage: React.FC = () => {
       </div>
 
       {mode === 'transfer' && (
-        <div className="space-y-3.5">
+        <div className="space-y-3">
           {createdTransfer && (
-            <div className="mc-sheet p-4 text-center">
+            <div className="app-section p-4 text-center">
               <p className="text-[11px] font-medium text-slate-500 dark:text-zinc-400">
                 {t('transfer.codeLabel')}
               </p>
@@ -218,7 +218,7 @@ export const TransferPage: React.FC = () => {
                     await navigator.clipboard.writeText(createdTransfer.transfer_code);
                     showToast(t('common.copied'));
                   }}
-                  className="mc-btn-ghost h-8 px-3 text-xs"
+                  className="app-btn-secondary h-8 px-3 text-xs"
                 >
                   <Copy className="h-3.5 w-3.5" />
                   <span>{t('common.copy')}</span>
@@ -227,7 +227,7 @@ export const TransferPage: React.FC = () => {
                   href={makeWhatsAppShareTextLink(shareText(createdTransfer))}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-8 items-center gap-1 rounded-xl bg-emerald-600 px-3 text-xs font-semibold text-white"
+                  className="inline-flex h-8 items-center gap-1 rounded-full bg-emerald-600 px-3 text-xs font-semibold text-white"
                 >
                   <MessageCircle className="h-3.5 w-3.5" />
                   <span>{t('transfer.shareTransfer')}</span>
@@ -238,7 +238,7 @@ export const TransferPage: React.FC = () => {
 
           <form
             onSubmit={handleGenerateTransfer}
-            className="mc-sheet space-y-3 p-3.5 sm:space-y-4 sm:p-5"
+            className="app-section space-y-3.5 p-4 sm:p-5"
           >
             <div>
               <label className="mb-1.5 block text-xs font-medium text-slate-500 dark:text-zinc-400">
@@ -256,7 +256,7 @@ export const TransferPage: React.FC = () => {
                       onChange={() => toggleChurchSelection(ch.id)}
                       className="h-4 w-4 accent-[#0082E6] dark:accent-white"
                     />
-                    <span className="text-xs font-medium text-slate-900 dark:text-white sm:text-sm">
+                    <span className="text-sm font-medium text-slate-900 dark:text-white">
                       {ch.name}
                     </span>
                   </label>
@@ -274,7 +274,7 @@ export const TransferPage: React.FC = () => {
                 value={toEmail}
                 onChange={(e) => setToEmail(e.target.value)}
                 placeholder="newpastor@gmail.com"
-                className="mc-input"
+                className="app-input"
               />
             </div>
 
@@ -282,7 +282,7 @@ export const TransferPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setKeepManagers(true)}
-                className={`h-9 rounded-xl px-3 text-xs font-semibold transition ${
+                className={`h-9 rounded-full px-3 text-xs font-semibold transition ${
                   keepManagers
                     ? 'bg-[#0082E6]/12 text-[#0070CC] ring-1 ring-[#0082E6] dark:bg-white/15 dark:text-white dark:ring-white/40'
                     : 'bg-[#F1F5F9] text-slate-600 dark:bg-[#18181B] dark:text-zinc-400'
@@ -293,7 +293,7 @@ export const TransferPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setKeepManagers(false)}
-                className={`h-9 rounded-xl px-3 text-xs font-semibold transition ${
+                className={`h-9 rounded-full px-3 text-xs font-semibold transition ${
                   !keepManagers
                     ? 'bg-amber-500/15 text-amber-700 ring-1 ring-amber-500 dark:text-amber-300'
                     : 'bg-[#F1F5F9] text-slate-600 dark:bg-[#18181B] dark:text-zinc-400'
@@ -306,7 +306,7 @@ export const TransferPage: React.FC = () => {
             <button
               type="submit"
               disabled={busy || selectedIds.length === 0 || !toEmail.trim()}
-              className="mc-btn-primary h-10 w-full text-xs sm:h-11 sm:text-sm"
+              className="app-btn-primary h-10 w-full text-sm sm:h-11"
             >
               {busy ? t('common.loading') : t('transfer.generateCode')}
             </button>
@@ -314,20 +314,20 @@ export const TransferPage: React.FC = () => {
 
           {outgoingList.length > 0 && (
             <div className="space-y-1.5">
-              <h2 className="px-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
+              <h2 className="px-3.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 lg:px-1">
                 {t('transfer.pendingOutgoing')}
               </h2>
-              <div className="mc-sheet divide-y divide-slate-100 overflow-hidden dark:divide-white/[0.06]">
+              <div className="app-section divide-y divide-slate-100 overflow-hidden dark:divide-white/[0.06]">
                 {outgoingList.map((tr) => (
                   <div
                     key={tr.transfer_code}
-                    className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-3"
+                    className="flex flex-wrap items-center justify-between gap-2 px-4 py-3"
                   >
                     <div>
-                      <p className="text-xs font-semibold text-slate-900 dark:text-white sm:text-sm">
+                      <p className="text-sm font-semibold text-slate-900 dark:text-white">
                         {tr.church_names.join(', ')}
                       </p>
-                      <p className="text-[11px] text-slate-500 dark:text-zinc-400">
+                      <p className="text-xs text-slate-500 dark:text-zinc-400">
                         → {tr.to_pastor_email} • Code:{' '}
                         <span className="font-mono font-bold text-[#0082E6] dark:text-white">
                           {tr.transfer_code}
@@ -351,16 +351,16 @@ export const TransferPage: React.FC = () => {
       )}
 
       {mode === 'import' && (
-        <div className="space-y-3">
+        <div className="space-y-2.5">
           {pendingIncomingTransfers.map((tr) => (
             <div
               key={tr.transfer_code}
-              className="mc-sheet p-3.5"
+              className="app-section p-4"
             >
-              <p className="text-xs font-semibold text-slate-900 dark:text-white sm:text-sm">
+              <p className="text-sm font-semibold text-slate-900 dark:text-white">
                 {tr.church_names.join(', ')}
               </p>
-              <p className="mt-0.5 text-[11px] text-slate-500 dark:text-zinc-400">
+              <p className="mt-0.5 text-xs text-slate-500 dark:text-zinc-400">
                 {t('invites.transferFrom', {
                   name: tr.from_pastor_name,
                   email: tr.from_pastor_email,
@@ -370,7 +370,7 @@ export const TransferPage: React.FC = () => {
                 type="button"
                 disabled={busy}
                 onClick={() => handleAcceptImport(tr)}
-                className="mc-btn-primary mt-2.5 h-8 px-3 text-[11px]"
+                className="app-btn-primary mt-2.5 h-8 px-3 text-xs"
               >
                 {t('transfer.acceptImport')}
               </button>
@@ -379,7 +379,7 @@ export const TransferPage: React.FC = () => {
 
           <form
             onSubmit={handleVerifyImport}
-            className="mc-sheet space-y-2.5 p-3.5 sm:p-5"
+            className="app-section space-y-3 p-4 sm:p-5"
           >
             <label className="block text-xs font-medium text-slate-500 dark:text-zinc-400">
               {t('onboarding.enterCodePlaceholder')}
@@ -390,22 +390,22 @@ export const TransferPage: React.FC = () => {
               onChange={(e) => setImportCode(e.target.value.toUpperCase())}
               maxLength={8}
               placeholder="ABCD1234"
-              className="mc-input font-mono uppercase tracking-widest"
+              className="app-input font-mono uppercase tracking-widest"
             />
             <button
               type="submit"
               disabled={busy || importCode.trim().length < 6}
-              className="mc-btn-primary h-9 w-full text-xs sm:h-10 sm:text-sm"
+              className="app-btn-primary h-10 w-full text-xs sm:text-sm"
             >
               {t('transfer.verifyCode')}
             </button>
 
             {verifiedTransfer && (
               <div className="mt-2.5 rounded-xl bg-[#F8FAFC] p-3 dark:bg-[#141416]">
-                <p className="text-xs font-semibold text-slate-900 dark:text-white sm:text-sm">
+                <p className="text-sm font-semibold text-slate-900 dark:text-white">
                   {verifiedTransfer.church_names.join(', ')}
                 </p>
-                <p className="text-[11px] text-slate-500 dark:text-zinc-400">
+                <p className="text-xs text-slate-500 dark:text-zinc-400">
                   {t('invites.transferFrom', {
                     name: verifiedTransfer.from_pastor_name,
                     email: verifiedTransfer.from_pastor_email,
@@ -415,7 +415,7 @@ export const TransferPage: React.FC = () => {
                   type="button"
                   disabled={busy}
                   onClick={() => handleAcceptImport(verifiedTransfer)}
-                  className="mt-2.5 h-8 w-full rounded-xl bg-emerald-600 px-3 text-xs font-semibold text-white"
+                  className="mt-2.5 h-9 w-full rounded-full bg-emerald-600 px-3 text-xs font-semibold text-white"
                 >
                   {t('transfer.acceptImport')}
                 </button>

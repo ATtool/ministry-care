@@ -4,7 +4,9 @@ import {
   CheckSquare,
   ChevronRight,
   FileBarChart,
+  Moon,
   Settings,
+  Sun,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -13,7 +15,7 @@ import { useApp } from '../context/AppContext';
 export const MorePage: React.FC = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { bundles } = useApp();
+  const { bundles, theme, setTheme } = useApp();
 
   const isOwnerOfAny = useMemo(
     () => bundles.some((b) => b.myRole === 'Owner'),
@@ -59,12 +61,12 @@ export const MorePage: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-3 sm:space-y-4">
-      <h1 className="text-base font-bold text-slate-900 dark:text-white sm:text-lg">
+    <div className="space-y-2.5 lg:space-y-4">
+      <h1 className="hidden text-lg font-bold text-slate-900 dark:text-white lg:block">
         {t('nav.more')}
       </h1>
 
-      <div className="mc-sheet divide-y divide-slate-100 overflow-hidden dark:divide-white/[0.06]">
+      <div className="app-section divide-y divide-slate-100 overflow-hidden dark:divide-white/[0.06]">
         {items
           .filter((item) => item.show)
           .map((item) => {
@@ -74,11 +76,11 @@ export const MorePage: React.FC = () => {
                 key={item.to}
                 type="button"
                 onClick={() => navigate(item.to)}
-                className="flex min-h-[50px] w-full items-center justify-between px-3.5 py-2.5 text-left transition hover:bg-slate-50/70 dark:hover:bg-white/[0.03] sm:min-h-[56px] sm:px-4"
+                className="flex min-h-[52px] w-full items-center justify-between px-4 py-3 text-left transition active:bg-slate-50 dark:active:bg-white/[0.03]"
               >
                 <div className="flex items-center gap-3">
                   <Icon className="h-[18px] w-[18px] text-[#0082E6] dark:text-zinc-300" />
-                  <span className="text-xs font-medium text-slate-900 dark:text-white sm:text-sm">
+                  <span className="text-sm font-medium text-slate-900 dark:text-white">
                     {item.label}
                   </span>
                 </div>
@@ -93,6 +95,39 @@ export const MorePage: React.FC = () => {
               </button>
             );
           })}
+      </div>
+
+      {/* Quick Theme Switch */}
+      <div className="app-section flex items-center justify-between px-4 py-3">
+        <span className="text-sm font-medium text-slate-900 dark:text-white">
+          {t('settings.appearance')}
+        </span>
+        <div className="flex items-center gap-1 rounded-full bg-[#F1F5F9] p-1 dark:bg-[#18181B]">
+          <button
+            type="button"
+            onClick={() => setTheme('dark')}
+            className={`inline-flex h-7 items-center gap-1 rounded-full px-3 text-xs font-medium transition ${
+              theme === 'dark'
+                ? 'bg-white text-black shadow-sm'
+                : 'text-slate-500 dark:text-zinc-400'
+            }`}
+          >
+            <Moon className="h-3.5 w-3.5" />
+            <span>Dark</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setTheme('light')}
+            className={`inline-flex h-7 items-center gap-1 rounded-full px-3 text-xs font-medium transition ${
+              theme === 'light'
+                ? 'bg-[#0082E6] text-white shadow-sm'
+                : 'text-slate-500 dark:text-zinc-400'
+            }`}
+          >
+            <Sun className="h-3.5 w-3.5" />
+            <span>Day</span>
+          </button>
+        </div>
       </div>
     </div>
   );

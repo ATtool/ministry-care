@@ -142,9 +142,10 @@ export const ChurchFormModal: React.FC<ChurchFormModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 backdrop-blur-sm sm:items-center sm:p-4">
-      <div className="flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl dark:bg-[#0D0D0F] dark:ring-1 dark:ring-white/10 sm:rounded-2xl">
+      <div className="flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl dark:bg-[#0A0A0C] dark:ring-1 dark:ring-white/10 sm:rounded-2xl">
+        <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-slate-200 dark:bg-zinc-700 sm:hidden" />
         <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-white/[0.08] sm:px-5 sm:py-4">
-          <h2 className="text-sm font-bold text-slate-900 dark:text-white sm:text-base">
+          <h2 className="text-base font-bold text-slate-900 dark:text-white">
             {existingChurch ? t('church.editTitle') : t('church.createTitle')}
           </h2>
           <button
@@ -152,7 +153,7 @@ export const ChurchFormModal: React.FC<ChurchFormModalProps> = ({
             onClick={onClose}
             className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 dark:text-zinc-400 dark:hover:bg-white/10"
           >
-            <X className="h-4 w-4 sm:h-5 sm:w-5" />
+            <X className="h-5 w-5" />
           </button>
         </div>
 
@@ -173,7 +174,7 @@ export const ChurchFormModal: React.FC<ChurchFormModalProps> = ({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder={t('church.namePlaceholder')}
-              className="mc-input"
+              className="app-input"
             />
           </div>
 
@@ -187,7 +188,7 @@ export const ChurchFormModal: React.FC<ChurchFormModalProps> = ({
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               placeholder={t('church.addressPlaceholder')}
-              className="w-full rounded-xl bg-[#F1F5F9] px-3 py-2 text-xs text-slate-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#0082E6] dark:bg-[#18181B] dark:text-white dark:focus:ring-white/40 sm:text-sm"
+              className="w-full rounded-xl bg-[#F1F5F9] px-3 py-2 text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#00BAF2] dark:bg-[#161618] dark:text-white dark:focus:ring-white/40"
             />
           </div>
 
@@ -201,7 +202,7 @@ export const ChurchFormModal: React.FC<ChurchFormModalProps> = ({
               value={mapsLink}
               onChange={(e) => setMapsLink(e.target.value)}
               placeholder={t('church.mapsLinkPlaceholder')}
-              className="mc-input"
+              className="app-input"
             />
             {mapsLink.trim() && isValidMapsUrl(mapsLink) && (
               <a
@@ -229,7 +230,7 @@ export const ChurchFormModal: React.FC<ChurchFormModalProps> = ({
                   type="text"
                   value={mainName}
                   onChange={(e) => setMainName(e.target.value)}
-                  className="mc-input"
+                  className="app-input"
                 />
               </div>
               <div className="grid grid-cols-2 gap-2 sm:col-span-2 sm:gap-3">
@@ -240,7 +241,7 @@ export const ChurchFormModal: React.FC<ChurchFormModalProps> = ({
                   <select
                     value={mainDay}
                     onChange={(e) => setMainDay(e.target.value as DayOfWeek)}
-                    className="mc-input px-2"
+                    className="app-input px-2"
                   >
                     {DAYS_OF_WEEK.map((d) => (
                       <option key={d} value={d}>
@@ -257,7 +258,7 @@ export const ChurchFormModal: React.FC<ChurchFormModalProps> = ({
                     type="time"
                     value={mainTime}
                     onChange={(e) => setMainTime(e.target.value)}
-                    className="mc-input px-2"
+                    className="app-input px-2"
                   />
                 </div>
               </div>
@@ -272,7 +273,7 @@ export const ChurchFormModal: React.FC<ChurchFormModalProps> = ({
               <button
                 type="button"
                 onClick={addOtherWorship}
-                className="mc-btn-ghost h-7 rounded-full px-2.5 text-[11px] text-[#0082E6] dark:text-white"
+                className="app-btn-secondary h-7 px-2.5 text-[11px]"
               >
                 <Plus className="h-3.5 w-3.5" />
                 {t('church.addOtherWorship').replace(/^\+\s*/, '')}
@@ -289,14 +290,14 @@ export const ChurchFormModal: React.FC<ChurchFormModalProps> = ({
                   value={w.name}
                   onChange={(e) => updateOtherWorship(idx, { name: e.target.value })}
                   placeholder={t('church.otherWorshipPlaceholder')}
-                  className="mc-input col-span-12 h-8 sm:col-span-5"
+                  className="app-input col-span-12 h-9 sm:col-span-5"
                 />
                 <select
                   value={w.day}
                   onChange={(e) =>
                     updateOtherWorship(idx, { day: e.target.value as DayOfWeek })
                   }
-                  className="mc-input col-span-5 h-8 px-2 sm:col-span-3"
+                  className="app-input col-span-5 h-9 px-2 sm:col-span-3"
                 >
                   {DAYS_OF_WEEK.map((d) => (
                     <option key={d} value={d}>
@@ -308,15 +309,15 @@ export const ChurchFormModal: React.FC<ChurchFormModalProps> = ({
                   type="time"
                   value={w.time}
                   onChange={(e) => updateOtherWorship(idx, { time: e.target.value })}
-                  className="mc-input col-span-5 h-8 px-2 sm:col-span-3"
+                  className="app-input col-span-5 h-9 px-2 sm:col-span-3"
                 />
                 <button
                   type="button"
                   onClick={() => removeOtherWorship(idx)}
                   aria-label={t('church.remove')}
-                  className="col-span-2 inline-flex h-8 items-center justify-center rounded-lg text-red-500 hover:bg-red-500/10 sm:col-span-1"
+                  className="col-span-2 inline-flex h-9 items-center justify-center rounded-lg text-red-500 hover:bg-red-500/10 sm:col-span-1"
                 >
-                  <Trash2 className="h-3.5 w-3.5" />
+                  <Trash2 className="h-4 w-4" />
                 </button>
               </div>
             ))}
@@ -326,14 +327,14 @@ export const ChurchFormModal: React.FC<ChurchFormModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="mc-btn-ghost h-9 px-3.5 text-xs"
+              className="app-btn-secondary h-10 px-4 text-xs sm:text-sm"
             >
               {t('common.cancel')}
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="mc-btn-primary h-9 px-4 text-xs"
+              className="app-btn-primary h-10 px-5 text-xs sm:text-sm"
             >
               {saving ? t('common.loading') : t('church.saveChurch')}
             </button>

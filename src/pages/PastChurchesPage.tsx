@@ -35,12 +35,12 @@ export const PastChurchesPage: React.FC = () => {
 
   if (selected) {
     return (
-      <div className="space-y-3 sm:space-y-4">
-        <div className="flex items-center gap-2.5">
+      <div className="space-y-2.5 lg:space-y-4">
+        <div className="flex items-center gap-2.5 px-3.5 pt-1 lg:px-0 lg:pt-0">
           <button
             type="button"
             onClick={() => setSelected(null)}
-            className="mc-btn-ghost h-8 w-8 rounded-full p-0"
+            className="app-btn-secondary h-8 w-8 p-0"
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
@@ -55,7 +55,7 @@ export const PastChurchesPage: React.FC = () => {
         </div>
 
         {/* Read-Only Frozen Banner */}
-        <div className="flex items-center gap-2 rounded-xl bg-amber-500/10 px-3.5 py-2 text-[11px] font-medium text-amber-700 dark:text-amber-300 sm:text-xs">
+        <div className="mx-3.5 flex items-center gap-2 rounded-xl bg-amber-500/10 px-3.5 py-2 text-[11px] font-medium text-amber-700 dark:text-amber-300 sm:text-xs lg:mx-0">
           <Lock className="h-3.5 w-3.5 shrink-0" />
           <span>
             {t('transfer.archiveBanner', {
@@ -65,7 +65,7 @@ export const PastChurchesPage: React.FC = () => {
         </div>
 
         {/* Read-Only Underline Tabs */}
-        <div className="no-scrollbar flex border-b border-slate-200 overflow-x-auto dark:border-white/[0.08]">
+        <div className="no-scrollbar flex overflow-x-auto border-b border-slate-200/80 bg-white dark:border-white/[0.08] dark:bg-[#000000] lg:bg-transparent lg:dark:bg-transparent">
           {(
             [
               ['info', 'Info'],
@@ -78,7 +78,7 @@ export const PastChurchesPage: React.FC = () => {
               key={key}
               type="button"
               onClick={() => setTab(key)}
-              className={`shrink-0 border-b-2 px-3 py-2 text-xs font-semibold transition sm:px-4 ${
+              className={`shrink-0 border-b-2 px-3.5 py-2.5 text-xs font-semibold transition sm:px-4 ${
                 tab === key
                   ? 'border-[#0082E6] text-[#0082E6] dark:border-white dark:text-white'
                   : 'border-transparent text-slate-500 dark:text-zinc-400'
@@ -90,11 +90,11 @@ export const PastChurchesPage: React.FC = () => {
         </div>
 
         {tab === 'info' && (
-          <div className="mc-sheet space-y-2.5 p-3.5 sm:p-4">
+          <div className="app-section space-y-2.5 p-4">
             <p className="text-xs text-slate-700 dark:text-zinc-300 sm:text-sm">
               {selected.address}
             </p>
-            <p className="text-[11px] text-slate-500 dark:text-zinc-400">
+            <p className="text-xs text-slate-500 dark:text-zinc-400">
               {selected.main_worship?.name}: {selected.main_worship?.day}{' '}
               {selected.main_worship?.time}
             </p>
@@ -103,7 +103,7 @@ export const PastChurchesPage: React.FC = () => {
                 href={selected.maps_link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mc-btn-ghost h-8 rounded-full px-3 text-[11px]"
+                className="app-btn-secondary h-8 px-3 text-xs"
               >
                 <MapPin className="h-3.5 w-3.5 text-[#0082E6] dark:text-white" />
                 <span>{t('common.openMaps')}</span>
@@ -114,9 +114,9 @@ export const PastChurchesPage: React.FC = () => {
         )}
 
         {tab === 'members' && (
-          <div className="mc-sheet divide-y divide-slate-100 overflow-hidden dark:divide-white/[0.06]">
+          <div className="app-section divide-y divide-slate-100 overflow-hidden dark:divide-white/[0.06]">
             {(selected.frozen_members || []).map((m) => (
-              <div key={m.id} className="px-3.5 py-2.5 text-xs sm:text-sm">
+              <div key={m.id} className="px-4 py-2.5 text-xs sm:text-sm">
                 <p className="font-semibold text-slate-900 dark:text-white">{m.name}</p>
                 <p className="text-[11px] text-slate-500 dark:text-zinc-400">
                   {m.village} • {m.phone} • {m.attendance_category}
@@ -127,15 +127,15 @@ export const PastChurchesPage: React.FC = () => {
         )}
 
         {tab === 'visits' && (
-          <div className="mc-sheet divide-y divide-slate-100 overflow-hidden dark:divide-white/[0.06]">
+          <div className="app-section divide-y divide-slate-100 overflow-hidden dark:divide-white/[0.06]">
             {(selected.frozen_visits || []).map((v) => (
-              <div key={v.id} className="px-3.5 py-2.5 text-xs sm:text-sm">
+              <div key={v.id} className="px-4 py-2.5 text-xs sm:text-sm">
                 <p className="font-semibold text-slate-900 dark:text-white">
                   {v.member_name} — {v.purpose}
                 </p>
                 <p className="text-[11px] text-slate-500 dark:text-zinc-400">{v.visit_date}</p>
                 {v.notes && (
-                  <p className="mt-1 text-[11px] text-slate-700 dark:text-zinc-300">
+                  <p className="mt-1 text-xs text-slate-700 dark:text-zinc-300">
                     {v.notes}
                   </p>
                 )}
@@ -145,11 +145,11 @@ export const PastChurchesPage: React.FC = () => {
         )}
 
         {tab === 'attendance' && (
-          <div className="mc-sheet divide-y divide-slate-100 overflow-hidden dark:divide-white/[0.06]">
+          <div className="app-section divide-y divide-slate-100 overflow-hidden dark:divide-white/[0.06]">
             {(selected.frozen_attendance || []).map((s) => (
               <div
                 key={s.id}
-                className="flex items-center justify-between px-3.5 py-2.5 text-xs sm:text-sm"
+                className="flex items-center justify-between px-4 py-2.5 text-xs sm:text-sm"
               >
                 <div>
                   <p className="font-semibold text-slate-900 dark:text-white">
@@ -169,31 +169,31 @@ export const PastChurchesPage: React.FC = () => {
   }
 
   return (
-    <div className="space-y-3 sm:space-y-4">
-      <div className="flex items-center gap-2.5">
+    <div className="space-y-2.5 lg:space-y-4">
+      <div className="hidden items-center gap-2.5 lg:flex">
         <button
           type="button"
           onClick={() => navigate('/churches')}
-          className="mc-btn-ghost h-8 w-8 rounded-full p-0"
+          className="app-btn-secondary h-8 w-8 p-0"
         >
           <ArrowLeft className="h-4 w-4" />
         </button>
-        <h1 className="text-base font-bold text-slate-900 dark:text-white sm:text-lg">
+        <h1 className="text-lg font-bold text-slate-900 dark:text-white">
           {t('transfer.archiveTitle')}
         </h1>
       </div>
 
       {loading ? (
-        <p className="text-xs text-slate-500 dark:text-zinc-400">{t('common.loading')}</p>
+        <p className="px-4 text-xs text-slate-500 dark:text-zinc-400">{t('common.loading')}</p>
       ) : archives.length === 0 ? (
-        <div className="mc-sheet p-6 text-center">
+        <div className="app-section p-8 text-center">
           <Archive className="mx-auto h-8 w-8 text-slate-300 dark:text-zinc-600" />
           <p className="mt-2 text-xs text-slate-500 dark:text-zinc-400 sm:text-sm">
             {t('transfer.noArchives')}
           </p>
         </div>
       ) : (
-        <div className="mc-sheet divide-y divide-slate-100 overflow-hidden dark:divide-white/[0.06]">
+        <div className="app-section divide-y divide-slate-100 overflow-hidden dark:divide-white/[0.06]">
           {archives.map((arch) => (
             <button
               key={arch.id}
@@ -202,7 +202,7 @@ export const PastChurchesPage: React.FC = () => {
                 setSelected(arch);
                 setTab('info');
               }}
-              className="w-full px-3.5 py-3 text-left transition hover:bg-slate-50/70 dark:hover:bg-white/[0.03] sm:px-4"
+              className="w-full px-4 py-3 text-left transition active:bg-slate-50 dark:active:bg-white/[0.03]"
             >
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
@@ -212,7 +212,7 @@ export const PastChurchesPage: React.FC = () => {
                   Read Only
                 </span>
               </div>
-              <p className="mt-0.5 text-[11px] text-slate-500 dark:text-zinc-400">
+              <p className="mt-0.5 text-xs text-slate-500 dark:text-zinc-400">
                 {t('transfer.transferredTo', { email: arch.transferred_to_email })} •{' '}
                 {arch.transferred_at.slice(0, 10)}
               </p>

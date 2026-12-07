@@ -22,13 +22,13 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#F5F7FA] px-4 py-6 text-[#0F172A] dark:bg-[#000000] dark:text-white">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[#F2F5F9] px-4 py-6 text-[#0F172A] dark:bg-[#000000] dark:text-white">
       {/* Top quick theme toggle */}
       <div className="mb-4 flex w-full max-w-sm items-center justify-end">
         <button
           type="button"
           onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-          className="mc-btn-ghost h-8 rounded-full px-3 text-[11px]"
+          className="app-btn-secondary h-8 px-3 text-xs"
         >
           {theme === 'dark' ? (
             <>
@@ -37,7 +37,7 @@ export const LoginPage: React.FC = () => {
             </>
           ) : (
             <>
-              <Moon className="h-3.5 w-3.5 text-slate-600" />
+              <Moon className="h-3.5 w-3.5 text-[#002E6E]" />
               <span>Dark</span>
             </>
           )}
@@ -45,12 +45,12 @@ export const LoginPage: React.FC = () => {
       </div>
 
       {/* Main Card */}
-      <div className="mc-sheet w-full max-w-sm p-6 sm:p-7">
+      <div className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-sm dark:bg-[#0A0A0C] dark:ring-1 dark:ring-white/[0.08] sm:p-7">
         <div className="mb-6 flex flex-col items-center text-center">
-          <div className="mb-3.5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0082E6] text-white dark:bg-white dark:text-black">
-            <Sparkles className="h-6 w-6" />
+          <div className="mb-3.5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#002E6E] text-white dark:bg-white dark:text-black">
+            <Sparkles className="h-6 w-6 text-[#00BAF2] dark:text-black" />
           </div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-xl font-bold tracking-tight text-[#002E6E] dark:text-white">
             {t('auth.welcomeTitle')}
           </h1>
           <p className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-[#0082E6] dark:text-zinc-400">
@@ -71,7 +71,7 @@ export const LoginPage: React.FC = () => {
           type="button"
           disabled={loading}
           onClick={handleGoogleSignIn}
-          className="mc-btn-primary h-10 w-full text-xs sm:h-11 sm:text-sm"
+          className="app-btn-primary h-11 w-full text-sm"
         >
           <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
             <path

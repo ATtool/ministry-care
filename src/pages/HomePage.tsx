@@ -122,178 +122,156 @@ export const HomePage: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-3 sm:space-y-4">
+    <div className="space-y-2.5 lg:space-y-4">
       <ChurchSelectorBar />
 
-      {/* 1. Pending Manager Approvals Slim Strip */}
+      {/* 1. Pending Manager Approvals Slim Alert */}
       {pendingApprovalsCount > 0 && (
         <button
           type="button"
           onClick={() => navigate('/approvals')}
-          className="mc-sheet flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left transition hover:opacity-95 sm:px-4 sm:py-3"
+          className="app-section flex w-full items-center justify-between gap-2 px-4 py-3 text-left transition active:bg-slate-50 dark:active:bg-white/[0.03]"
         >
-          <div className="flex min-w-0 items-center gap-2.5">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400">
-              <Bell className="h-3.5 w-3.5" />
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400">
+              <Bell className="h-4 w-4" />
             </span>
             <div className="min-w-0">
-              <p className="truncate text-xs font-semibold text-slate-900 dark:text-white sm:text-sm">
+              <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">
                 {t('home.pendingApprovalsTitle')}
               </p>
-              <p className="text-[11px] text-amber-600 dark:text-amber-400">
+              <p className="text-xs text-amber-600 dark:text-amber-400">
                 {t('home.changesWaiting', { count: pendingApprovalsCount })}
               </p>
             </div>
           </div>
-          <span className="inline-flex shrink-0 items-center gap-0.5 text-xs font-semibold text-[#0082E6] dark:text-white">
-            {t('home.reviewNow')}
-            <ChevronRight className="h-3.5 w-3.5" />
-          </span>
+          <ChevronRight className="h-4 w-4 shrink-0 text-slate-400 dark:text-zinc-500" />
         </button>
       )}
 
-      {/* Paytm-style Quick Actions Strip */}
-      <div className="mc-sheet grid grid-cols-4 gap-1 px-2 py-3 sm:py-3.5">
-        {quickActions.map((act) => {
-          const Icon = act.icon;
-          return (
-            <button
-              key={act.to}
-              type="button"
-              onClick={() => navigate(act.to)}
-              className="flex flex-col items-center justify-center gap-1.5 rounded-xl py-1 transition active:scale-95"
-            >
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0082E6]/10 text-[#0082E6] dark:bg-white/[0.08] dark:text-white sm:h-11 sm:w-11">
-                <Icon className="h-[18px] w-[18px] sm:h-5 sm:w-5" strokeWidth={1.9} />
-              </span>
-              <span className="max-w-full truncate px-1 text-[11px] font-medium text-slate-700 dark:text-zinc-300 sm:text-xs">
-                {act.label}
-              </span>
-            </button>
-          );
-        })}
+      {/* Paytm-style Quick Actions Hero Strip */}
+      <div className="app-section bg-gradient-to-b from-[#EBF7FF] to-white px-2 py-3.5 dark:from-[#0A0A0C] dark:to-[#0A0A0C]">
+        <div className="grid grid-cols-4 gap-1">
+          {quickActions.map((act) => {
+            const Icon = act.icon;
+            return (
+              <button
+                key={act.to}
+                type="button"
+                onClick={() => navigate(act.to)}
+                className="flex flex-col items-center justify-center gap-1.5 py-1 transition active:scale-95"
+              >
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#002E6E] shadow-[0_1px_3px_rgba(0,46,110,0.08)] dark:bg-[#18181B] dark:text-white dark:shadow-none">
+                  <Icon className="h-5 w-5 text-[#0082E6] dark:text-white" strokeWidth={1.9} />
+                </span>
+                <span className="max-w-full truncate px-1 text-[11px] font-semibold text-[#002E6E] dark:text-zinc-200">
+                  {act.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* Minimal Overview Strips (No nested colored boxes) */}
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-        {/* Main Worship Summary */}
-        <div
+      {/* Simple Summary List (Zero Nested Boxes) */}
+      <div className="app-section divide-y divide-slate-100 overflow-hidden dark:divide-white/[0.06]">
+        {/* Main Worship Row */}
+        <button
+          type="button"
           onClick={() => navigate('/attendance?tab=alerts')}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') navigate('/attendance?tab=alerts');
-          }}
-          className="mc-sheet cursor-pointer p-3.5 transition hover:opacity-95 sm:p-4"
+          className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition active:bg-slate-50 dark:active:bg-white/[0.03]"
         >
-          <div className="mb-3 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <CalendarCheck className="h-4 w-4 text-[#0082E6] dark:text-white" />
-              <h2 className="text-xs font-semibold text-slate-900 dark:text-white sm:text-sm">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EFF6FF] text-[#0082E6] dark:bg-[#161618] dark:text-white">
+              <CalendarCheck className="h-[18px] w-[18px]" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-slate-900 dark:text-white">
                 {t('home.mainWorshipTitle')}
-              </h2>
+              </p>
+              {!mainAttendanceStats.hasMainSession ? (
+                <p className="text-xs text-slate-500 dark:text-zinc-400">
+                  {t('home.noMainSessionYet')}
+                </p>
+              ) : (
+                <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-slate-500 dark:text-zinc-400">
+                  <span>
+                    <strong className="font-semibold text-slate-900 dark:text-white">
+                      {mainAttendanceStats.totalLastAttended}
+                    </strong>{' '}
+                    {t('attendance.present')}
+                  </span>
+                  <span>•</span>
+                  <span>
+                    <strong className="font-semibold text-slate-900 dark:text-white">
+                      {mainAttendanceStats.totalLastAbsent}
+                    </strong>{' '}
+                    {t('attendance.absent')}
+                  </span>
+                  {(mainAttendanceStats.totalYellow > 0 || mainAttendanceStats.totalRed > 0) && (
+                    <>
+                      <span>•</span>
+                      <span className="inline-flex items-center gap-1 font-medium text-red-600 dark:text-red-400">
+                        <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
+                        {mainAttendanceStats.totalYellow + mainAttendanceStats.totalRed} alerts
+                      </span>
+                    </>
+                  )}
+                </div>
+              )}
             </div>
-            <ChevronRight className="h-4 w-4 text-slate-400 dark:text-zinc-500" />
           </div>
+          <ChevronRight className="h-4 w-4 shrink-0 text-slate-400 dark:text-zinc-500" />
+        </button>
 
-          {!mainAttendanceStats.hasMainSession ? (
-            <p className="text-xs text-slate-500 dark:text-zinc-400">
-              {t('home.noMainSessionYet')}
-            </p>
-          ) : (
-            <div className="grid grid-cols-4 divide-x divide-slate-100 text-center dark:divide-white/[0.07]">
-              <div className="px-1">
-                <p className="text-lg font-bold text-slate-900 dark:text-white sm:text-xl">
-                  {mainAttendanceStats.totalLastAttended}
-                </p>
-                <p className="mt-0.5 truncate text-[10px] text-slate-500 dark:text-zinc-400 sm:text-[11px]">
-                  {t('home.lastMainAttended')}
-                </p>
-              </div>
-              <div className="px-1">
-                <p className="text-lg font-bold text-slate-900 dark:text-white sm:text-xl">
-                  {mainAttendanceStats.totalLastAbsent}
-                </p>
-                <p className="mt-0.5 truncate text-[10px] text-slate-500 dark:text-zinc-400 sm:text-[11px]">
-                  {t('home.lastWorshipAbsent')}
-                </p>
-              </div>
-              <div className="px-1">
-                <p className="flex items-center justify-center gap-1 text-lg font-bold text-slate-900 dark:text-white sm:text-xl">
-                  <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-                  {mainAttendanceStats.totalYellow}
-                </p>
-                <p className="mt-0.5 truncate text-[10px] text-slate-500 dark:text-zinc-400 sm:text-[11px]">
-                  {t('home.twoWeekYellow')}
-                </p>
-              </div>
-              <div className="px-1">
-                <p className="flex items-center justify-center gap-1 text-lg font-bold text-slate-900 dark:text-white sm:text-xl">
-                  <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
-                  {mainAttendanceStats.totalRed}
-                </p>
-                <p className="mt-0.5 truncate text-[10px] text-slate-500 dark:text-zinc-400 sm:text-[11px]">
-                  {t('home.threeWeekRed')}
-                </p>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* House Visit Reminders Summary */}
-        <div
+        {/* House Visits Row */}
+        <button
+          type="button"
           onClick={() => navigate('/visits?tab=needs')}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') navigate('/visits?tab=needs');
-          }}
-          className="mc-sheet cursor-pointer p-3.5 transition hover:opacity-95 sm:p-4"
+          className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition active:bg-slate-50 dark:active:bg-white/[0.03]"
         >
-          <div className="mb-3 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <HeartHandshake className="h-4 w-4 text-[#0082E6] dark:text-white" />
-              <h2 className="text-xs font-semibold text-slate-900 dark:text-white sm:text-sm">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EFF6FF] text-[#0082E6] dark:bg-[#161618] dark:text-white">
+              <HeartHandshake className="h-[18px] w-[18px]" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-slate-900 dark:text-white">
                 {t('home.visitReminderTitle')}
-              </h2>
-            </div>
-            <ChevronRight className="h-4 w-4 text-slate-400 dark:text-zinc-500" />
-          </div>
-
-          <div className="grid grid-cols-2 divide-x divide-slate-100 text-center dark:divide-white/[0.07]">
-            <div className="px-2">
-              <p className="flex items-center justify-center gap-1.5 text-lg font-bold text-slate-900 dark:text-white sm:text-xl">
-                <span className="h-2 w-2 rounded-full bg-amber-500" />
-                {visitStats.dueSoon}
               </p>
-              <p className="mt-0.5 text-[11px] text-slate-500 dark:text-zinc-400 sm:text-xs">
-                {t('home.dueSoon')}
-              </p>
-            </div>
-            <div className="px-2">
-              <p className="flex items-center justify-center gap-1.5 text-lg font-bold text-slate-900 dark:text-white sm:text-xl">
-                <span className="h-2 w-2 rounded-full bg-red-500" />
-                {visitStats.overdue}
-              </p>
-              <p className="mt-0.5 text-[11px] text-slate-500 dark:text-zinc-400 sm:text-xs">
-                {t('home.overdue')}
-              </p>
+              <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-slate-500 dark:text-zinc-400">
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                  <strong className="font-semibold text-slate-900 dark:text-white">
+                    {visitStats.dueSoon}
+                  </strong>{' '}
+                  {t('home.dueSoon')}
+                </span>
+                <span>•</span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
+                  <strong className="font-semibold text-slate-900 dark:text-white">
+                    {visitStats.overdue}
+                  </strong>{' '}
+                  {t('home.overdue')}
+                </span>
+              </div>
             </div>
           </div>
-        </div>
+          <ChevronRight className="h-4 w-4 shrink-0 text-slate-400 dark:text-zinc-500" />
+        </button>
       </div>
 
-      {/* Special Days Clean List */}
-      <div className="mc-sheet p-3.5 sm:p-4">
-        <div className="mb-2.5 flex items-center gap-2">
+      {/* Special Days List */}
+      <div className="app-section overflow-hidden">
+        <div className="flex items-center gap-2 border-b border-slate-100 px-4 py-3 dark:border-white/[0.06]">
           <Cake className="h-4 w-4 text-[#0082E6] dark:text-white" />
-          <h2 className="text-xs font-semibold text-slate-900 dark:text-white sm:text-sm">
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
             {t('home.specialDaysTitle')}
           </h2>
         </div>
 
         {specialDays.length === 0 ? (
-          <p className="text-xs text-slate-500 dark:text-zinc-400">
+          <p className="px-4 py-4 text-xs text-slate-500 dark:text-zinc-400">
             {t('home.noSpecialDays')}
           </p>
         ) : (
@@ -307,15 +285,15 @@ export const HomePage: React.FC = () => {
               return (
                 <div
                   key={`${item.member.id}_${item.type}`}
-                  className="flex items-center justify-between gap-2 py-2.5 first:pt-1 last:pb-0"
+                  className="flex items-center justify-between gap-2.5 px-4 py-3"
                 >
-                  <div className="flex min-w-0 items-center gap-2.5">
+                  <div className="flex min-w-0 items-center gap-3">
                     <Avatar name={item.member.name} size="sm" />
                     <div className="min-w-0">
-                      <p className="truncate text-xs font-semibold text-slate-900 dark:text-white sm:text-sm">
+                      <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">
                         {item.member.name}
                       </p>
-                      <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 dark:text-zinc-400">
+                      <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-zinc-400">
                         <span className="inline-flex items-center gap-1 text-[#0082E6] dark:text-zinc-200">
                           {item.type === 'birthday' ? (
                             <Cake className="h-3 w-3" />
@@ -348,10 +326,13 @@ export const HomePage: React.FC = () => {
                       href={makeWhatsAppLink(phone, wishMsg)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full bg-emerald-500/12 px-2.5 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-500/20 dark:bg-white/[0.08] dark:text-white"
+                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-500/12 text-emerald-600 active:scale-95 dark:bg-[#18181B] dark:text-emerald-400 sm:w-auto sm:gap-1.5 sm:px-3"
+                      aria-label={t('home.sendWish')}
                     >
-                      <MessageCircle className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                      <span className="hidden sm:inline">{t('home.sendWish')}</span>
+                      <MessageCircle className="h-4 w-4" />
+                      <span className="hidden text-xs font-semibold sm:inline">
+                        {t('home.sendWish')}
+                      </span>
                     </a>
                   )}
                 </div>

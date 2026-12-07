@@ -14,12 +14,12 @@ export const ChurchSelectorBar: React.FC<ChurchSelectorBarProps> = ({ allowAll =
   if (churches.length <= 1) return null;
 
   return (
-    <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
+    <div className="no-scrollbar hidden items-center gap-1.5 overflow-x-auto pb-0.5 lg:flex">
       {allowAll && (
         <button
           type="button"
           onClick={() => setSelectedChurchId('all')}
-          className={`h-7 shrink-0 rounded-full px-3 text-xs font-medium transition sm:h-8 sm:px-3.5 ${
+          className={`h-8 shrink-0 rounded-full px-3.5 text-xs font-medium transition ${
             selectedChurchId === 'all'
               ? 'bg-[#0082E6] text-white dark:bg-white dark:text-black'
               : 'bg-white text-slate-600 shadow-[0_1px_2px_rgba(15,23,42,0.05)] hover:bg-slate-50 dark:bg-[#141416] dark:text-zinc-400 dark:shadow-none dark:hover:text-white'
@@ -35,7 +35,7 @@ export const ChurchSelectorBar: React.FC<ChurchSelectorBarProps> = ({ allowAll =
             key={ch.id}
             type="button"
             onClick={() => setSelectedChurchId(ch.id)}
-            className={`h-7 shrink-0 rounded-full px-3 text-xs font-medium transition sm:h-8 sm:px-3.5 ${
+            className={`h-8 shrink-0 rounded-full px-3.5 text-xs font-medium transition ${
               active
                 ? 'bg-[#0082E6] text-white dark:bg-white dark:text-black'
                 : 'bg-white text-slate-600 shadow-[0_1px_2px_rgba(15,23,42,0.05)] hover:bg-slate-50 dark:bg-[#141416] dark:text-zinc-400 dark:shadow-none dark:hover:text-white'

@@ -91,9 +91,10 @@ export const PendingInvitesModal: React.FC<PendingInvitesModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center sm:p-4">
-      <div className="w-full max-w-lg rounded-t-2xl bg-white p-4 shadow-2xl dark:bg-[#0D0D0F] dark:ring-1 dark:ring-white/10 sm:rounded-2xl sm:p-5">
+      <div className="w-full max-w-lg rounded-t-3xl bg-white p-4 shadow-2xl dark:bg-[#0A0A0C] dark:ring-1 dark:ring-white/10 sm:rounded-2xl sm:p-5">
+        <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-slate-200 dark:bg-zinc-700 sm:hidden" />
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-sm font-bold text-slate-900 dark:text-white sm:text-base">
+          <h2 className="text-base font-bold text-slate-900 dark:text-white">
             {t('invites.pendingBannerTitle')}
           </h2>
           <button
@@ -101,7 +102,7 @@ export const PendingInvitesModal: React.FC<PendingInvitesModalProps> = ({
             onClick={onClose}
             className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 dark:text-zinc-400 dark:hover:bg-white/10"
           >
-            <X className="h-4 w-4 sm:h-5 sm:w-5" />
+            <X className="h-5 w-5" />
           </button>
         </div>
 
@@ -114,10 +115,10 @@ export const PendingInvitesModal: React.FC<PendingInvitesModalProps> = ({
               <div className="flex items-start gap-2.5">
                 <ArrowRightLeft className="mt-0.5 h-4 w-4 shrink-0 text-[#0082E6] dark:text-white" />
                 <div className="flex-1">
-                  <p className="text-xs font-semibold text-slate-900 dark:text-white sm:text-sm">
+                  <p className="text-sm font-semibold text-slate-900 dark:text-white">
                     {tr.church_names.join(', ')}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-slate-500 dark:text-zinc-400">
+                  <p className="mt-0.5 text-xs text-slate-500 dark:text-zinc-400">
                     {t('invites.transferFrom', {
                       name: tr.from_pastor_name,
                       email: tr.from_pastor_email,
@@ -127,7 +128,7 @@ export const PendingInvitesModal: React.FC<PendingInvitesModalProps> = ({
                     type="button"
                     disabled={busyId === tr.transfer_code}
                     onClick={() => handleAcceptTransfer(tr)}
-                    className="mc-btn-primary mt-2.5 h-8 px-3 text-[11px]"
+                    className="app-btn-primary mt-2.5 h-8 px-3 text-xs"
                   >
                     {busyId === tr.transfer_code ? t('common.loading') : t('invites.acceptImport')}
                   </button>
@@ -144,10 +145,10 @@ export const PendingInvitesModal: React.FC<PendingInvitesModalProps> = ({
               <div className="flex items-start gap-2.5">
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#0082E6] dark:text-white" />
                 <div className="flex-1">
-                  <p className="text-xs font-semibold text-slate-900 dark:text-white sm:text-sm">
+                  <p className="text-sm font-semibold text-slate-900 dark:text-white">
                     {inv.church_name}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-slate-500 dark:text-zinc-400">
+                  <p className="mt-0.5 text-xs text-slate-500 dark:text-zinc-400">
                     {t('invites.managerInviteFrom', {
                       role: t(`managers.roles.${inv.role}`),
                       church: inv.church_name,
@@ -158,7 +159,7 @@ export const PendingInvitesModal: React.FC<PendingInvitesModalProps> = ({
                     type="button"
                     disabled={busyId === inv.invite_code}
                     onClick={() => handleAcceptInvite(inv)}
-                    className="mc-btn-primary mt-2.5 h-8 px-3 text-[11px]"
+                    className="app-btn-primary mt-2.5 h-8 px-3 text-xs"
                   >
                     {busyId === inv.invite_code ? t('common.loading') : t('invites.acceptInvite')}
                   </button>
@@ -178,12 +179,12 @@ export const PendingInvitesModal: React.FC<PendingInvitesModalProps> = ({
                 onChange={(e) => setManualInviteCode(e.target.value.toUpperCase())}
                 placeholder="ABCD1234"
                 maxLength={8}
-                className="mc-input flex-1 font-mono uppercase tracking-wider"
+                className="app-input flex-1 font-mono uppercase tracking-wider"
               />
               <button
                 type="submit"
                 disabled={busyId === 'manual' || manualInviteCode.trim().length < 6}
-                className="mc-btn-primary h-9 px-3.5 text-xs sm:h-10"
+                className="app-btn-primary h-10 px-4 text-xs"
               >
                 {t('invites.acceptInvite')}
               </button>
