@@ -218,21 +218,21 @@ export const VisitsPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3 sm:space-y-4">
       <ChurchSelectorBar />
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-bold text-slate-900 dark:text-white">
+      <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+        <h1 className="text-base font-bold text-slate-900 dark:text-white sm:text-xl">
           {t('visits.title')}
         </h1>
       </div>
 
       {/* 3 Clean Tabs */}
-      <div className="grid grid-cols-3 gap-2 rounded-2xl border border-slate-200 bg-white p-1.5 dark:border-slate-800 dark:bg-[#111827]">
+      <div className="grid grid-cols-3 gap-1 rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-[#111827] sm:gap-2 sm:rounded-2xl sm:p-1.5">
         <button
           type="button"
           onClick={() => setActiveTab('needs')}
-          className={`min-h-[42px] rounded-xl px-2 py-2 text-xs font-semibold transition sm:text-sm ${
+          className={`h-8 rounded-lg px-2 text-xs font-semibold transition sm:min-h-[42px] sm:rounded-xl sm:py-2 sm:text-sm ${
             activeTab === 'needs'
               ? 'bg-teal-600 text-white dark:bg-teal-500 dark:text-slate-950'
               : 'text-slate-600 dark:text-slate-300'
@@ -243,7 +243,7 @@ export const VisitsPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setActiveTab('history')}
-          className={`min-h-[42px] rounded-xl px-2 py-2 text-xs font-semibold transition sm:text-sm ${
+          className={`h-8 rounded-lg px-2 text-xs font-semibold transition sm:min-h-[42px] sm:rounded-xl sm:py-2 sm:text-sm ${
             activeTab === 'history'
               ? 'bg-teal-600 text-white dark:bg-teal-500 dark:text-slate-950'
               : 'text-slate-600 dark:text-slate-300'
@@ -254,7 +254,7 @@ export const VisitsPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setActiveTab('log')}
-          className={`min-h-[42px] rounded-xl px-2 py-2 text-xs font-semibold transition sm:text-sm ${
+          className={`h-8 rounded-lg px-2 text-xs font-semibold transition sm:min-h-[42px] sm:rounded-xl sm:py-2 sm:text-sm ${
             activeTab === 'log'
               ? 'bg-teal-600 text-white dark:bg-teal-500 dark:text-slate-950'
               : 'text-slate-600 dark:text-slate-300'
@@ -266,37 +266,37 @@ export const VisitsPage: React.FC = () => {
 
       {/* Tab 1: Needs Visit */}
       {activeTab === 'needs' && (
-        <div className="space-y-5">
+        <div className="space-y-4 sm:space-y-5">
           {overdueList.length === 0 && dueSoonList.length === 0 ? (
-            <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-6 text-center">
-              <CheckCircle2 className="mx-auto h-9 w-9 text-emerald-600 dark:text-emerald-400" />
-              <p className="mt-2 text-sm font-semibold text-emerald-800 dark:text-emerald-200">
+            <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-5 text-center sm:rounded-2xl sm:p-6">
+              <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-600 dark:text-emerald-400 sm:h-9 sm:w-9" />
+              <p className="mt-2 text-xs font-semibold text-emerald-800 dark:text-emerald-200 sm:text-sm">
                 {t('visits.allCaughtUp')}
               </p>
             </div>
           ) : (
             <>
               {overdueList.length > 0 && (
-                <div className="space-y-2.5">
-                  <h2 className="text-xs font-bold uppercase tracking-wider text-red-600 dark:text-red-400">
+                <div className="space-y-2 sm:space-y-2.5">
+                  <h2 className="text-[11px] font-bold uppercase tracking-wider text-red-600 dark:text-red-400 sm:text-xs">
                     {t('visits.overdueSection')} ({overdueList.length})
                   </h2>
-                  <div className="space-y-2.5">
+                  <div className="space-y-2 sm:space-y-2.5">
                     {overdueList.map((item) => {
                       const waPhone = item.member.whatsapp || item.member.phone;
                       return (
                         <div
                           key={`${item.churchId}_${item.member.id}`}
-                          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-500/25 bg-white p-4 dark:bg-[#111827]"
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-red-500/25 bg-white p-3 dark:bg-[#111827] sm:gap-3 sm:rounded-2xl sm:p-4"
                         >
-                          <div className="flex items-center gap-3">
+                          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
                             <Avatar name={item.member.name} />
-                            <div>
-                              <p className="text-sm font-bold text-slate-900 dark:text-white">
+                            <div className="min-w-0">
+                              <p className="truncate text-xs font-bold text-slate-900 dark:text-white sm:text-sm">
                                 {item.member.name}
                               </p>
-                              <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs">
-                                <span className="rounded-full bg-red-500/15 px-2.5 py-0.5 font-semibold text-red-700 dark:text-red-300">
+                              <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] sm:gap-2 sm:text-xs">
+                                <span className="rounded-full bg-red-500/15 px-2 py-0.5 font-semibold text-red-700 dark:text-red-300 sm:px-2.5">
                                   {item.daysSince === null
                                     ? t('visits.notYetVisited')
                                     : t('common.daysAgo', { count: item.daysSince })}
@@ -308,14 +308,14 @@ export const VisitsPage: React.FC = () => {
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-1.5 sm:gap-2">
                             {item.member.phone && (
                               <a
                                 href={makeTelLink(item.member.phone)}
-                                className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-teal-500/15 text-teal-700 dark:text-teal-300"
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-teal-500/15 text-teal-700 dark:text-teal-300 sm:h-11 sm:w-11 sm:rounded-xl"
                                 aria-label={t('common.call')}
                               >
-                                <Phone className="h-4 w-4" />
+                                <Phone className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                               </a>
                             )}
                             {waPhone && (
@@ -323,10 +323,10 @@ export const VisitsPage: React.FC = () => {
                                 href={makeWhatsAppLink(waPhone)}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 sm:h-11 sm:w-11 sm:rounded-xl"
                                 aria-label={t('common.whatsapp')}
                               >
-                                <MessageCircle className="h-4 w-4" />
+                                <MessageCircle className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                               </a>
                             )}
                             {makeMemberMapsLink(item.member.village) && (
@@ -334,19 +334,19 @@ export const VisitsPage: React.FC = () => {
                                 href={makeMemberMapsLink(item.member.village)!}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-blue-500/15 text-blue-700 dark:text-blue-300"
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/15 text-blue-700 dark:text-blue-300 sm:h-11 sm:w-11 sm:rounded-xl"
                                 aria-label={t('common.openMaps')}
                                 title={t('common.openMaps')}
                               >
-                                <MapPin className="h-4 w-4" />
+                                <MapPin className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                               </a>
                             )}
                             <button
                               type="button"
                               onClick={() => openQuickLogFor(item.churchId, item.member.id)}
-                              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-teal-600 px-3.5 py-2 text-xs font-semibold text-white dark:bg-teal-500 dark:text-slate-950"
+                              className="inline-flex h-8 items-center gap-1 rounded-lg bg-teal-600 px-2.5 text-[11px] font-semibold text-white dark:bg-teal-500 dark:text-slate-950 sm:min-h-[44px] sm:gap-1.5 sm:rounded-xl sm:px-3.5 sm:py-2 sm:text-xs"
                             >
-                              <Plus className="h-4 w-4" />
+                              <Plus className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                               <span>{t('members.logVisit')}</span>
                             </button>
                           </div>
@@ -358,26 +358,26 @@ export const VisitsPage: React.FC = () => {
               )}
 
               {dueSoonList.length > 0 && (
-                <div className="space-y-2.5">
-                  <h2 className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                <div className="space-y-2 sm:space-y-2.5">
+                  <h2 className="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 sm:text-xs">
                     {t('visits.dueSoonSection')} ({dueSoonList.length})
                   </h2>
-                  <div className="space-y-2.5">
+                  <div className="space-y-2 sm:space-y-2.5">
                     {dueSoonList.map((item) => {
                       const waPhone = item.member.whatsapp || item.member.phone;
                       return (
                         <div
                           key={`${item.churchId}_${item.member.id}`}
-                          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/25 bg-white p-4 dark:bg-[#111827]"
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/25 bg-white p-3 dark:bg-[#111827] sm:gap-3 sm:rounded-2xl sm:p-4"
                         >
-                          <div className="flex items-center gap-3">
+                          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
                             <Avatar name={item.member.name} />
-                            <div>
-                              <p className="text-sm font-bold text-slate-900 dark:text-white">
+                            <div className="min-w-0">
+                              <p className="truncate text-xs font-bold text-slate-900 dark:text-white sm:text-sm">
                                 {item.member.name}
                               </p>
-                              <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs">
-                                <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 font-semibold text-amber-700 dark:text-amber-300">
+                              <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] sm:gap-2 sm:text-xs">
+                                <span className="rounded-full bg-amber-500/15 px-2 py-0.5 font-semibold text-amber-700 dark:text-amber-300 sm:px-2.5">
                                   {t('common.daysAgo', { count: item.daysSince ?? 0 })}
                                 </span>
                                 {scopedBundles.length > 1 && (
@@ -387,13 +387,13 @@ export const VisitsPage: React.FC = () => {
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-1.5 sm:gap-2">
                             {item.member.phone && (
                               <a
                                 href={makeTelLink(item.member.phone)}
-                                className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-teal-500/15 text-teal-700 dark:text-teal-300"
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-teal-500/15 text-teal-700 dark:text-teal-300 sm:h-11 sm:w-11 sm:rounded-xl"
                               >
-                                <Phone className="h-4 w-4" />
+                                <Phone className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                               </a>
                             )}
                             {waPhone && (
@@ -401,9 +401,9 @@ export const VisitsPage: React.FC = () => {
                                 href={makeWhatsAppLink(waPhone)}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 sm:h-11 sm:w-11 sm:rounded-xl"
                               >
-                                <MessageCircle className="h-4 w-4" />
+                                <MessageCircle className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                               </a>
                             )}
                             {makeMemberMapsLink(item.member.village) && (
@@ -411,19 +411,19 @@ export const VisitsPage: React.FC = () => {
                                 href={makeMemberMapsLink(item.member.village)!}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-blue-500/15 text-blue-700 dark:text-blue-300"
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/15 text-blue-700 dark:text-blue-300 sm:h-11 sm:w-11 sm:rounded-xl"
                                 aria-label={t('common.openMaps')}
                                 title={t('common.openMaps')}
                               >
-                                <MapPin className="h-4 w-4" />
+                                <MapPin className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                               </a>
                             )}
                             <button
                               type="button"
                               onClick={() => openQuickLogFor(item.churchId, item.member.id)}
-                              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-teal-600 px-3.5 py-2 text-xs font-semibold text-white dark:bg-teal-500 dark:text-slate-950"
+                              className="inline-flex h-8 items-center gap-1 rounded-lg bg-teal-600 px-2.5 text-[11px] font-semibold text-white dark:bg-teal-500 dark:text-slate-950 sm:min-h-[44px] sm:gap-1.5 sm:rounded-xl sm:px-3.5 sm:py-2 sm:text-xs"
                             >
-                              <Plus className="h-4 w-4" />
+                              <Plus className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                               <span>{t('members.logVisit')}</span>
                             </button>
                           </div>
@@ -440,12 +440,12 @@ export const VisitsPage: React.FC = () => {
 
       {/* Tab 2: Visit History */}
       {activeTab === 'history' && (
-        <div className="space-y-4">
-          <div className="grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#111827] sm:grid-cols-3">
+        <div className="space-y-3 sm:space-y-4">
+          <div className="grid grid-cols-1 gap-2 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-[#111827] sm:grid-cols-3 sm:gap-3 sm:rounded-2xl sm:p-4">
             <select
               value={historyPurpose}
               onChange={(e) => setHistoryPurpose(e.target.value)}
-              className="min-h-[40px] rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              className="h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white sm:min-h-[40px] sm:rounded-xl sm:px-3 sm:py-1.5 sm:text-sm"
             >
               <option value="All">{t('common.all')}</option>
               {VISIT_PURPOSES.map((p) => (
@@ -454,43 +454,45 @@ export const VisitsPage: React.FC = () => {
                 </option>
               ))}
             </select>
-            <input
-              type="date"
-              value={historyStart}
-              onChange={(e) => setHistoryStart(e.target.value)}
-              className="min-h-[40px] rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-            />
-            <input
-              type="date"
-              value={historyEnd}
-              onChange={(e) => setHistoryEnd(e.target.value)}
-              className="min-h-[40px] rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-            />
+            <div className="grid grid-cols-2 gap-2 sm:col-span-2 sm:gap-3">
+              <input
+                type="date"
+                value={historyStart}
+                onChange={(e) => setHistoryStart(e.target.value)}
+                className="h-9 rounded-lg border border-slate-300 bg-white px-2 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white sm:min-h-[40px] sm:rounded-xl sm:px-3 sm:py-1.5 sm:text-sm"
+              />
+              <input
+                type="date"
+                value={historyEnd}
+                onChange={(e) => setHistoryEnd(e.target.value)}
+                className="h-9 rounded-lg border border-slate-300 bg-white px-2 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white sm:min-h-[40px] sm:rounded-xl sm:px-3 sm:py-1.5 sm:text-sm"
+              />
+            </div>
           </div>
 
           {historyVisits.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center dark:border-slate-700 dark:bg-[#111827]">
-              <HeartHandshake className="mx-auto h-9 w-9 text-slate-400" />
-              <p className="mt-2 text-sm text-slate-500">{t('visits.noHistory')}</p>
+            <div className="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-center dark:border-slate-700 dark:bg-[#111827] sm:rounded-2xl sm:p-8">
+              <HeartHandshake className="mx-auto h-8 w-8 text-slate-400 sm:h-9 sm:w-9" />
+              <p className="mt-2 text-xs text-slate-500 sm:text-sm">{t('visits.noHistory')}</p>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-2 sm:space-y-3">
               {historyVisits.map((v) => (
                 <div
                   key={`${v.churchId}_${v.id}`}
-                  className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#111827]"
+                  className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-[#111827] sm:rounded-2xl sm:p-4"
                 >
-                  <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-start justify-between gap-2 sm:gap-3">
                     <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-bold text-slate-900 dark:text-white">
+                      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                        <span className="text-xs font-bold text-slate-900 dark:text-white sm:text-sm">
                           {v.member_name}
                         </span>
-                        <span className="rounded-full bg-teal-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-teal-700 dark:text-teal-300">
+                        <span className="rounded-full bg-teal-500/15 px-2 py-0.5 text-[10px] font-semibold text-teal-700 dark:text-teal-300 sm:px-2.5 sm:text-[11px]">
                           {t(`visits.purposes.${v.purpose}`)}
                         </span>
                       </div>
-                      <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                      <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 sm:text-xs">
                         {v.visit_date}
                         {scopedBundles.length > 1 ? ` • ${v.churchName}` : ''}
                         {v.logged_by_name ? ` • ${v.logged_by_name}` : ''}
@@ -500,20 +502,20 @@ export const VisitsPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleDeleteVisit(v.churchId, v.id)}
-                        className="rounded-lg p-2 text-red-500 hover:bg-red-500/10"
+                        className="rounded-lg p-1.5 text-red-500 hover:bg-red-500/10 sm:p-2"
                         aria-label={t('common.delete')}
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                       </button>
                     )}
                   </div>
                   {v.notes && (
-                    <p className="mt-2 whitespace-pre-wrap text-sm text-slate-700 dark:text-slate-300">
+                    <p className="mt-1.5 whitespace-pre-wrap text-xs text-slate-700 dark:text-slate-300 sm:mt-2 sm:text-sm">
                       {v.notes}
                     </p>
                   )}
                   {v.next_followup_date && (
-                    <p className="mt-2 text-xs font-medium text-blue-600 dark:text-blue-400">
+                    <p className="mt-1.5 text-[11px] font-medium text-blue-600 dark:text-blue-400 sm:mt-2 sm:text-xs">
                       {t('visits.nextFollowup')}: {v.next_followup_date}
                     </p>
                   )}
@@ -528,7 +530,7 @@ export const VisitsPage: React.FC = () => {
       {activeTab === 'log' && (
         <form
           onSubmit={handleSaveVisit}
-          className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#111827]"
+          className="space-y-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm dark:border-slate-800 dark:bg-[#111827] sm:space-y-4 sm:rounded-2xl sm:p-5"
         >
           {bundles.length > 1 && (
             <div>
@@ -541,7 +543,7 @@ export const VisitsPage: React.FC = () => {
                   setLogChurchId(e.target.value);
                   setLogMemberId('');
                 }}
-                className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                className="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white sm:min-h-[44px] sm:rounded-xl sm:px-3 sm:py-2 sm:text-sm"
               >
                 {bundles.map((b) => (
                   <option key={b.church.id} value={b.church.id}>
@@ -561,13 +563,13 @@ export const VisitsPage: React.FC = () => {
               value={memberQuery}
               onChange={(e) => setMemberQuery(e.target.value)}
               placeholder={t('common.search')}
-              className="mb-2 min-h-[40px] w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-1.5 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              className="mb-1.5 h-8 w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white sm:mb-2 sm:min-h-[40px] sm:rounded-xl sm:px-3 sm:py-1.5 sm:text-sm"
             />
             <select
               required
               value={logMemberId}
               onChange={(e) => setLogMemberId(e.target.value)}
-              className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              className="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white sm:min-h-[44px] sm:rounded-xl sm:px-3 sm:py-2 sm:text-sm"
             >
               <option value="">-- {t('visits.selectMember')} --</option>
               {filteredLogMembers.map((m) => (
@@ -578,7 +580,7 @@ export const VisitsPage: React.FC = () => {
             </select>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
             <div>
               <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
                 {t('visits.visitDate')}
@@ -588,7 +590,7 @@ export const VisitsPage: React.FC = () => {
                 required
                 value={visitDate}
                 onChange={(e) => setVisitDate(e.target.value)}
-                className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                className="h-9 w-full rounded-lg border border-slate-300 bg-white px-2 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white sm:min-h-[44px] sm:rounded-xl sm:px-3 sm:py-2 sm:text-sm"
               />
             </div>
             <div>
@@ -599,22 +601,22 @@ export const VisitsPage: React.FC = () => {
                 type="date"
                 value={nextFollowupDate}
                 onChange={(e) => setNextFollowupDate(e.target.value)}
-                className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                className="h-9 w-full rounded-lg border border-slate-300 bg-white px-2 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white sm:min-h-[44px] sm:rounded-xl sm:px-3 sm:py-2 sm:text-sm"
               />
             </div>
           </div>
 
           <div>
-            <label className="mb-2 block text-xs font-medium text-slate-600 dark:text-slate-400">
+            <label className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-400 sm:mb-2">
               {t('visits.purpose')}
             </label>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-1.5 sm:gap-2">
               {VISIT_PURPOSES.map((p) => (
                 <button
                   key={p}
                   type="button"
                   onClick={() => setPurpose(p)}
-                  className={`min-h-[38px] rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                  className={`h-7 rounded-full px-2.5 text-[11px] font-semibold transition sm:min-h-[38px] sm:px-3.5 sm:py-1.5 sm:text-xs ${
                     purpose === p
                       ? 'bg-teal-600 text-white dark:bg-teal-500 dark:text-slate-950'
                       : 'border border-slate-300 text-slate-700 dark:border-slate-700 dark:text-slate-300'
@@ -631,15 +633,15 @@ export const VisitsPage: React.FC = () => {
               {t('visits.notes')}
             </label>
             <textarea
-              rows={3}
+              rows={2}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white sm:rounded-xl sm:px-3 sm:text-sm"
             />
           </div>
 
           {activeLogBundle && activeLogBundle.myRole !== 'Owner' && (
-            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5">
+            <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 sm:rounded-xl sm:p-3.5">
               <label className="mb-1 block text-xs font-semibold text-amber-800 dark:text-amber-300">
                 {t('members.managerNote')} *
               </label>
@@ -649,7 +651,7 @@ export const VisitsPage: React.FC = () => {
                 value={managerNote}
                 onChange={(e) => setManagerNote(e.target.value)}
                 placeholder={t('members.managerNotePlaceholder')}
-                className="min-h-[40px] w-full rounded-lg border border-amber-500/30 bg-white px-3 py-1.5 text-sm text-slate-900 dark:bg-slate-900 dark:text-white"
+                className="h-9 w-full rounded-lg border border-amber-500/30 bg-white px-2.5 text-xs text-slate-900 dark:bg-slate-900 dark:text-white sm:min-h-[40px] sm:px-3 sm:py-1.5 sm:text-sm"
               />
             </div>
           )}
@@ -657,7 +659,7 @@ export const VisitsPage: React.FC = () => {
           <button
             type="submit"
             disabled={saving || !selectedLogMember}
-            className="min-h-[48px] w-full rounded-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white hover:bg-teal-500 disabled:opacity-50 dark:bg-teal-500 dark:text-slate-950"
+            className="h-10 w-full rounded-xl bg-teal-600 px-4 text-xs font-semibold text-white hover:bg-teal-500 disabled:opacity-50 dark:bg-teal-500 dark:text-slate-950 sm:min-h-[48px] sm:px-5 sm:py-3 sm:text-sm"
           >
             {saving
               ? t('common.loading')

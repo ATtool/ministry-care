@@ -21,60 +21,60 @@ export const SettingsPage: React.FC = () => {
   } = useApp();
 
   return (
-    <div className="space-y-5">
-      <h1 className="text-xl font-bold text-slate-900 dark:text-white">
+    <div className="space-y-3.5 sm:space-y-5">
+      <h1 className="text-base font-bold text-slate-900 dark:text-white sm:text-xl">
         {t('settings.title')}
       </h1>
 
       {/* Appearance */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#111827]">
-        <h2 className="mb-3 text-sm font-bold text-slate-900 dark:text-white">
+      <div className="rounded-xl border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-[#111827] sm:rounded-2xl sm:p-5">
+        <h2 className="mb-2.5 text-xs font-bold text-slate-900 dark:text-white sm:mb-3 sm:text-sm">
           {t('settings.appearance')}
         </h2>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-2 sm:gap-3">
           <button
             type="button"
             onClick={() => setTheme('dark')}
-            className={`flex min-h-[52px] items-center justify-center gap-2 rounded-xl border p-3 text-sm font-semibold transition ${
+            className={`flex h-10 items-center justify-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition sm:min-h-[52px] sm:gap-2 sm:rounded-xl sm:p-3 sm:text-sm ${
               theme === 'dark'
                 ? 'border-teal-500 bg-teal-500/15 text-teal-700 dark:text-teal-300'
                 : 'border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-400'
             }`}
           >
-            <Moon className="h-4 w-4" />
+            <Moon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             <span>{t('settings.darkMode')}</span>
           </button>
           <button
             type="button"
             onClick={() => setTheme('light')}
-            className={`flex min-h-[52px] items-center justify-center gap-2 rounded-xl border p-3 text-sm font-semibold transition ${
+            className={`flex h-10 items-center justify-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition sm:min-h-[52px] sm:gap-2 sm:rounded-xl sm:p-3 sm:text-sm ${
               theme === 'light'
                 ? 'border-teal-600 bg-teal-500/15 text-teal-800 dark:text-teal-300'
                 : 'border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-400'
             }`}
           >
-            <Sun className="h-4 w-4" />
+            <Sun className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             <span>{t('settings.dayMode')}</span>
           </button>
         </div>
       </div>
 
       {/* Offline & Account */}
-      <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#111827]">
+      <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-[#111827] sm:space-y-4 sm:rounded-2xl sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+          <h2 className="text-xs font-bold text-slate-900 dark:text-white sm:text-sm">
             {t('settings.offlineSync')}
           </h2>
           <SyncBadge />
         </div>
-        <p className="text-xs text-slate-500 dark:text-slate-400">
+        <p className="text-[11px] text-slate-500 dark:text-slate-400 sm:text-xs">
           {t('settings.offlineDesc')}
         </p>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4 dark:border-slate-800">
-          <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-200 pt-3 dark:border-slate-800 sm:gap-3 sm:pt-4">
+          <div className="flex items-center gap-2 sm:gap-2.5">
             <UserCheck className="h-4 w-4 text-teal-600 dark:text-teal-400" />
-            <div className="text-xs">
+            <div className="text-[11px] sm:text-xs">
               <p className="font-semibold text-slate-900 dark:text-white">
                 {profile?.display_name || firebaseUser?.displayName}
               </p>
@@ -84,20 +84,20 @@ export const SettingsPage: React.FC = () => {
           <button
             type="button"
             onClick={signOut}
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2 text-xs font-semibold text-red-600 hover:bg-red-500/20 dark:text-red-400"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-red-500/30 bg-red-500/10 px-3 text-[11px] font-semibold text-red-600 hover:bg-red-500/20 dark:text-red-400 sm:min-h-[42px] sm:gap-2 sm:rounded-xl sm:px-4 sm:py-2 sm:text-xs"
           >
-            <LogOut className="h-4 w-4" />
+            <LogOut className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             <span>{t('auth.signOut')}</span>
           </button>
         </div>
       </div>
 
       {/* Developer & Support Card */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#111827]">
-        <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+      <div className="rounded-xl border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-[#111827] sm:rounded-2xl sm:p-5">
+        <h2 className="text-xs font-bold text-slate-900 dark:text-white sm:text-sm">
           {t('settings.aboutCard')}
         </h2>
-        <div className="mt-3 space-y-1 text-sm text-slate-600 dark:text-slate-300">
+        <div className="mt-2 space-y-0.5 text-xs text-slate-600 dark:text-slate-300 sm:mt-3 sm:space-y-1 sm:text-sm">
           <p className="font-semibold text-slate-900 dark:text-white">
             {t('app.name')} — Personal Mode
           </p>
@@ -105,10 +105,10 @@ export const SettingsPage: React.FC = () => {
         </div>
         <a
           href="mailto:adventisttamiltool@gmail.com"
-          className="mt-4 inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-teal-600/15 px-4 py-2 text-xs font-semibold text-teal-700 hover:bg-teal-600/25 dark:text-teal-300"
+          className="mt-3 inline-flex h-8 items-center gap-1.5 rounded-lg bg-teal-600/15 px-3 text-[11px] font-semibold text-teal-700 hover:bg-teal-600/25 dark:text-teal-300 sm:mt-4 sm:min-h-[42px] sm:gap-2 sm:rounded-xl sm:px-4 sm:py-2 sm:text-xs"
         >
-          <Mail className="h-4 w-4" />
-          <span>
+          <Mail className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+          <span className="truncate">
             {t('settings.contactSupport')}: adventisttamiltool@gmail.com
           </span>
         </a>

@@ -142,12 +142,12 @@ export const Layout: React.FC = () => {
       <div className="flex min-h-screen flex-1 flex-col lg:pl-64">
         {/* Top Bar */}
         <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur-md dark:border-slate-800 dark:bg-[#111827]/90">
-          <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
-            <div className="flex items-center gap-2.5 lg:hidden">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-600 text-white dark:bg-teal-500 dark:text-slate-950">
-                <Sparkles className="h-4 w-4" />
+          <div className="mx-auto flex h-12 max-w-6xl items-center justify-between px-3 sm:h-14 sm:px-4">
+            <div className="flex items-center gap-2 lg:hidden">
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-teal-600 text-white dark:bg-teal-500 dark:text-slate-950 sm:h-8 sm:w-8">
+                <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               </div>
-              <span className="text-base font-bold text-slate-900 dark:text-white">
+              <span className="text-sm font-bold text-slate-900 dark:text-white sm:text-base">
                 {t('app.name')}
               </span>
             </div>
@@ -158,7 +158,7 @@ export const Layout: React.FC = () => {
               </span>
             </div>
 
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2 sm:gap-2.5">
               <div className="lg:hidden">
                 <SyncBadge />
               </div>
@@ -168,11 +168,11 @@ export const Layout: React.FC = () => {
                   type="button"
                   onClick={() => navigate('/approvals')}
                   aria-label={t('nav.approvals')}
-                  className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                  className="relative inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 sm:h-10 sm:w-10 sm:rounded-xl"
                 >
-                  <Bell className="h-5 w-5" />
+                  <Bell className="h-4 w-4 sm:h-5 sm:w-5" />
                   {pendingApprovalsCount > 0 && (
-                    <span className="absolute -right-1 -top-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-amber-500 px-1 text-[11px] font-bold text-slate-950">
+                    <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-500 px-1 text-[10px] font-bold text-slate-950 sm:h-5 sm:min-w-[20px] sm:text-[11px]">
                       {pendingApprovalsCount}
                     </span>
                   )}
@@ -182,15 +182,15 @@ export const Layout: React.FC = () => {
           </div>
 
           {totalIncoming > 0 && (
-            <div className="border-t border-teal-500/30 bg-teal-500/15 px-4 py-2">
-              <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 text-xs font-medium text-teal-900 dark:text-teal-200">
-                <span>
+            <div className="border-t border-teal-500/30 bg-teal-500/15 px-3 py-1.5 sm:px-4 sm:py-2">
+              <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 text-[11px] font-medium text-teal-900 dark:text-teal-200 sm:text-xs">
+                <span className="truncate">
                   {t('invites.pendingBannerTitle')} ({totalIncoming})
                 </span>
                 <button
                   type="button"
                   onClick={() => setInvitesModalOpen(true)}
-                  className="rounded-lg bg-teal-600 px-3 py-1 font-semibold text-white hover:bg-teal-500 dark:bg-teal-500 dark:text-slate-950"
+                  className="shrink-0 rounded-md bg-teal-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-teal-500 dark:bg-teal-500 dark:text-slate-950 sm:rounded-lg sm:px-3 sm:text-xs"
                 >
                   {t('home.reviewNow')}
                 </button>
@@ -200,13 +200,13 @@ export const Layout: React.FC = () => {
         </header>
 
         {/* Page Body */}
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-24 pt-4 lg:pb-8 lg:pt-6">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-3 pb-16 pt-3 sm:px-4 sm:pb-24 sm:pt-4 lg:pb-8 lg:pt-6">
           <Outlet />
         </main>
       </div>
 
       {/* Mobile Sticky 5-Tab Bottom Bar */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur-md dark:border-slate-800 dark:bg-[#111827]/95 lg:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md dark:border-slate-800 dark:bg-[#111827]/95 lg:hidden">
         <div className="grid grid-cols-5">
           {mobileTabs.map((tab) => {
             const Icon = tab.icon;
@@ -218,15 +218,30 @@ export const Layout: React.FC = () => {
                 end={tab.to === '/'}
                 className={({ isActive }) => {
                   const active = isActive || (isMore && isMoreSubRoute);
-                  return `flex min-h-[56px] flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[11px] font-medium transition ${
+                  return `flex min-h-[48px] flex-col items-center justify-center gap-0.5 px-1 py-1 text-[10px] font-medium transition ${
                     active
                       ? 'text-teal-700 dark:text-teal-400'
                       : 'text-slate-500 dark:text-slate-400'
                   }`;
                 }}
               >
-                <Icon className="h-5 w-5" />
-                <span className="truncate max-w-full">{tab.label}</span>
+                {({ isActive }) => {
+                  const active = isActive || (isMore && isMoreSubRoute);
+                  return (
+                    <>
+                      <span
+                        className={`flex items-center justify-center rounded-full px-2.5 py-0.5 transition ${
+                          active ? 'bg-teal-500/15 dark:bg-teal-400/15' : ''
+                        }`}
+                      >
+                        <Icon className="h-[18px] w-[18px]" />
+                      </span>
+                      <span className="max-w-full truncate leading-tight">
+                        {tab.label}
+                      </span>
+                    </>
+                  );
+                }}
               </NavLink>
             );
           })}

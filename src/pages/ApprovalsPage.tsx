@@ -74,18 +74,18 @@ export const ApprovalsPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-xl font-bold text-slate-900 dark:text-white">
+    <div className="space-y-3 sm:space-y-4">
+      <h1 className="text-base font-bold text-slate-900 dark:text-white sm:text-xl">
         {t('approvals.title')}
       </h1>
 
-      <div className="grid grid-cols-3 gap-2 rounded-2xl border border-slate-200 bg-white p-1.5 dark:border-slate-800 dark:bg-[#111827]">
+      <div className="grid grid-cols-3 gap-1 rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-[#111827] sm:gap-2 sm:rounded-2xl sm:p-1.5">
         {(['pending', 'approved', 'denied'] as PendingStatus[]).map((st) => (
           <button
             key={st}
             type="button"
             onClick={() => setStatusFilter(st)}
-            className={`min-h-[40px] rounded-xl px-3 py-1.5 text-xs font-semibold sm:text-sm ${
+            className={`h-8 rounded-lg px-2 text-xs font-semibold sm:min-h-[40px] sm:rounded-xl sm:px-3 sm:py-1.5 sm:text-sm ${
               statusFilter === st
                 ? 'bg-teal-600 text-white dark:bg-teal-500 dark:text-slate-950'
                 : 'text-slate-600 dark:text-slate-300'
@@ -97,12 +97,12 @@ export const ApprovalsPage: React.FC = () => {
       </div>
 
       {items.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center dark:border-slate-700 dark:bg-[#111827]">
-          <ClipboardCheck className="mx-auto h-9 w-9 text-slate-400" />
-          <p className="mt-2 text-sm text-slate-500">{t('approvals.empty')}</p>
+        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-center dark:border-slate-700 dark:bg-[#111827] sm:rounded-2xl sm:p-8">
+          <ClipboardCheck className="mx-auto h-8 w-8 text-slate-400 sm:h-9 sm:w-9" />
+          <p className="mt-2 text-xs text-slate-500 sm:text-sm">{t('approvals.empty')}</p>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2.5 sm:space-y-3">
           {items.map((item) => {
             const expanded = expandedId === item.id || statusFilter === 'pending';
             const actionLabel =
@@ -124,22 +124,22 @@ export const ApprovalsPage: React.FC = () => {
             return (
               <div
                 key={item.id}
-                className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-[#111827]"
+                className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-[#111827] sm:rounded-2xl"
               >
                 <button
                   type="button"
                   onClick={() =>
                     setExpandedId(expandedId === item.id ? null : item.id)
                   }
-                  className="flex w-full items-center justify-between gap-3 p-4 text-left"
+                  className="flex w-full items-center justify-between gap-2.5 p-3 text-left sm:gap-3 sm:p-4"
                 >
                   <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-full bg-teal-500/15 px-2.5 py-0.5 text-[11px] font-bold text-teal-700 dark:text-teal-300">
+                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                      <span className="rounded-full bg-teal-500/15 px-2 py-0.5 text-[10px] font-bold text-teal-700 dark:text-teal-300 sm:px-2.5 sm:text-[11px]">
                         {item.target_collection}
                       </span>
                       <span
-                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-bold sm:px-2.5 sm:text-[11px] ${
                           item.action_type === 'delete'
                             ? 'bg-red-500/15 text-red-600 dark:text-red-400'
                             : item.action_type === 'create'
@@ -149,31 +149,31 @@ export const ApprovalsPage: React.FC = () => {
                       >
                         {actionLabel}
                       </span>
-                      <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                      <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 sm:text-xs">
                         {item.church_name}
                       </span>
                     </div>
-                    <p className="mt-1 text-sm font-bold text-slate-900 dark:text-white">
+                    <p className="mt-1 text-xs font-bold text-slate-900 dark:text-white sm:text-sm">
                       {t('approvals.submittedBy', {
                         name: item.submitted_by_name,
                         role: item.submitted_by_role,
                       })}
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-[11px] text-slate-500 sm:text-xs">
                       {new Date(item.created_at).toLocaleString()}
                     </p>
                   </div>
                   {expanded ? (
-                    <ChevronUp className="h-5 w-5 text-slate-400" />
+                    <ChevronUp className="h-4 w-4 text-slate-400 sm:h-5 sm:w-5" />
                   ) : (
-                    <ChevronDown className="h-5 w-5 text-slate-400" />
+                    <ChevronDown className="h-4 w-4 text-slate-400 sm:h-5 sm:w-5" />
                   )}
                 </button>
 
                 {expanded && (
-                  <div className="space-y-4 border-t border-slate-200 p-4 dark:border-slate-800">
+                  <div className="space-y-3 border-t border-slate-200 p-3 dark:border-slate-800 sm:space-y-4 sm:p-4">
                     {item.manager_note && (
-                      <div className="rounded-xl bg-slate-50 p-3 text-xs dark:bg-slate-800/60">
+                      <div className="rounded-lg bg-slate-50 p-2.5 text-xs dark:bg-slate-800/60 sm:rounded-xl sm:p-3">
                         <span className="font-bold text-slate-600 dark:text-slate-300">
                           {t('approvals.managerNote')}:{' '}
                         </span>
@@ -184,20 +184,20 @@ export const ApprovalsPage: React.FC = () => {
                     )}
 
                     {/* Field-by-Field Visual Diff */}
-                    <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
-                      <table className="w-full text-left text-xs">
+                    <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800 sm:rounded-xl">
+                      <table className="w-full text-left text-[11px] sm:text-xs">
                         <thead className="bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                           <tr>
-                            <th className="px-3 py-2 font-semibold">
+                            <th className="px-2.5 py-1.5 font-semibold sm:px-3 sm:py-2">
                               {t('approvals.field')}
                             </th>
                             {item.action_type !== 'create' && (
-                              <th className="px-3 py-2 font-semibold">
+                              <th className="px-2.5 py-1.5 font-semibold sm:px-3 sm:py-2">
                                 {t('approvals.oldValue')}
                               </th>
                             )}
                             {item.action_type !== 'delete' && (
-                              <th className="px-3 py-2 font-semibold">
+                              <th className="px-2.5 py-1.5 font-semibold sm:px-3 sm:py-2">
                                 {t('approvals.newValue')}
                               </th>
                             )}
@@ -206,16 +206,16 @@ export const ApprovalsPage: React.FC = () => {
                         <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                           {displayKeys.map((field) => (
                             <tr key={field}>
-                              <td className="px-3 py-2 font-semibold text-slate-700 dark:text-slate-300">
+                              <td className="px-2.5 py-1.5 font-semibold text-slate-700 dark:text-slate-300 sm:px-3 sm:py-2">
                                 {field}
                               </td>
                               {item.action_type !== 'create' && (
-                                <td className="bg-red-500/10 px-3 py-2 text-red-700 line-through dark:text-red-300">
+                                <td className="bg-red-500/10 px-2.5 py-1.5 text-red-700 line-through dark:text-red-300 sm:px-3 sm:py-2">
                                   {formatVal(item.before_data?.[field])}
                                 </td>
                               )}
                               {item.action_type !== 'delete' && (
-                                <td className="bg-emerald-500/10 px-3 py-2 font-semibold text-emerald-700 dark:text-emerald-300">
+                                <td className="bg-emerald-500/10 px-2.5 py-1.5 font-semibold text-emerald-700 dark:text-emerald-300 sm:px-3 sm:py-2">
                                   {formatVal(item.after_data?.[field])}
                                 </td>
                               )}
@@ -226,7 +226,7 @@ export const ApprovalsPage: React.FC = () => {
                     </div>
 
                     {item.status === 'pending' && (
-                      <div className="space-y-3">
+                      <div className="space-y-2.5 sm:space-y-3">
                         <input
                           type="text"
                           value={pastorNotes[item.id] || ''}
@@ -237,25 +237,25 @@ export const ApprovalsPage: React.FC = () => {
                             }))
                           }
                           placeholder={t('approvals.pastorNote')}
-                          className="min-h-[40px] w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                          className="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white sm:min-h-[40px] sm:rounded-xl sm:px-3 sm:py-1.5"
                         />
-                        <div className="grid grid-cols-2 gap-3">
+                        <div className="grid grid-cols-2 gap-2 sm:gap-3">
                           <button
                             type="button"
                             disabled={busyId === item.id}
                             onClick={() => handleDeny(item)}
-                            className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-red-600/15 px-4 py-2 text-xs font-bold text-red-600 hover:bg-red-600/25 disabled:opacity-50 dark:text-red-400"
+                            className="flex h-9 items-center justify-center gap-1 rounded-lg bg-red-600/15 px-3 text-xs font-bold text-red-600 hover:bg-red-600/25 disabled:opacity-50 dark:text-red-400 sm:min-h-[44px] sm:gap-1.5 sm:rounded-xl sm:px-4 sm:py-2"
                           >
-                            <X className="h-4 w-4" />
+                            <X className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                             <span>{t('approvals.deny')}</span>
                           </button>
                           <button
                             type="button"
                             disabled={busyId === item.id}
                             onClick={() => handleApprove(item)}
-                            className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-500 disabled:opacity-50"
+                            className="flex h-9 items-center justify-center gap-1 rounded-lg bg-emerald-600 px-3 text-xs font-bold text-white hover:bg-emerald-500 disabled:opacity-50 sm:min-h-[44px] sm:gap-1.5 sm:rounded-xl sm:px-4 sm:py-2"
                           >
-                            <Check className="h-4 w-4" />
+                            <Check className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                             <span>{t('approvals.approve')}</span>
                           </button>
                         </div>

@@ -299,46 +299,46 @@ export const MembersPage: React.FC = () => {
   }, [profileItem]);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3 sm:space-y-4">
       <ChurchSelectorBar />
 
       {/* Top Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-bold text-slate-900 dark:text-white">
+      <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+        <h1 className="text-base font-bold text-slate-900 dark:text-white sm:text-xl">
           {t('members.title')}
         </h1>
         {canAddAny && (
           <button
             type="button"
             onClick={openAddModal}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-500 dark:bg-teal-500 dark:text-slate-950"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-teal-600 px-3 text-xs font-semibold text-white hover:bg-teal-500 dark:bg-teal-500 dark:text-slate-950 sm:min-h-[44px] sm:gap-2 sm:rounded-xl sm:px-4 sm:py-2 sm:text-sm"
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             <span>{t('members.addMember')}</span>
           </button>
         )}
       </div>
 
       {/* Search & Filter Chips */}
-      <div className="space-y-3">
+      <div className="space-y-2 sm:space-y-3">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400 sm:left-3.5 sm:h-4 sm:w-4" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t('members.searchPlaceholder')}
-            className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 text-sm text-slate-900 focus:border-teal-500 focus:outline-none dark:border-slate-800 dark:bg-[#111827] dark:text-white"
+            className="h-9 w-full rounded-lg border border-slate-200 bg-white pl-8 pr-3 text-xs text-slate-900 focus:border-teal-500 focus:outline-none dark:border-slate-800 dark:bg-[#111827] dark:text-white sm:min-h-[44px] sm:rounded-xl sm:pl-10 sm:pr-4 sm:text-sm"
           />
         </div>
 
-        <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
+        <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:gap-2 sm:pb-1">
           {filterOptions.map((opt) => (
             <button
               key={opt.key}
               type="button"
               onClick={() => setFilterChip(opt.key)}
-              className={`min-h-[38px] shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+              className={`h-7 shrink-0 rounded-full px-2.5 text-[11px] font-semibold transition sm:min-h-[38px] sm:px-3.5 sm:py-1.5 sm:text-xs ${
                 filterChip === opt.key
                   ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-950'
                   : 'border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-[#111827] dark:text-slate-300'
@@ -352,17 +352,17 @@ export const MembersPage: React.FC = () => {
 
       {/* Members List */}
       {flatMembers.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center dark:border-slate-700 dark:bg-[#111827]">
-          <Users className="mx-auto h-10 w-10 text-slate-400" />
-          <p className="mt-3 text-base font-semibold text-slate-900 dark:text-white">
+        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-center dark:border-slate-700 dark:bg-[#111827] sm:rounded-2xl sm:p-8">
+          <Users className="mx-auto h-8 w-8 text-slate-400 sm:h-10 sm:w-10" />
+          <p className="mt-2.5 text-sm font-semibold text-slate-900 dark:text-white sm:mt-3 sm:text-base">
             {t('members.emptyTitle')}
           </p>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 sm:text-sm">
             {t('members.emptyDesc')}
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2 sm:gap-3 md:grid-cols-2">
           {flatMembers.map(({ member, bundle }) => {
             const waPhone = member.whatsapp || member.phone;
             const mapsUrl = makeMemberMapsLink(member.village);
@@ -375,15 +375,15 @@ export const MembersPage: React.FC = () => {
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') setProfileItem({ member, bundle });
                 }}
-                className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-teal-500/40 dark:border-slate-800 dark:bg-[#111827]"
+                className="flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white p-2.5 shadow-sm transition hover:border-teal-500/40 dark:border-slate-800 dark:bg-[#111827] sm:gap-3 sm:rounded-2xl sm:p-4"
               >
-                <div className="flex min-w-0 items-center gap-3">
+                <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
                   <Avatar name={member.name} />
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-bold text-slate-900 dark:text-white">
+                    <p className="truncate text-xs font-bold text-slate-900 dark:text-white sm:text-sm">
                       {member.name}
                     </p>
-                    <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+                    <div className="mt-0.5 flex flex-wrap items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400 sm:gap-1.5 sm:text-xs">
                       {member.village && (
                         <span className="inline-flex items-center gap-0.5">
                           <MapPin className="h-3 w-3" />
@@ -396,21 +396,21 @@ export const MembersPage: React.FC = () => {
                         <span>• {bundle.church.name}</span>
                       )}
                     </div>
-                    <div className="mt-1.5">{categoryBadge(member.attendance_category)}</div>
+                    <div className="mt-1 sm:mt-1.5">{categoryBadge(member.attendance_category)}</div>
                   </div>
                 </div>
 
                 <div
-                  className="flex shrink-0 items-center gap-1.5"
+                  className="flex shrink-0 items-center gap-1 sm:gap-1.5"
                   onClick={(e) => e.stopPropagation()}
                 >
                   {member.phone && (
                     <a
                       href={makeTelLink(member.phone)}
                       aria-label={t('common.call')}
-                      className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-teal-500/15 text-teal-700 hover:bg-teal-500/25 dark:text-teal-300"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-teal-500/15 text-teal-700 hover:bg-teal-500/25 dark:text-teal-300 sm:h-11 sm:w-11 sm:rounded-xl"
                     >
-                      <Phone className="h-4 w-4" />
+                      <Phone className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                     </a>
                   )}
                   {waPhone && (
@@ -419,9 +419,9 @@ export const MembersPage: React.FC = () => {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={t('common.whatsapp')}
-                      className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/25 dark:text-emerald-300"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/25 dark:text-emerald-300 sm:h-11 sm:w-11 sm:rounded-xl"
                     >
-                      <MessageCircle className="h-4 w-4" />
+                      <MessageCircle className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                     </a>
                   )}
                   {mapsUrl && (
@@ -431,9 +431,9 @@ export const MembersPage: React.FC = () => {
                       rel="noopener noreferrer"
                       aria-label={t('common.openMaps')}
                       title={t('common.openMaps')}
-                      className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-blue-500/15 text-blue-700 hover:bg-blue-500/25 dark:text-blue-300"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/15 text-blue-700 hover:bg-blue-500/25 dark:text-blue-300 sm:h-11 sm:w-11 sm:rounded-xl"
                     >
-                      <MapPin className="h-4 w-4" />
+                      <MapPin className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                     </a>
                   )}
                 </div>
@@ -447,14 +447,14 @@ export const MembersPage: React.FC = () => {
       {profileItem && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center sm:p-4">
           <div className="flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900 sm:rounded-2xl">
-            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-slate-800">
-              <div className="flex items-center gap-3">
+            <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-slate-800 sm:px-5 sm:py-4">
+              <div className="flex items-center gap-2.5 sm:gap-3">
                 <Avatar name={profileItem.member.name} size="md" />
                 <div>
-                  <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                  <h2 className="text-base font-bold text-slate-900 dark:text-white sm:text-lg">
                     {profileItem.member.name}
                   </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 sm:text-xs">
                     {profileItem.bundle.church.name}
                     {profileItem.member.village && !isUrlString(profileItem.member.village)
                       ? ` • ${profileItem.member.village}`
@@ -465,21 +465,21 @@ export const MembersPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setProfileItem(null)}
-                className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 sm:p-2"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4 sm:h-5 sm:w-5" />
               </button>
             </div>
 
-            <div className="flex-1 space-y-5 overflow-y-auto p-5">
+            <div className="flex-1 space-y-3.5 overflow-y-auto p-3.5 sm:space-y-5 sm:p-5">
               {/* Quick Actions Bar */}
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-1.5 sm:gap-2">
                 {profileItem.member.phone && (
                   <a
                     href={makeTelLink(profileItem.member.phone)}
-                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-teal-600 px-3.5 py-2 text-xs font-semibold text-white"
+                    className="inline-flex h-8 items-center gap-1 rounded-lg bg-teal-600 px-2.5 text-[11px] font-semibold text-white sm:min-h-[42px] sm:gap-1.5 sm:rounded-xl sm:px-3.5 sm:py-2 sm:text-xs"
                   >
-                    <Phone className="h-4 w-4" />
+                    <Phone className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                     <span>{t('common.call')}</span>
                   </a>
                 )}
@@ -490,9 +490,9 @@ export const MembersPage: React.FC = () => {
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white"
+                    className="inline-flex h-8 items-center gap-1 rounded-lg bg-emerald-600 px-2.5 text-[11px] font-semibold text-white sm:min-h-[42px] sm:gap-1.5 sm:rounded-xl sm:px-3.5 sm:py-2 sm:text-xs"
                   >
-                    <MessageCircle className="h-4 w-4" />
+                    <MessageCircle className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                     <span>{t('common.whatsapp')}</span>
                   </a>
                 )}
@@ -501,9 +501,9 @@ export const MembersPage: React.FC = () => {
                     href={makeMemberMapsLink(profileItem.member.village)!}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-sky-600 px-3.5 py-2 text-xs font-semibold text-white"
+                    className="inline-flex h-8 items-center gap-1 rounded-lg bg-sky-600 px-2.5 text-[11px] font-semibold text-white sm:min-h-[42px] sm:gap-1.5 sm:rounded-xl sm:px-3.5 sm:py-2 sm:text-xs"
                   >
-                    <MapPin className="h-4 w-4" />
+                    <MapPin className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                     <span>{t('members.location')}</span>
                   </a>
                 )}
@@ -515,9 +515,9 @@ export const MembersPage: React.FC = () => {
                     setProfileItem(null);
                     navigate(`/visits?tab=log&churchId=${chId}&memberId=${m.id}`);
                   }}
-                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white"
+                  className="inline-flex h-8 items-center gap-1 rounded-lg bg-blue-600 px-2.5 text-[11px] font-semibold text-white sm:min-h-[42px] sm:gap-1.5 sm:rounded-xl sm:px-3.5 sm:py-2 sm:text-xs"
                 >
-                  <HeartHandshake className="h-4 w-4" />
+                  <HeartHandshake className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   <span>{t('members.logVisit')}</span>
                 </button>
                 {(profileItem.bundle.myRole === 'Owner' ||
@@ -529,9 +529,9 @@ export const MembersPage: React.FC = () => {
                       setProfileItem(null);
                       openEditModal(member, bundle);
                     }}
-                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-200"
+                    className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-300 px-2.5 text-[11px] font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-200 sm:min-h-[42px] sm:gap-1.5 sm:rounded-xl sm:px-3.5 sm:py-2 sm:text-xs"
                   >
-                    <Pencil className="h-4 w-4" />
+                    <Pencil className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                     <span>{t('common.edit')}</span>
                   </button>
                 )}
@@ -541,16 +541,16 @@ export const MembersPage: React.FC = () => {
                     onClick={() =>
                       handleDeleteMember(profileItem.member, profileItem.bundle)
                     }
-                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-red-600/15 px-3.5 py-2 text-xs font-semibold text-red-600 dark:text-red-400"
+                    className="inline-flex h-8 items-center gap-1 rounded-lg bg-red-600/15 px-2.5 text-[11px] font-semibold text-red-600 dark:text-red-400 sm:min-h-[42px] sm:gap-1.5 sm:rounded-xl sm:px-3.5 sm:py-2 sm:text-xs"
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <Trash2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                     <span>{t('common.delete')}</span>
                   </button>
                 )}
               </div>
 
               {/* Details Grid */}
-              <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm dark:border-slate-800 dark:bg-slate-800/50 sm:grid-cols-2">
+              <div className="grid grid-cols-2 gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs dark:border-slate-800 dark:bg-slate-800/50 sm:gap-3 sm:p-4 sm:text-sm">
                 <div>
                   <p className="text-xs text-slate-500">{t('members.category')}</p>
                   <div className="mt-1">{categoryBadge(profileItem.member.attendance_category)}</div>
@@ -723,20 +723,20 @@ export const MembersPage: React.FC = () => {
       {formOpen && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center sm:p-4">
           <div className="flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900 sm:rounded-2xl">
-            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-slate-800">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+            <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-slate-800 sm:px-5 sm:py-4">
+              <h2 className="text-base font-bold text-slate-900 dark:text-white sm:text-lg">
                 {editingMember ? t('members.editMember') : t('members.addMember')}
               </h2>
               <button
                 type="button"
                 onClick={() => setFormOpen(false)}
-                className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 sm:p-2"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4 sm:h-5 sm:w-5" />
               </button>
             </div>
 
-            <form onSubmit={handleSaveMember} className="flex-1 space-y-4 overflow-y-auto p-5">
+            <form onSubmit={handleSaveMember} className="flex-1 space-y-3 overflow-y-auto p-3.5 sm:space-y-4 sm:p-5">
               {!editingMember && bundles.length > 1 && (
                 <div>
                   <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
@@ -745,7 +745,7 @@ export const MembersPage: React.FC = () => {
                   <select
                     value={targetChurchId}
                     onChange={(e) => setTargetChurchId(e.target.value)}
-                    className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                    className="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white sm:min-h-[42px] sm:rounded-xl sm:px-3 sm:py-2 sm:text-sm"
                   >
                     {bundles
                       .filter(
@@ -762,7 +762,7 @@ export const MembersPage: React.FC = () => {
                 </div>
               )}
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3">
                 <div>
                   <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
                     {t('members.name')} *
@@ -772,7 +772,7 @@ export const MembersPage: React.FC = () => {
                     required
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                    className="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white sm:min-h-[42px] sm:rounded-xl sm:px-3 sm:py-2 sm:text-sm"
                   />
                 </div>
                 <div>
@@ -787,7 +787,7 @@ export const MembersPage: React.FC = () => {
                       setForm({ ...form, family_head: e.target.value })
                     }
                     placeholder={t('members.familyHeadHint')}
-                    className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                    className="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white sm:min-h-[42px] sm:rounded-xl sm:px-3 sm:py-2 sm:text-sm"
                   />
                   <datalist id="family-heads-list">
                     {familyHeadOptions.map((fh) => (
@@ -797,7 +797,7 @@ export const MembersPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3">
                 <div>
                   <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
                     {t('members.phone')}
@@ -813,7 +813,7 @@ export const MembersPage: React.FC = () => {
                         whatsapp: sameAsPhone ? val : prev.whatsapp,
                       }));
                     }}
-                    className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                    className="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white sm:min-h-[42px] sm:rounded-xl sm:px-3 sm:py-2 sm:text-sm"
                   />
                 </div>
                 <div>
@@ -840,12 +840,12 @@ export const MembersPage: React.FC = () => {
                     disabled={sameAsPhone}
                     value={sameAsPhone ? form.phone : form.whatsapp}
                     onChange={(e) => setForm({ ...form, whatsapp: e.target.value })}
-                    className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                    className="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-900 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-white sm:min-h-[42px] sm:rounded-xl sm:px-3 sm:py-2 sm:text-sm"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3">
                 <div>
                   <label className="mb-1 flex items-center gap-1 text-xs font-medium text-slate-600 dark:text-slate-400">
                     <MapPin className="h-3.5 w-3.5 text-blue-500" />
@@ -856,7 +856,7 @@ export const MembersPage: React.FC = () => {
                     value={form.village}
                     onChange={(e) => setForm({ ...form, village: e.target.value })}
                     placeholder={t('members.houseLocationPlaceholder')}
-                    className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                    className="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white sm:min-h-[42px] sm:rounded-xl sm:px-3 sm:py-2 sm:text-sm"
                   />
                   {makeMemberMapsLink(form.village) && (
                     <a
@@ -882,7 +882,7 @@ export const MembersPage: React.FC = () => {
                         attendance_category: e.target.value as AttendanceCategory,
                       })
                     }
-                    className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                    className="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white sm:min-h-[42px] sm:rounded-xl sm:px-3 sm:py-2 sm:text-sm"
                   >
                     <option value="Regular">{t('members.filterRegular')}</option>
                     <option value="Outstation">{t('members.filterOutstation')}</option>
@@ -899,11 +899,11 @@ export const MembersPage: React.FC = () => {
                   type="text"
                   value={form.address}
                   onChange={(e) => setForm({ ...form, address: e.target.value })}
-                  className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                  className="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white sm:min-h-[42px] sm:rounded-xl sm:px-3 sm:py-2 sm:text-sm"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
                 <div>
                   <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
                     {t('members.birthDate')}
@@ -912,7 +912,7 @@ export const MembersPage: React.FC = () => {
                     type="date"
                     value={form.birth_date}
                     onChange={(e) => setForm({ ...form, birth_date: e.target.value })}
-                    className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                    className="h-9 w-full rounded-lg border border-slate-300 bg-white px-2 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white sm:min-h-[42px] sm:rounded-xl sm:px-2.5 sm:py-2"
                   />
                 </div>
                 <div>
@@ -925,7 +925,7 @@ export const MembersPage: React.FC = () => {
                     onChange={(e) =>
                       setForm({ ...form, anniversary_date: e.target.value })
                     }
-                    className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                    className="h-9 w-full rounded-lg border border-slate-300 bg-white px-2 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white sm:min-h-[42px] sm:rounded-xl sm:px-2.5 sm:py-2"
                   />
                 </div>
                 <div>
@@ -936,7 +936,7 @@ export const MembersPage: React.FC = () => {
                     type="date"
                     value={form.baptism_date}
                     onChange={(e) => setForm({ ...form, baptism_date: e.target.value })}
-                    className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                    className="h-9 w-full rounded-lg border border-slate-300 bg-white px-2 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white sm:min-h-[42px] sm:rounded-xl sm:px-2.5 sm:py-2"
                   />
                 </div>
                 <div>
@@ -948,7 +948,7 @@ export const MembersPage: React.FC = () => {
                     placeholder="O+"
                     value={form.blood_group}
                     onChange={(e) => setForm({ ...form, blood_group: e.target.value })}
-                    className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                    className="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white sm:min-h-[42px] sm:rounded-xl sm:px-3 sm:py-2 sm:text-sm"
                   />
                 </div>
               </div>
@@ -961,12 +961,12 @@ export const MembersPage: React.FC = () => {
                   rows={2}
                   value={form.notes}
                   onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white sm:rounded-xl sm:px-3 sm:text-sm"
                 />
               </div>
 
               {formBundle && formBundle.myRole !== 'Owner' && (
-                <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5">
+                <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 sm:rounded-xl sm:p-3.5">
                   <label className="mb-1 block text-xs font-semibold text-amber-800 dark:text-amber-300">
                     {t('members.managerNote')} *
                   </label>
@@ -976,23 +976,23 @@ export const MembersPage: React.FC = () => {
                     value={managerNote}
                     onChange={(e) => setManagerNote(e.target.value)}
                     placeholder={t('members.managerNotePlaceholder')}
-                    className="min-h-[40px] w-full rounded-lg border border-amber-500/30 bg-white px-3 py-1.5 text-sm text-slate-900 dark:bg-slate-900 dark:text-white"
+                    className="h-9 w-full rounded-lg border border-amber-500/30 bg-white px-2.5 text-xs text-slate-900 dark:bg-slate-900 dark:text-white sm:min-h-[40px] sm:px-3 sm:py-1.5 sm:text-sm"
                   />
                 </div>
               )}
 
-              <div className="flex justify-end gap-3 border-t border-slate-200 pt-4 dark:border-slate-800">
+              <div className="flex justify-end gap-2 border-t border-slate-200 pt-3 dark:border-slate-800 sm:gap-3 sm:pt-4">
                 <button
                   type="button"
                   onClick={() => setFormOpen(false)}
-                  className="min-h-[44px] rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 dark:border-slate-700 dark:text-slate-300"
+                  className="h-9 rounded-lg border border-slate-300 px-3.5 text-xs font-medium text-slate-700 dark:border-slate-700 dark:text-slate-300 sm:min-h-[44px] sm:rounded-xl sm:px-4 sm:py-2 sm:text-sm"
                 >
                   {t('common.cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="min-h-[44px] rounded-xl bg-teal-600 px-5 py-2 text-sm font-semibold text-white hover:bg-teal-500 disabled:opacity-50 dark:bg-teal-500 dark:text-slate-950"
+                  className="h-9 rounded-lg bg-teal-600 px-4 text-xs font-semibold text-white hover:bg-teal-500 disabled:opacity-50 dark:bg-teal-500 dark:text-slate-950 sm:min-h-[44px] sm:rounded-xl sm:px-5 sm:py-2 sm:text-sm"
                 >
                   {saving
                     ? t('common.loading')

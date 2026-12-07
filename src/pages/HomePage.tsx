@@ -97,7 +97,7 @@ export const HomePage: React.FC = () => {
   }, [scopedBundles]);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3 sm:space-y-5">
       <ChurchSelectorBar />
 
       {/* 1. Pending Manager Approvals Widget (Pastor Only, Hidden when 0) */}
@@ -105,29 +105,29 @@ export const HomePage: React.FC = () => {
         <button
           type="button"
           onClick={() => navigate('/approvals')}
-          className="flex w-full items-center justify-between rounded-2xl border border-amber-500/40 bg-amber-500/15 p-4 text-left transition hover:bg-amber-500/20"
+          className="flex w-full items-center justify-between gap-2 rounded-xl border border-amber-500/40 bg-amber-500/15 p-3 text-left transition hover:bg-amber-500/20 sm:rounded-2xl sm:p-4"
         >
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500 text-slate-950">
-              <Bell className="h-5 w-5" />
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500 text-slate-950 sm:h-11 sm:w-11 sm:rounded-xl">
+              <Bell className="h-4 w-4 sm:h-5 sm:w-5" />
             </div>
-            <div>
-              <p className="text-sm font-bold text-slate-900 dark:text-white">
+            <div className="min-w-0">
+              <p className="truncate text-xs font-bold text-slate-900 dark:text-white sm:text-sm">
                 {t('home.pendingApprovalsTitle')}
               </p>
-              <p className="text-xs font-medium text-amber-800 dark:text-amber-300">
+              <p className="text-[11px] font-medium text-amber-800 dark:text-amber-300 sm:text-xs">
                 {t('home.changesWaiting', { count: pendingApprovalsCount })}
               </p>
             </div>
           </div>
-          <span className="rounded-xl bg-amber-500 px-3 py-1.5 text-xs font-bold text-slate-950">
+          <span className="shrink-0 rounded-lg bg-amber-500 px-2.5 py-1 text-[11px] font-bold text-slate-950 sm:rounded-xl sm:px-3 sm:py-1.5 sm:text-xs">
             {t('home.reviewNow')}
           </span>
         </button>
       )}
 
       {/* Multi-column KPI grid on desktop */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-2">
         {/* 3. Main Worship Attendance & Absentee Alerts Widget (Strictly Main Worship Only) */}
         <div
           onClick={() => navigate('/attendance?tab=alerts')}
@@ -136,18 +136,18 @@ export const HomePage: React.FC = () => {
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') navigate('/attendance?tab=alerts');
           }}
-          className="cursor-pointer rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-teal-500/40 dark:border-slate-800 dark:bg-[#111827]"
+          className="cursor-pointer rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm transition hover:border-teal-500/40 dark:border-slate-800 dark:bg-[#111827] sm:rounded-2xl sm:p-5"
         >
-          <div className="mb-4 flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-500/15 text-teal-600 dark:text-teal-400">
-                <CalendarCheck className="h-5 w-5" />
+          <div className="mb-2.5 flex items-center justify-between sm:mb-4">
+            <div className="flex items-center gap-2 sm:gap-2.5">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-500/15 text-teal-600 dark:text-teal-400 sm:h-10 sm:w-10 sm:rounded-xl">
+                <CalendarCheck className="h-4 w-4 sm:h-5 sm:w-5" />
               </div>
               <div>
-                <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+                <h2 className="text-xs font-bold text-slate-900 dark:text-white sm:text-sm">
                   {t('home.mainWorshipTitle')}
                 </h2>
-                <p className="text-[11px] font-medium text-teal-700 dark:text-teal-400">
+                <p className="text-[10px] font-medium text-teal-700 dark:text-teal-400 sm:text-[11px]">
                   {t('home.mainWorshipOnlyNote')}
                 </p>
               </div>
@@ -155,42 +155,42 @@ export const HomePage: React.FC = () => {
           </div>
 
           {!mainAttendanceStats.hasMainSession ? (
-            <p className="text-sm text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-slate-500 dark:text-slate-400 sm:text-sm">
               {t('home.noMainSessionYet')}
             </p>
           ) : (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-3">
-                <p className="text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+              <div className="rounded-lg border border-emerald-500/25 bg-emerald-500/10 p-2.5 sm:rounded-xl sm:p-3">
+                <p className="text-[10px] font-medium text-emerald-700 dark:text-emerald-300 sm:text-[11px]">
                   {t('home.lastMainAttended')}
                 </p>
-                <p className="mt-1 text-2xl font-bold text-emerald-700 dark:text-emerald-300">
+                <p className="mt-0.5 text-xl font-bold text-emerald-700 dark:text-emerald-300 sm:mt-1 sm:text-2xl">
                   {mainAttendanceStats.totalLastAttended}
                 </p>
               </div>
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/60">
-                <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300">
+              <div className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 dark:border-slate-700 dark:bg-slate-800/60 sm:rounded-xl sm:p-3">
+                <p className="text-[10px] font-medium text-slate-600 dark:text-slate-300 sm:text-[11px]">
                   {t('home.lastWorshipAbsent')}
                 </p>
-                <p className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">
+                <p className="mt-0.5 text-xl font-bold text-slate-900 dark:text-white sm:mt-1 sm:text-2xl">
                   {mainAttendanceStats.totalLastAbsent}
                 </p>
               </div>
-              <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3">
-                <p className="flex items-center gap-1 text-[11px] font-medium text-amber-700 dark:text-amber-300">
-                  <AlertTriangle className="h-3 w-3" />
-                  {t('home.twoWeekYellow')}
+              <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-2.5 sm:rounded-xl sm:p-3">
+                <p className="flex items-center gap-1 text-[10px] font-medium text-amber-700 dark:text-amber-300 sm:text-[11px]">
+                  <AlertTriangle className="h-3 w-3 shrink-0" />
+                  <span className="truncate">{t('home.twoWeekYellow')}</span>
                 </p>
-                <p className="mt-1 text-2xl font-bold text-amber-700 dark:text-amber-300">
+                <p className="mt-0.5 text-xl font-bold text-amber-700 dark:text-amber-300 sm:mt-1 sm:text-2xl">
                   {mainAttendanceStats.totalYellow}
                 </p>
               </div>
-              <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-3">
-                <p className="flex items-center gap-1 text-[11px] font-medium text-red-700 dark:text-red-300">
-                  <ShieldAlert className="h-3 w-3" />
-                  {t('home.threeWeekRed')}
+              <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-2.5 sm:rounded-xl sm:p-3">
+                <p className="flex items-center gap-1 text-[10px] font-medium text-red-700 dark:text-red-300 sm:text-[11px]">
+                  <ShieldAlert className="h-3 w-3 shrink-0" />
+                  <span className="truncate">{t('home.threeWeekRed')}</span>
                 </p>
-                <p className="mt-1 text-2xl font-bold text-red-700 dark:text-red-300">
+                <p className="mt-0.5 text-xl font-bold text-red-700 dark:text-red-300 sm:mt-1 sm:text-2xl">
                   {mainAttendanceStats.totalRed}
                 </p>
               </div>
@@ -206,31 +206,31 @@ export const HomePage: React.FC = () => {
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') navigate('/visits?tab=needs');
           }}
-          className="cursor-pointer rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-teal-500/40 dark:border-slate-800 dark:bg-[#111827]"
+          className="cursor-pointer rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm transition hover:border-teal-500/40 dark:border-slate-800 dark:bg-[#111827] sm:rounded-2xl sm:p-5"
         >
-          <div className="mb-4 flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-500/15 text-teal-600 dark:text-teal-400">
-              <HeartHandshake className="h-5 w-5" />
+          <div className="mb-2.5 flex items-center gap-2 sm:mb-4 sm:gap-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-500/15 text-teal-600 dark:text-teal-400 sm:h-10 sm:w-10 sm:rounded-xl">
+              <HeartHandshake className="h-4 w-4 sm:h-5 sm:w-5" />
             </div>
-            <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+            <h2 className="text-xs font-bold text-slate-900 dark:text-white sm:text-sm">
               {t('home.visitReminderTitle')}
             </h2>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5">
-              <p className="text-xs font-medium text-amber-700 dark:text-amber-300">
+          <div className="grid grid-cols-2 gap-2 sm:gap-3">
+            <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-2.5 sm:rounded-xl sm:p-3.5">
+              <p className="text-[11px] font-medium text-amber-700 dark:text-amber-300 sm:text-xs">
                 {t('home.dueSoon')}
               </p>
-              <p className="mt-1 text-3xl font-bold text-amber-700 dark:text-amber-300">
+              <p className="mt-0.5 text-2xl font-bold text-amber-700 dark:text-amber-300 sm:mt-1 sm:text-3xl">
                 {visitStats.dueSoon}
               </p>
             </div>
-            <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-3.5">
-              <p className="text-xs font-medium text-red-700 dark:text-red-300">
+            <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-2.5 sm:rounded-xl sm:p-3.5">
+              <p className="text-[11px] font-medium text-red-700 dark:text-red-300 sm:text-xs">
                 {t('home.overdue')}
               </p>
-              <p className="mt-1 text-3xl font-bold text-red-700 dark:text-red-300">
+              <p className="mt-0.5 text-2xl font-bold text-red-700 dark:text-red-300 sm:mt-1 sm:text-3xl">
                 {visitStats.overdue}
               </p>
             </div>
@@ -239,20 +239,20 @@ export const HomePage: React.FC = () => {
       </div>
 
       {/* 2. Special Days Widget (Today & Next 7 Days) */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#111827]">
-        <div className="mb-4 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-500/15 text-teal-600 dark:text-teal-400">
-              <Cake className="h-5 w-5" />
+      <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm dark:border-slate-800 dark:bg-[#111827] sm:rounded-2xl sm:p-5">
+        <div className="mb-2.5 flex items-center justify-between sm:mb-4">
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-500/15 text-teal-600 dark:text-teal-400 sm:h-10 sm:w-10 sm:rounded-xl">
+              <Cake className="h-4 w-4 sm:h-5 sm:w-5" />
             </div>
-            <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+            <h2 className="text-xs font-bold text-slate-900 dark:text-white sm:text-sm">
               {t('home.specialDaysTitle')}
             </h2>
           </div>
         </div>
 
         {specialDays.length === 0 ? (
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-slate-500 dark:text-slate-400 sm:text-sm">
             {t('home.noSpecialDays')}
           </p>
         ) : (
@@ -266,20 +266,20 @@ export const HomePage: React.FC = () => {
               return (
                 <div
                   key={`${item.member.id}_${item.type}`}
-                  className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                  className="flex flex-wrap items-center justify-between gap-2 py-2 first:pt-0 last:pb-0 sm:gap-3 sm:py-3"
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
                     <Avatar name={item.member.name} size="sm" />
-                    <div>
-                      <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-semibold text-slate-900 dark:text-white sm:text-sm">
                         {item.member.name}
                       </p>
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                      <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 sm:gap-2 sm:text-xs">
                         <span className="inline-flex items-center gap-1 font-medium text-teal-700 dark:text-teal-400">
                           {item.type === 'birthday' ? (
-                            <Cake className="h-3.5 w-3.5" />
+                            <Cake className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                           ) : (
-                            <Gem className="h-3.5 w-3.5" />
+                            <Gem className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                           )}
                           {item.type === 'birthday'
                             ? t('home.birthday')
@@ -307,9 +307,9 @@ export const HomePage: React.FC = () => {
                       href={makeWhatsAppLink(phone, wishMsg)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-emerald-600/15 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-600/25 dark:text-emerald-300"
+                      className="inline-flex h-7 items-center gap-1 rounded-lg bg-emerald-600/15 px-2.5 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-600/25 dark:text-emerald-300 sm:min-h-[38px] sm:gap-1.5 sm:rounded-xl sm:px-3 sm:py-1.5 sm:text-xs"
                     >
-                      <MessageCircle className="h-4 w-4" />
+                      <MessageCircle className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                       <span>{t('home.sendWish')}</span>
                     </a>
                   )}

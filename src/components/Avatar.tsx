@@ -11,10 +11,10 @@ export const Avatar: React.FC<AvatarProps> = ({ name, size = 'md' }) => {
   const initials = getInitials(name);
   const sizeClass =
     size === 'sm'
-      ? 'h-9 w-9 text-xs'
+      ? 'h-7 w-7 text-[11px] sm:h-9 sm:w-9 sm:text-xs'
       : size === 'lg'
-        ? 'h-14 w-14 text-lg'
-        : 'h-11 w-11 text-sm';
+        ? 'h-11 w-11 text-base sm:h-14 sm:w-14 sm:text-lg'
+        : 'h-9 w-9 text-xs sm:h-11 sm:w-11 sm:text-sm';
 
   return (
     <div
