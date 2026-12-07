@@ -215,32 +215,32 @@ export const ManagersPage: React.FC = () => {
       </div>
 
       {/* Active Managers */}
-      <div className="space-y-1.5">
-        <h2 className="px-3.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 lg:px-1">
+      <div className="space-y-2">
+        <h2 className="px-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-[#94A3B8]">
           {t('managers.activeManagers')} ({activeManagers.length})
         </h2>
         {activeManagers.length === 0 ? (
-          <div className="app-section p-5 text-center text-xs text-slate-500 dark:text-zinc-400 sm:text-sm">
+          <div className="app-section p-5 text-center text-xs text-slate-500 dark:text-[#94A3B8] sm:text-sm">
             No active managers yet.
           </div>
         ) : (
-          <div className="app-section divide-y divide-slate-100 overflow-hidden dark:divide-white/[0.06]">
+          <div className="space-y-2">
             {activeManagers.map((mgr) => (
               <div
                 key={mgr.uid}
-                className="flex flex-wrap items-center justify-between gap-2 px-4 py-3"
+                className="app-section neon-glow-cyan flex flex-wrap items-center justify-between gap-2 px-4 py-3"
               >
                 <div>
                   <div className="flex items-center gap-1.5">
-                    <ShieldCheck className="h-3.5 w-3.5 text-[#0082E6] dark:text-white" />
+                    <ShieldCheck className="h-3.5 w-3.5 text-[#0082E6] dark:text-[#06B6D4]" />
                     <span className="text-sm font-semibold text-slate-900 dark:text-white">
                       {mgr.display_name}
                     </span>
-                    <span className="rounded-full bg-[#0082E6]/10 px-2 py-0.5 text-[10px] font-medium text-[#0070CC] dark:bg-white/[0.08] dark:text-zinc-300">
+                    <span className="rounded-full border border-[#14B8A6]/40 bg-[#14B8A6]/15 px-2 py-0.5 text-[10px] font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
                       {t(`managers.roles.${mgr.role}`)}
                     </span>
                   </div>
-                  <p className="mt-0.5 text-xs text-slate-500 dark:text-zinc-400">{mgr.email}</p>
+                  <p className="mt-0.5 text-xs text-slate-500 dark:text-[#94A3B8]">{mgr.email}</p>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <button
@@ -254,7 +254,7 @@ export const ManagersPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => handleRemoveManager(mgr)}
-                    className="inline-flex h-7 items-center gap-1 rounded-full bg-red-500/10 px-2.5 text-[11px] font-medium text-red-600 dark:text-red-400"
+                    className="inline-flex h-7 items-center gap-1 rounded-full border border-[#EF4444]/30 bg-red-500/10 px-2.5 text-[11px] font-semibold text-red-600 dark:bg-[#DC2626]/20 dark:text-[#F87171]"
                   >
                     <Trash2 className="h-3 w-3" />
                     <span>{t('managers.removeManager')}</span>
@@ -268,21 +268,21 @@ export const ManagersPage: React.FC = () => {
 
       {/* Pending Invites */}
       {pendingInvites.length > 0 && (
-        <div className="space-y-1.5">
-          <h2 className="px-3.5 text-[11px] font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400 lg:px-1">
+        <div className="space-y-2">
+          <h2 className="px-1 text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-[#FCD34D]">
             {t('managers.pendingInvites')} ({pendingInvites.length})
           </h2>
-          <div className="app-section divide-y divide-slate-100 overflow-hidden dark:divide-white/[0.06]">
+          <div className="space-y-2">
             {pendingInvites.map((inv) => (
               <div
                 key={inv.invite_code}
-                className="flex flex-wrap items-center justify-between gap-2 px-4 py-3"
+                className="app-section neon-glow-amber flex flex-wrap items-center justify-between gap-2 px-4 py-3"
               >
                 <div>
                   <p className="text-sm font-semibold text-slate-900 dark:text-white">
                     {inv.invited_email} ({t(`managers.roles.${inv.role}`)})
                   </p>
-                  <p className="mt-0.5 font-mono text-xs font-bold tracking-widest text-[#0082E6] dark:text-zinc-300">
+                  <p className="mt-0.5 font-mono text-xs font-bold tracking-widest text-[#0082E6] dark:text-[#2DD4BF]">
                     {inv.invite_code}
                   </p>
                 </div>
@@ -302,7 +302,7 @@ export const ManagersPage: React.FC = () => {
                     href={makeWhatsAppShareTextLink(shareInviteMessage(inv))}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-7 items-center gap-1 rounded-full bg-emerald-500/12 px-2.5 text-[11px] font-medium text-emerald-700 dark:bg-white/[0.08] dark:text-emerald-400"
+                    className="inline-flex h-7 items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/12 px-2.5 text-[11px] font-semibold text-emerald-700 dark:bg-[#15803D]/25 dark:text-[#4ADE80]"
                   >
                     <MessageCircle className="h-3 w-3" />
                     <span>{t('common.share')}</span>
@@ -310,7 +310,7 @@ export const ManagersPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => handleRevokeInvite(inv.invite_code)}
-                    className="inline-flex h-7 items-center rounded-full bg-red-500/10 px-2.5 text-[11px] font-medium text-red-600 dark:text-red-400"
+                    className="inline-flex h-7 items-center rounded-full border border-[#EF4444]/30 bg-red-500/10 px-2.5 text-[11px] font-semibold text-red-600 dark:bg-[#DC2626]/20 dark:text-[#F87171]"
                   >
                     {t('managers.revoke')}
                   </button>
@@ -321,21 +321,21 @@ export const ManagersPage: React.FC = () => {
         </div>
       )}
 
-      {/* Mobile Native FAB */}
+      {/* Mobile Native Neon-Cyan FAB */}
       <button
         type="button"
         onClick={openAddModal}
         aria-label={t('managers.addManager')}
-        className="fixed bottom-16 right-4 z-30 flex h-12 w-12 items-center justify-center rounded-full bg-[#0082E6] text-white shadow-lg transition active:scale-95 dark:bg-white dark:text-black lg:hidden"
+        className="app-fab lg:hidden"
       >
-        <Plus className="h-6 w-6" />
+        <Plus className="h-6 w-6" strokeWidth={2.5} />
       </button>
 
       {/* Add / Edit Manager Modal */}
       {addOpen && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center sm:p-4">
-          <div className="flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl dark:bg-[#0A0A0C] dark:ring-1 dark:ring-white/10 sm:rounded-2xl">
-            <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-slate-200 dark:bg-zinc-700 sm:hidden" />
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center sm:p-4">
+          <div className="app-modal-panel max-w-lg">
+            <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-slate-200 dark:bg-white/20 sm:hidden" />
             <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-white/[0.08] sm:px-5 sm:py-4">
               <h2 className="text-base font-bold text-slate-900 dark:text-white">
                 {editingManager ? editingManager.display_name : t('managers.addManager').replace(/^\+\s*/, '')}
@@ -343,7 +343,7 @@ export const ManagersPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setAddOpen(false)}
-                className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 dark:text-zinc-400 dark:hover:bg-white/10"
+                className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 dark:text-[#94A3B8] dark:hover:bg-white/10"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -351,10 +351,10 @@ export const ManagersPage: React.FC = () => {
 
             {createdInvite ? (
               <div className="space-y-3 p-4 text-center sm:p-5">
-                <p className="text-xs font-medium text-slate-600 dark:text-zinc-300 sm:text-sm">
+                <p className="text-xs font-medium text-slate-600 dark:text-[#94A3B8] sm:text-sm">
                   {t('managers.inviteCodeLabel')}
                 </p>
-                <div className="rounded-xl bg-[#F8FAFC] py-3 font-mono text-2xl font-bold tracking-widest text-[#0082E6] dark:bg-[#141416] dark:text-white sm:text-3xl">
+                <div className="app-subcard py-3 font-mono text-2xl font-bold tracking-widest text-[#0082E6] dark:text-[#2DD4BF] sm:text-3xl">
                   {createdInvite.invite_code}
                 </div>
                 <div className="flex justify-center gap-2">
@@ -416,21 +416,21 @@ export const ManagersPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-500 dark:text-zinc-400">
+                  <label className="mb-1.5 block text-xs font-medium text-slate-500 dark:text-[#94A3B8]">
                     {t('managers.permissions')}
                   </label>
-                  <div className="divide-y divide-slate-100 rounded-xl bg-[#F8FAFC] px-3 dark:divide-white/[0.06] dark:bg-[#141416]">
+                  <div className="app-subcard divide-y divide-slate-100 px-3 dark:divide-white/[0.06]">
                     {PERM_KEYS.map((pk) => (
                       <label
                         key={pk}
-                        className="flex cursor-pointer items-center justify-between gap-3 py-2.5 text-xs font-medium text-slate-700 dark:text-zinc-300"
+                        className="flex cursor-pointer items-center justify-between gap-3 py-2.5 text-xs font-medium text-slate-700 dark:text-slate-200"
                       >
                         <span>{t(`managers.permLabels.${pk}`)}</span>
                         <input
                           type="checkbox"
                           checked={permissions[pk]}
                           onChange={() => togglePerm(pk)}
-                          className="h-4 w-4 accent-[#0082E6] dark:accent-white"
+                          className="h-4 w-4 accent-[#14B8A6]"
                         />
                       </label>
                     ))}

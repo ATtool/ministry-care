@@ -90,9 +90,9 @@ export const PendingInvitesModal: React.FC<PendingInvitesModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center sm:p-4">
-      <div className="w-full max-w-lg rounded-t-3xl bg-white p-4 shadow-2xl dark:bg-[#0A0A0C] dark:ring-1 dark:ring-white/10 sm:rounded-2xl sm:p-5">
-        <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-slate-200 dark:bg-zinc-700 sm:hidden" />
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center sm:p-4">
+      <div className="app-modal-panel max-w-lg p-4 sm:p-5">
+        <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-slate-200 dark:bg-white/20 sm:hidden" />
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-base font-bold text-slate-900 dark:text-white">
             {t('invites.pendingBannerTitle')}
@@ -100,7 +100,7 @@ export const PendingInvitesModal: React.FC<PendingInvitesModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 dark:text-zinc-400 dark:hover:bg-white/10"
+            className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 dark:text-[#94A3B8] dark:hover:bg-white/10"
           >
             <X className="h-5 w-5" />
           </button>
@@ -110,15 +110,15 @@ export const PendingInvitesModal: React.FC<PendingInvitesModalProps> = ({
           {pendingIncomingTransfers.map((tr) => (
             <div
               key={tr.transfer_code}
-              className="rounded-xl bg-[#F8FAFC] p-3 dark:bg-[#141416]"
+              className="neon-glow-amber rounded-2xl border border-slate-200/70 p-3 dark:border-white/[0.08]"
             >
               <div className="flex items-start gap-2.5">
-                <ArrowRightLeft className="mt-0.5 h-4 w-4 shrink-0 text-[#0082E6] dark:text-white" />
+                <ArrowRightLeft className="mt-0.5 h-4 w-4 shrink-0 text-[#F59E0B]" />
                 <div className="flex-1">
                   <p className="text-sm font-semibold text-slate-900 dark:text-white">
                     {tr.church_names.join(', ')}
                   </p>
-                  <p className="mt-0.5 text-xs text-slate-500 dark:text-zinc-400">
+                  <p className="mt-0.5 text-xs text-slate-500 dark:text-[#94A3B8]">
                     {t('invites.transferFrom', {
                       name: tr.from_pastor_name,
                       email: tr.from_pastor_email,
@@ -140,15 +140,15 @@ export const PendingInvitesModal: React.FC<PendingInvitesModalProps> = ({
           {pendingInvites.map((inv) => (
             <div
               key={inv.invite_code}
-              className="rounded-xl bg-[#F8FAFC] p-3 dark:bg-[#141416]"
+              className="neon-glow-cyan rounded-2xl border border-slate-200/70 p-3 dark:border-white/[0.08]"
             >
               <div className="flex items-start gap-2.5">
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#0082E6] dark:text-white" />
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#06B6D4]" />
                 <div className="flex-1">
                   <p className="text-sm font-semibold text-slate-900 dark:text-white">
                     {inv.church_name}
                   </p>
-                  <p className="mt-0.5 text-xs text-slate-500 dark:text-zinc-400">
+                  <p className="mt-0.5 text-xs text-slate-500 dark:text-[#94A3B8]">
                     {t('invites.managerInviteFrom', {
                       role: t(`managers.roles.${inv.role}`),
                       church: inv.church_name,
@@ -169,7 +169,7 @@ export const PendingInvitesModal: React.FC<PendingInvitesModalProps> = ({
           ))}
 
           <form onSubmit={handleManualInvite} className="border-t border-slate-100 pt-3 dark:border-white/[0.08]">
-            <label className="mb-1.5 block text-xs font-medium text-slate-500 dark:text-zinc-400">
+            <label className="mb-1.5 block text-xs font-medium text-slate-500 dark:text-[#94A3B8]">
               {t('managers.inviteCodeLabel')}
             </label>
             <div className="flex gap-2">

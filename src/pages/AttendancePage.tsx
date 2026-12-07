@@ -260,23 +260,36 @@ export const AttendancePage: React.FC = () => {
     if (items.length === 0) return null;
     const titleColor =
       tone === 'red'
-        ? 'text-red-600 dark:text-red-400'
+        ? 'text-red-600 dark:text-[#F87171]'
         : tone === 'amber'
-          ? 'text-amber-600 dark:text-amber-400'
-          : 'text-slate-500 dark:text-zinc-400';
+          ? 'text-amber-600 dark:text-[#FCD34D]'
+          : 'text-blue-600 dark:text-[#60A5FA]';
+    const dotColor =
+      tone === 'red'
+        ? 'bg-[#EF4444] shadow-[0_0_8px_#EF4444]'
+        : tone === 'amber'
+          ? 'bg-[#F59E0B] shadow-[0_0_8px_#F59E0B]'
+          : 'bg-[#3B82F6] shadow-[0_0_8px_#3B82F6]';
+    const cardGlow =
+      tone === 'red'
+        ? 'neon-glow-red'
+        : tone === 'amber'
+          ? 'neon-glow-amber'
+          : 'neon-glow-blue';
 
     return (
-      <div className="space-y-1.5">
-        <h2 className={`px-3.5 text-[11px] font-semibold uppercase tracking-wider lg:px-1 ${titleColor}`}>
+      <div className="space-y-2">
+        <h2 className={`flex items-center gap-2 px-1 text-[11px] font-bold uppercase tracking-wider ${titleColor}`}>
+          <span className={`h-2 w-2 rounded-full ${dotColor}`} />
           {title} ({items.length})
         </h2>
-        <div className="app-section divide-y divide-slate-100 overflow-hidden dark:divide-white/[0.06]">
+        <div className="space-y-2">
           {items.map((item) => {
             const waPhone = item.member.whatsapp || item.member.phone;
             return (
               <div
                 key={`${item.churchId}_${item.member.id}`}
-                className="flex items-center justify-between gap-2 px-3.5 py-2.5 sm:px-4 sm:py-3"
+                className={`app-section ${cardGlow} flex items-center justify-between gap-2 px-3.5 py-2.5 sm:px-4 sm:py-3`}
               >
                 <div className="flex min-w-0 items-center gap-2.5">
                   <Avatar name={item.member.name} size="sm" />
@@ -284,7 +297,7 @@ export const AttendancePage: React.FC = () => {
                     <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">
                       {item.member.name}
                     </p>
-                    <p className="text-xs text-slate-500 dark:text-zinc-400">
+                    <p className="text-xs text-slate-500 dark:text-[#94A3B8]">
                       {t('attendance.consecutiveAbsent', {
                         count: item.consecutiveAbsent,
                       })}
@@ -293,14 +306,14 @@ export const AttendancePage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
+                <div className="flex shrink-0 items-center gap-1">
                   {item.member.phone && (
                     <a
                       href={makeTelLink(item.member.phone)}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#0082E6] active:bg-[#0082E6]/10 dark:text-zinc-300 dark:active:bg-white/10"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-blue-500/20 bg-blue-500/10 text-[#0082E6] dark:border-[#3B82F6]/30 dark:bg-[#2563EB]/20 dark:text-[#60A5FA]"
                       aria-label={t('common.call')}
                     >
-                      <Phone className="h-4 w-4" />
+                      <Phone className="h-3.5 w-3.5" />
                     </a>
                   )}
                   {waPhone && (
@@ -308,10 +321,10 @@ export const AttendancePage: React.FC = () => {
                       href={makeWhatsAppLink(waPhone, t('attendance.absentWhatsappMsg'))}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-full text-emerald-600 active:bg-emerald-500/10 dark:text-emerald-400 dark:active:bg-white/10"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-emerald-500/25 bg-emerald-500/10 text-emerald-600 dark:border-[#22C55E]/30 dark:bg-[#15803D]/25 dark:text-[#4ADE80]"
                       aria-label={t('common.whatsapp')}
                     >
-                      <MessageCircle className="h-4 w-4" />
+                      <MessageCircle className="h-3.5 w-3.5" />
                     </a>
                   )}
                   {makeMemberMapsLink(item.member.village) && (
@@ -319,11 +332,11 @@ export const AttendancePage: React.FC = () => {
                       href={makeMemberMapsLink(item.member.village)!}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-full text-slate-500 active:bg-slate-100 dark:text-zinc-400 dark:active:bg-white/10"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-cyan-500/20 bg-cyan-500/10 text-cyan-700 dark:border-[#06B6D4]/30 dark:bg-[#06B6D4]/15 dark:text-[#2DD4BF]"
                       aria-label={t('common.openMaps')}
                       title={t('common.openMaps')}
                     >
-                      <MapPin className="h-4 w-4" />
+                      <MapPin className="h-3.5 w-3.5" />
                     </a>
                   )}
                   <button
@@ -335,7 +348,7 @@ export const AttendancePage: React.FC = () => {
                         )}`
                       )
                     }
-                    className="app-btn-primary ml-1 h-7 px-2.5 text-[11px] sm:h-8 sm:px-3"
+                    className="app-btn-primary ml-0.5 h-7 px-2.5 text-[11px] sm:h-8 sm:px-3"
                   >
                     <CalendarPlus className="h-3 w-3" />
                     <span className="hidden sm:inline">{t('attendance.scheduleVisit')}</span>
@@ -360,8 +373,8 @@ export const AttendancePage: React.FC = () => {
         </h1>
       </div>
 
-      {/* Edge-to-Edge Underline Tabs */}
-      <div className="grid grid-cols-2 border-b border-slate-200/80 bg-white dark:border-white/[0.08] dark:bg-[#000000] lg:bg-transparent lg:dark:bg-transparent">
+      {/* Segmented Underline Tabs */}
+      <div className="app-section grid grid-cols-2 overflow-hidden">
         <button
           type="button"
           onClick={() => {
@@ -370,10 +383,10 @@ export const AttendancePage: React.FC = () => {
               setSelectedChurchId(bundles[0].church.id);
             }
           }}
-          className={`border-b-2 py-2.5 text-xs font-semibold transition sm:text-sm ${
+          className={`border-b-2 py-3 text-xs font-semibold transition sm:text-sm ${
             activeTab === 'take'
-              ? 'border-[#0082E6] text-[#0082E6] dark:border-white dark:text-white'
-              : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-zinc-400 dark:hover:text-zinc-200'
+              ? 'border-[#22C55E] bg-emerald-500/5 text-emerald-700 dark:border-[#22C55E] dark:bg-[#15803D]/15 dark:text-[#4ADE80] dark:shadow-[inset_0_-2px_10px_-2px_rgba(34,197,94,0.45)]'
+              : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-[#94A3B8] dark:hover:text-white'
           }`}
         >
           {t('attendance.takeTab')}
@@ -381,10 +394,10 @@ export const AttendancePage: React.FC = () => {
         <button
           type="button"
           onClick={() => setActiveTab('alerts')}
-          className={`border-b-2 py-2.5 text-xs font-semibold transition sm:text-sm ${
+          className={`border-b-2 py-3 text-xs font-semibold transition sm:text-sm ${
             activeTab === 'alerts'
-              ? 'border-[#0082E6] text-[#0082E6] dark:border-white dark:text-white'
-              : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-zinc-400 dark:hover:text-zinc-200'
+              ? 'border-[#EF4444] bg-red-500/5 text-red-600 dark:border-[#EF4444] dark:bg-[#DC2626]/15 dark:text-[#F87171] dark:shadow-[inset_0_-2px_10px_-2px_rgba(239,68,68,0.45)]'
+              : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-[#94A3B8] dark:hover:text-white'
           }`}
         >
           {t('attendance.alertsTab')} ({allAlerts.length})
@@ -392,9 +405,9 @@ export const AttendancePage: React.FC = () => {
       </div>
 
       {activeTab === 'take' && takeBundle && (
-        <div className="space-y-2.5">
-          {/* Worship Switcher Pills */}
-          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto px-3.5 py-0.5 lg:px-0">
+        <div className="space-y-3">
+          {/* Worship Switcher Pills (Teal #14B8A6 active) */}
+          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto py-0.5">
             {worshipOptions.map((w) => {
               const active = activeWorship?.id === w.id;
               return (
@@ -402,10 +415,10 @@ export const AttendancePage: React.FC = () => {
                   key={w.id}
                   type="button"
                   onClick={() => setSelectedWorshipId(w.id)}
-                  className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-full px-3 text-xs font-medium transition ${
+                  className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition ${
                     active
-                      ? 'bg-[#0082E6] text-white dark:bg-white dark:text-black'
-                      : 'bg-white text-slate-600 shadow-[0_1px_2px_rgba(15,23,42,0.05)] dark:bg-[#141416] dark:text-zinc-400 dark:shadow-none'
+                      ? 'bg-[#14B8A6] text-[#080B11] shadow-[0_0_15px_-3px_rgba(20,184,166,0.55)]'
+                      : 'border border-slate-200/80 bg-white text-slate-600 dark:border-white/[0.08] dark:bg-[#111317] dark:text-[#94A3B8] dark:hover:text-white'
                   }`}
                 >
                   {w.isMain && <Star className="h-3 w-3 fill-current" />}
@@ -417,45 +430,45 @@ export const AttendancePage: React.FC = () => {
             })}
           </div>
 
-          {/* Date, Total & Clean Inline Headcount Sheet */}
-          <div className="app-section overflow-hidden">
-            <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-2.5 dark:border-white/[0.06]">
+          {/* Date, Total & Clean Inline Headcount Sheet (Green Glow) */}
+          <div className="app-section neon-glow-green overflow-hidden">
+            <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 dark:border-white/[0.07]">
               <div>
-                <label className="mb-0.5 block text-[11px] font-medium text-slate-400 dark:text-zinc-500">
+                <label className="mb-0.5 block text-[11px] font-medium text-slate-400 dark:text-[#94A3B8]">
                   {t('attendance.date')}
                 </label>
                 <input
                   type="date"
                   value={sessionDate}
                   onChange={(e) => setSessionDate(e.target.value)}
-                  className="h-8 rounded-lg bg-[#F1F5F9] px-2.5 text-xs font-medium text-slate-900 focus:outline-none dark:bg-[#161618] dark:text-white sm:text-sm"
+                  className="h-8 rounded-xl border border-slate-200/80 bg-[#F1F5F9] px-2.5 text-xs font-medium text-slate-900 focus:border-[#22C55E] focus:outline-none dark:border-white/[0.09] dark:bg-[#0D0E13] dark:text-white sm:text-sm"
                 />
               </div>
               <div className="text-right">
-                <p className="text-[11px] text-slate-400 dark:text-zinc-500">
+                <p className="text-[11px] text-slate-400 dark:text-[#94A3B8]">
                   {t('attendance.totalHeadcount')}
                 </p>
-                <p className="text-2xl font-bold text-[#0082E6] dark:text-white">
+                <p className="text-2xl font-bold text-emerald-600 dark:text-[#4ADE80] dark:drop-shadow-[0_0_10px_rgba(34,197,94,0.4)]">
                   {adults + children + visitors}
                 </p>
               </div>
             </div>
 
-            <div className="grid grid-cols-3 divide-x divide-slate-100 py-3 dark:divide-white/[0.06]">
+            <div className="grid grid-cols-3 divide-x divide-slate-100 py-3 dark:divide-white/[0.07]">
               {[
                 { label: t('attendance.adults'), value: adults, set: setAdults },
                 { label: t('attendance.children'), value: children, set: setChildren },
                 { label: t('attendance.visitors'), value: visitors, set: setVisitors },
               ].map((item) => (
                 <div key={item.label} className="px-2 text-center">
-                  <p className="text-[11px] font-medium text-slate-500 dark:text-zinc-400">
+                  <p className="text-[11px] font-medium text-slate-500 dark:text-[#94A3B8]">
                     {item.label}
                   </p>
                   <div className="mt-1.5 flex items-center justify-center gap-2 sm:gap-3">
                     <button
                       type="button"
                       onClick={() => item.set((v) => Math.max(0, v - 1))}
-                      className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F1F5F9] text-slate-700 active:scale-95 dark:bg-[#18181B] dark:text-zinc-200 sm:h-8 sm:w-8"
+                      className="flex h-7 w-7 items-center justify-center rounded-full border border-slate-200 bg-[#F1F5F9] text-slate-700 active:scale-95 dark:border-white/[0.1] dark:bg-[#0D0E13] dark:text-slate-200 sm:h-8 sm:w-8"
                       aria-label="-"
                     >
                       <Minus className="h-3.5 w-3.5" />
@@ -466,7 +479,7 @@ export const AttendancePage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => item.set((v) => v + 1)}
-                      className="flex h-7 w-7 items-center justify-center rounded-full bg-[#0082E6]/12 text-[#0082E6] active:scale-95 dark:bg-white/15 dark:text-white sm:h-8 sm:w-8"
+                      className="flex h-7 w-7 items-center justify-center rounded-full border border-emerald-500/30 bg-emerald-500/12 text-emerald-700 active:scale-95 dark:bg-[#15803D]/30 dark:text-[#4ADE80] sm:h-8 sm:w-8"
                       aria-label="+"
                     >
                       <Plus className="h-3.5 w-3.5" />
@@ -476,7 +489,7 @@ export const AttendancePage: React.FC = () => {
               ))}
             </div>
 
-            <div className="border-t border-slate-100 px-3.5 py-2.5 dark:border-white/[0.06]">
+            <div className="border-t border-slate-100 px-3.5 py-2.5 dark:border-white/[0.07]">
               <input
                 type="text"
                 value={visitorNotes}
@@ -488,29 +501,30 @@ export const AttendancePage: React.FC = () => {
           </div>
 
           {loadedExisting && (
-            <div className="mx-3.5 rounded-xl bg-[#EBF7FF] px-3.5 py-2 text-xs font-medium text-[#002E6E] dark:bg-[#141416] dark:text-zinc-200 lg:mx-0">
+            <div className="neon-glow-cyan rounded-2xl border border-slate-200/70 px-3.5 py-2.5 text-xs font-medium text-[#002E6E] dark:border-white/[0.08] dark:text-[#2DD4BF]">
               {t('attendance.sessionLoaded')}
             </div>
           )}
 
           {/* Native Checklist Roll-Call */}
           <div className="app-section overflow-hidden">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-2.5 dark:border-white/[0.06]">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3 dark:border-white/[0.07]">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-[#94A3B8]">
                 {t('attendance.rollCall')}
               </p>
-              <label className="flex cursor-pointer items-center gap-1.5 text-xs font-medium text-[#0082E6] dark:text-zinc-300">
+              <label className="flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#0082E6] dark:text-[#2DD4BF]">
                 <input
                   type="checkbox"
                   checked={showAllCategories}
                   onChange={(e) => setShowOutstation(e.target.checked)}
+                  className="accent-[#14B8A6]"
                 />
                 <span>{t('attendance.showOutstation')}</span>
               </label>
             </div>
 
             {rollCallMembers.length === 0 ? (
-              <p className="py-6 text-center text-xs text-slate-500 dark:text-zinc-400 sm:text-sm">
+              <p className="py-6 text-center text-xs text-slate-500 dark:text-[#94A3B8] sm:text-sm">
                 {t('members.emptyTitle')}
               </p>
             ) : (
@@ -522,16 +536,29 @@ export const AttendancePage: React.FC = () => {
                       key={m.id}
                       type="button"
                       onClick={() => toggleMemberStatus(m.id)}
-                      className="flex w-full items-center justify-between px-4 py-2.5 text-left transition active:bg-slate-50 dark:active:bg-white/[0.03]"
+                      className={`flex w-full items-center justify-between px-4 py-3 text-left transition active:bg-slate-50 dark:active:bg-white/[0.04] ${
+                        isPresent
+                          ? 'border-l-4 border-l-[#22C55E] dark:bg-[#15803D]/[0.08]'
+                          : 'border-l-4 border-l-[#EF4444]/70 dark:bg-[#DC2626]/[0.06]'
+                      }`}
                     >
                       <div className="flex min-w-0 items-center gap-3">
                         <Avatar name={m.name} size="sm" />
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">
-                            {m.name}
-                          </p>
+                          <div className="flex items-center gap-2">
+                            <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">
+                              {m.name}
+                            </p>
+                            <span
+                              className={`h-2 w-2 shrink-0 rounded-full ${
+                                isPresent
+                                  ? 'bg-[#22C55E] shadow-[0_0_6px_#22C55E]'
+                                  : 'bg-[#EF4444] shadow-[0_0_6px_#EF4444]'
+                              }`}
+                            />
+                          </div>
                           {m.attendance_category !== 'Regular' && (
-                            <p className="text-[11px] text-slate-400 dark:text-zinc-500">
+                            <p className="text-[11px] font-medium text-[#06B6D4]">
                               {t(`members.filter${m.attendance_category}`)}
                             </p>
                           )}
@@ -539,17 +566,17 @@ export const AttendancePage: React.FC = () => {
                       </div>
 
                       <span
-                        className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition ${
+                        className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition ${
                           isPresent
-                            ? 'bg-emerald-500 text-white'
-                            : 'bg-red-500/12 text-red-500 dark:bg-red-500/15 dark:text-red-400'
+                            ? 'bg-[#22C55E] text-[#080B11] shadow-[0_0_14px_rgba(34,197,94,0.5)]'
+                            : 'border border-[#EF4444]/40 bg-red-500/12 text-red-600 dark:bg-[#DC2626]/25 dark:text-[#F87171] dark:shadow-[0_0_12px_rgba(239,68,68,0.35)]'
                         }`}
                         aria-label={isPresent ? t('attendance.present') : t('attendance.absent')}
                       >
                         {isPresent ? (
-                          <Check className="h-4 w-4" strokeWidth={2.5} />
+                          <Check className="h-4 w-4" strokeWidth={2.8} />
                         ) : (
-                          <X className="h-4 w-4" />
+                          <X className="h-4 w-4" strokeWidth={2.5} />
                         )}
                       </span>
                     </button>
@@ -560,8 +587,8 @@ export const AttendancePage: React.FC = () => {
           </div>
 
           {!canDirectSave && (
-            <div className="app-section p-3.5">
-              <label className="mb-1 block text-xs font-semibold text-amber-700 dark:text-amber-300">
+            <div className="app-section neon-glow-amber p-3.5">
+              <label className="mb-1 block text-xs font-semibold text-amber-700 dark:text-[#FCD34D]">
                 {t('members.managerNote')} *
               </label>
               <input
@@ -575,7 +602,7 @@ export const AttendancePage: React.FC = () => {
           )}
 
           {/* Sticky Bottom Save Action on Mobile */}
-          <div className="sticky bottom-0 z-20 border-t border-slate-200/80 bg-white/95 px-3.5 py-2.5 backdrop-blur-md dark:border-white/[0.08] dark:bg-[#000000]/95 lg:static lg:border-0 lg:bg-transparent lg:p-0">
+          <div className="sticky bottom-0 z-20 rounded-2xl border border-slate-200/80 bg-white/95 p-2.5 backdrop-blur-md dark:border-white/[0.08] dark:bg-[#0D0E13]/95 lg:static lg:border-0 lg:bg-transparent lg:p-0">
             <button
               type="button"
               disabled={saving}
@@ -594,15 +621,15 @@ export const AttendancePage: React.FC = () => {
 
       {activeTab === 'alerts' && (
         <div className="space-y-3">
-          <div className="mx-3.5 flex items-center gap-2 rounded-xl bg-[#EBF7FF] px-3.5 py-2 text-xs font-medium text-[#002E6E] dark:bg-[#141416] dark:text-zinc-300 lg:mx-0">
-            <AlertTriangle className="h-4 w-4 shrink-0 text-[#0082E6] dark:text-white" />
+          <div className="neon-glow-blue flex items-center gap-2 rounded-2xl border border-slate-200/70 px-3.5 py-2.5 text-xs font-medium text-[#002E6E] dark:border-white/[0.08] dark:text-[#60A5FA]">
+            <AlertTriangle className="h-4 w-4 shrink-0 text-[#3B82F6]" />
             <span>{t('home.mainWorshipOnlyNote')}</span>
           </div>
 
           {allAlerts.length === 0 ? (
-            <div className="app-section p-8 text-center">
-              <ShieldAlert className="mx-auto h-8 w-8 text-emerald-500" />
-              <p className="mt-2 text-xs font-medium text-slate-700 dark:text-zinc-300 sm:text-sm">
+            <div className="app-section neon-glow-green p-8 text-center">
+              <ShieldAlert className="mx-auto h-8 w-8 text-[#22C55E]" />
+              <p className="mt-2 text-xs font-medium text-slate-700 dark:text-slate-200 sm:text-sm">
                 {t('attendance.noAlerts')}
               </p>
             </div>

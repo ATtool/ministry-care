@@ -141,9 +141,9 @@ export const ChurchFormModal: React.FC<ChurchFormModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 backdrop-blur-sm sm:items-center sm:p-4">
-      <div className="flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl dark:bg-[#0A0A0C] dark:ring-1 dark:ring-white/10 sm:rounded-2xl">
-        <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-slate-200 dark:bg-zinc-700 sm:hidden" />
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-4">
+      <div className="app-modal-panel max-w-xl">
+        <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-slate-200 dark:bg-white/20 sm:hidden" />
         <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-white/[0.08] sm:px-5 sm:py-4">
           <h2 className="text-base font-bold text-slate-900 dark:text-white">
             {existingChurch ? t('church.editTitle') : t('church.createTitle')}
@@ -151,7 +151,7 @@ export const ChurchFormModal: React.FC<ChurchFormModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 dark:text-zinc-400 dark:hover:bg-white/10"
+            className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 dark:text-[#94A3B8] dark:hover:bg-white/10"
           >
             <X className="h-5 w-5" />
           </button>
@@ -159,13 +159,13 @@ export const ChurchFormModal: React.FC<ChurchFormModalProps> = ({
 
         <form onSubmit={handleSubmit} className="flex-1 space-y-3 overflow-y-auto p-4 sm:space-y-4 sm:p-5">
           {error && (
-            <div className="rounded-xl bg-red-500/10 px-3 py-2 text-xs text-red-600 dark:text-red-400">
+            <div className="neon-glow-red rounded-2xl px-3.5 py-2.5 text-xs font-medium text-red-600 dark:text-red-300">
               {error}
             </div>
           )}
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-500 dark:text-zinc-400">
+            <label className="mb-1 block text-xs font-medium text-slate-500 dark:text-[#94A3B8]">
               {t('church.name')} *
             </label>
             <input
@@ -179,7 +179,7 @@ export const ChurchFormModal: React.FC<ChurchFormModalProps> = ({
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-500 dark:text-zinc-400">
+            <label className="mb-1 block text-xs font-medium text-slate-500 dark:text-[#94A3B8]">
               {t('church.address')} *
             </label>
             <textarea
@@ -188,13 +188,13 @@ export const ChurchFormModal: React.FC<ChurchFormModalProps> = ({
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               placeholder={t('church.addressPlaceholder')}
-              className="w-full rounded-xl bg-[#F1F5F9] px-3 py-2 text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#00BAF2] dark:bg-[#161618] dark:text-white dark:focus:ring-white/40"
+              className="app-textarea"
             />
           </div>
 
           <div>
-            <label className="mb-1 flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-zinc-400">
-              <MapPin className="h-3.5 w-3.5 text-[#0082E6] dark:text-zinc-400" />
+            <label className="mb-1 flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-[#94A3B8]">
+              <MapPin className="h-3.5 w-3.5 text-[#0082E6] dark:text-[#06B6D4]" />
               <span>{t('church.mapsLink')}</span>
             </label>
             <input
@@ -209,7 +209,7 @@ export const ChurchFormModal: React.FC<ChurchFormModalProps> = ({
                 href={mapsLink.trim()}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-[#0082E6] hover:underline dark:text-zinc-300"
+                className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-[#0082E6] hover:underline dark:text-[#2DD4BF]"
               >
                 <ExternalLink className="h-3 w-3" />
                 {t('common.openMaps')}
@@ -217,13 +217,13 @@ export const ChurchFormModal: React.FC<ChurchFormModalProps> = ({
             )}
           </div>
 
-          <div className="rounded-xl bg-[#F8FAFC] p-3 dark:bg-[#141416] sm:p-4">
-            <h3 className="mb-2 text-xs font-semibold text-[#0082E6] dark:text-white sm:text-sm">
+          <div className="app-subcard p-3 sm:p-4">
+            <h3 className="mb-2 text-xs font-semibold text-[#0082E6] dark:text-[#2DD4BF] sm:text-sm">
               {t('church.mainWorship')}
             </h3>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3">
               <div>
-                <label className="mb-1 block text-[11px] font-medium text-slate-500 dark:text-zinc-400">
+                <label className="mb-1 block text-[11px] font-medium text-slate-500 dark:text-[#94A3B8]">
                   {t('church.worshipName')}
                 </label>
                 <input
@@ -235,7 +235,7 @@ export const ChurchFormModal: React.FC<ChurchFormModalProps> = ({
               </div>
               <div className="grid grid-cols-2 gap-2 sm:col-span-2 sm:gap-3">
                 <div>
-                  <label className="mb-1 block text-[11px] font-medium text-slate-500 dark:text-zinc-400">
+                  <label className="mb-1 block text-[11px] font-medium text-slate-500 dark:text-[#94A3B8]">
                     {t('church.worshipDay')}
                   </label>
                   <select
@@ -251,7 +251,7 @@ export const ChurchFormModal: React.FC<ChurchFormModalProps> = ({
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-medium text-slate-500 dark:text-zinc-400">
+                  <label className="mb-1 block text-[11px] font-medium text-slate-500 dark:text-[#94A3B8]">
                     {t('church.worshipTime')}
                   </label>
                   <input
@@ -267,7 +267,7 @@ export const ChurchFormModal: React.FC<ChurchFormModalProps> = ({
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-semibold text-slate-700 dark:text-zinc-200 sm:text-sm">
+              <h3 className="text-xs font-semibold text-slate-700 dark:text-slate-200 sm:text-sm">
                 {t('church.otherWorships')}
               </h3>
               <button
@@ -275,7 +275,7 @@ export const ChurchFormModal: React.FC<ChurchFormModalProps> = ({
                 onClick={addOtherWorship}
                 className="app-btn-secondary h-7 px-2.5 text-[11px]"
               >
-                <Plus className="h-3.5 w-3.5" />
+                <Plus className="h-3.5 w-3.5 text-[#06B6D4]" />
                 {t('church.addOtherWorship').replace(/^\+\s*/, '')}
               </button>
             </div>
@@ -283,7 +283,7 @@ export const ChurchFormModal: React.FC<ChurchFormModalProps> = ({
             {otherWorships.map((w, idx) => (
               <div
                 key={w.id}
-                className="grid grid-cols-12 items-center gap-1.5 rounded-xl bg-[#F8FAFC] p-2.5 dark:bg-[#141416] sm:gap-2"
+                className="app-subcard grid grid-cols-12 items-center gap-1.5 p-2.5 sm:gap-2"
               >
                 <input
                   type="text"

@@ -22,7 +22,7 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#F2F5F9] px-4 py-6 text-[#0F172A] dark:bg-[#000000] dark:text-white">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[#F4F7FB] px-4 py-6 text-[#0F172A] transition-colors duration-200 dark:bg-[#080B11] dark:text-white">
       {/* Top quick theme toggle */}
       <div className="mb-4 flex w-full max-w-sm items-center justify-end">
         <button
@@ -32,7 +32,7 @@ export const LoginPage: React.FC = () => {
         >
           {theme === 'dark' ? (
             <>
-              <Sun className="h-3.5 w-3.5 text-amber-400" />
+              <Sun className="h-3.5 w-3.5 text-[#FCD34D]" />
               <span>Day</span>
             </>
           ) : (
@@ -45,24 +45,24 @@ export const LoginPage: React.FC = () => {
       </div>
 
       {/* Main Card */}
-      <div className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-sm dark:bg-[#0A0A0C] dark:ring-1 dark:ring-white/[0.08] sm:p-7">
+      <div className="app-section neon-glow-cyan w-full max-w-sm rounded-3xl p-6 sm:p-7">
         <div className="mb-6 flex flex-col items-center text-center">
-          <div className="mb-3.5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#002E6E] text-white dark:bg-white dark:text-black">
-            <Sparkles className="h-6 w-6 text-[#00BAF2] dark:text-black" />
+          <div className="mb-3.5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#002E6E] text-white shadow-sm dark:bg-[#0D0E13] dark:text-[#06B6D4] dark:ring-1 dark:ring-[#06B6D4]/40 dark:shadow-[0_0_18px_-3px_rgba(6,182,212,0.45)]">
+            <Sparkles className="h-6 w-6 text-[#00BAF2] dark:text-[#2DD4BF]" />
           </div>
           <h1 className="text-xl font-bold tracking-tight text-[#002E6E] dark:text-white">
             {t('auth.welcomeTitle')}
           </h1>
-          <p className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-[#0082E6] dark:text-zinc-400">
+          <p className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-[#0082E6] dark:text-[#2DD4BF]">
             {t('app.subtitle')}
           </p>
-          <p className="mt-2.5 text-xs text-slate-500 dark:text-zinc-400">
+          <p className="mt-2.5 text-xs text-slate-500 dark:text-[#94A3B8]">
             {t('auth.welcomeDesc')}
           </p>
         </div>
 
         {error && (
-          <div className="mb-4 rounded-xl bg-red-500/10 px-3.5 py-2 text-xs text-red-600 dark:text-red-400">
+          <div className="neon-glow-red mb-4 rounded-2xl px-3.5 py-2 text-xs text-red-600 dark:text-[#F87171]">
             {error}
           </div>
         )}
@@ -82,8 +82,8 @@ export const LoginPage: React.FC = () => {
           <span>{loading ? t('auth.signingIn') : t('auth.continueGoogle')}</span>
         </button>
 
-        <div className="mt-5 border-t border-slate-100 pt-3.5 text-center dark:border-white/[0.06]">
-          <p className="text-[11px] font-medium text-slate-400 dark:text-zinc-500">
+        <div className="mt-5 border-t border-slate-100 pt-3.5 text-center dark:border-white/[0.08]">
+          <p className="text-[11px] font-medium text-slate-400 dark:text-[#94A3B8]">
             {t('auth.developerCredit')}
           </p>
         </div>
