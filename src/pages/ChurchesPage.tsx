@@ -47,9 +47,9 @@ export const ChurchesPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-3.5 sm:space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
-        <h1 className="text-base font-bold text-slate-900 dark:text-white sm:text-xl">
+    <div className="space-y-3 sm:space-y-4">
+      <div className="flex items-center justify-between gap-2">
+        <h1 className="text-base font-bold text-slate-900 dark:text-white sm:text-lg">
           {t('church.manageTitle')}
         </h1>
         <button
@@ -58,65 +58,74 @@ export const ChurchesPage: React.FC = () => {
             setEditingChurch(null);
             setFormOpen(true);
           }}
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-teal-600 px-3 text-xs font-semibold text-white hover:bg-teal-500 dark:bg-teal-500 dark:text-slate-950 sm:min-h-[44px] sm:gap-2 sm:rounded-xl sm:px-4 sm:py-2 sm:text-sm"
+          className="mc-btn-primary h-8 px-3 text-xs sm:h-9 sm:px-3.5"
         >
-          <Plus className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+          <Plus className="h-3.5 w-3.5" />
           <span>{t('church.createTitle')}</span>
         </button>
       </div>
 
-      {/* Top Action Buttons */}
-      <div className="grid grid-cols-3 gap-1.5 sm:gap-2.5">
+      {/* Paytm-style Quick Action Bar */}
+      <div className="mc-sheet grid grid-cols-3 divide-x divide-slate-100 py-2.5 dark:divide-white/[0.06]">
         <button
           type="button"
           onClick={() => navigate('/transfer?mode=import')}
-          className="flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-xl border border-blue-500/30 bg-blue-500/10 px-2 py-1.5 text-center text-[10px] font-semibold leading-tight text-blue-700 hover:bg-blue-500/20 dark:text-blue-300 sm:min-h-[48px] sm:flex-row sm:gap-2 sm:rounded-2xl sm:px-4 sm:py-2.5 sm:text-xs"
+          className="flex flex-col items-center justify-center gap-1 px-2 py-1 text-center transition active:scale-95"
         >
-          <Download className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
-          <span>{t('church.importBtn')}</span>
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0082E6]/10 text-[#0082E6] dark:bg-white/[0.08] dark:text-white">
+            <Download className="h-4 w-4" />
+          </span>
+          <span className="text-[11px] font-medium leading-tight text-slate-700 dark:text-zinc-300">
+            {t('church.importBtn')}
+          </span>
         </button>
         <button
           type="button"
           onClick={() => navigate('/transfer')}
-          className="flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-xl border border-teal-500/30 bg-teal-500/10 px-2 py-1.5 text-center text-[10px] font-semibold leading-tight text-teal-700 hover:bg-teal-500/20 dark:text-teal-300 sm:min-h-[48px] sm:flex-row sm:gap-2 sm:rounded-2xl sm:px-4 sm:py-2.5 sm:text-xs"
+          className="flex flex-col items-center justify-center gap-1 px-2 py-1 text-center transition active:scale-95"
         >
-          <ArrowRightLeft className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
-          <span>{t('church.transferBtn')}</span>
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0082E6]/10 text-[#0082E6] dark:bg-white/[0.08] dark:text-white">
+            <ArrowRightLeft className="h-4 w-4" />
+          </span>
+          <span className="text-[11px] font-medium leading-tight text-slate-700 dark:text-zinc-300">
+            {t('church.transferBtn')}
+          </span>
         </button>
         <button
           type="button"
           onClick={() => navigate('/past-churches')}
-          className="flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-xl border border-slate-300 bg-white px-2 py-1.5 text-center text-[10px] font-semibold leading-tight text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-[#111827] dark:text-slate-200 sm:min-h-[48px] sm:flex-row sm:gap-2 sm:rounded-2xl sm:px-4 sm:py-2.5 sm:text-xs"
+          className="flex flex-col items-center justify-center gap-1 px-2 py-1 text-center transition active:scale-95"
         >
-          <Archive className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
-          <span>{t('church.pastArchiveBtn')}</span>
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0082E6]/10 text-[#0082E6] dark:bg-white/[0.08] dark:text-white">
+            <Archive className="h-4 w-4" />
+          </span>
+          <span className="text-[11px] font-medium leading-tight text-slate-700 dark:text-zinc-300">
+            {t('church.pastArchiveBtn')}
+          </span>
         </button>
       </div>
 
-      {/* Live Churches List */}
-      <div className="space-y-2.5 sm:space-y-3">
+      {/* Live Churches Clean List */}
+      <div className="mc-sheet divide-y divide-slate-100 overflow-hidden dark:divide-white/[0.06]">
         {bundles.map((b) => {
           const ch = b.church;
           const isOwner = b.myRole === 'Owner';
           return (
-            <div
-              key={ch.id}
-              className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm dark:border-slate-800 dark:bg-[#111827] sm:rounded-2xl sm:p-5"
-            >
-              <div className="flex flex-wrap items-start justify-between gap-2 sm:gap-3">
+            <div key={ch.id} className="p-3.5 sm:p-4">
+              <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                    <h2 className="text-sm font-bold text-slate-900 dark:text-white sm:text-lg">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <h2 className="text-sm font-bold text-slate-900 dark:text-white sm:text-base">
                       {ch.name}
                     </h2>
-                    <span className="rounded-full bg-teal-500/15 px-2 py-0.5 text-[10px] font-semibold text-teal-700 dark:text-teal-300 sm:px-2.5 sm:text-[11px]">
+                    <span className="rounded-full bg-[#0082E6]/10 px-2 py-0.5 text-[10px] font-medium text-[#0070CC] dark:bg-white/[0.08] dark:text-zinc-300">
                       {isOwner ? 'Pastor (Owner)' : t(`managers.roles.${b.myRole}`)}
                     </span>
                   </div>
-                  <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400 sm:mt-1 sm:text-sm">
+                  <p className="mt-0.5 text-xs text-slate-500 dark:text-zinc-400">
                     {ch.address}
                   </p>
-                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 sm:mt-2 sm:gap-2 sm:text-xs">
+                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400 dark:text-zinc-500">
                     <span>
                       {ch.main_worship?.name || 'Main Worship'}:{' '}
                       {t(`days.${ch.main_worship?.day || 'Sunday'}`)}{' '}
@@ -136,17 +145,17 @@ export const ChurchesPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="mt-3 flex flex-wrap gap-1.5 sm:mt-4 sm:gap-2">
+              <div className="mt-3 flex flex-wrap gap-1.5">
                 {ch.maps_link && (
                   <a
                     href={ch.maps_link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-8 items-center gap-1 rounded-lg bg-blue-600/15 px-2.5 text-[11px] font-semibold text-blue-700 hover:bg-blue-600/25 dark:text-blue-300 sm:min-h-[40px] sm:gap-1.5 sm:rounded-xl sm:px-3.5 sm:py-2 sm:text-xs"
+                    className="mc-btn-ghost h-7 rounded-full px-2.5 text-[11px] sm:h-8 sm:px-3"
                   >
-                    <MapPin className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                    <MapPin className="h-3.5 w-3.5 text-[#0082E6] dark:text-zinc-300" />
                     <span>{t('common.openMaps')}</span>
-                    <ExternalLink className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                    <ExternalLink className="h-3 w-3 opacity-60" />
                   </a>
                 )}
 
@@ -158,18 +167,18 @@ export const ChurchesPage: React.FC = () => {
                         setEditingChurch(ch);
                         setFormOpen(true);
                       }}
-                      className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-300 px-2.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 sm:min-h-[40px] sm:gap-1.5 sm:rounded-xl sm:px-3.5 sm:py-2 sm:text-xs"
+                      className="mc-btn-ghost h-7 rounded-full px-2.5 text-[11px] sm:h-8 sm:px-3"
                     >
-                      <Pencil className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                      <Pencil className="h-3 w-3" />
                       <span>{t('common.edit')}</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => navigate(`/managers/${ch.id}`)}
-                      className="inline-flex h-8 items-center gap-1 rounded-lg bg-teal-600/15 px-2.5 text-[11px] font-semibold text-teal-700 hover:bg-teal-600/25 dark:text-teal-300 sm:min-h-[40px] sm:gap-1.5 sm:rounded-xl sm:px-3.5 sm:py-2 sm:text-xs"
+                      className="mc-btn-ghost h-7 rounded-full px-2.5 text-[11px] sm:h-8 sm:px-3"
                     >
-                      <ShieldCheck className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                      <ShieldCheck className="h-3.5 w-3.5 text-[#0082E6] dark:text-white" />
                       <span>{t('church.managersBtn')}</span>
                     </button>
 
@@ -179,9 +188,9 @@ export const ChurchesPage: React.FC = () => {
                         setDeletingChurch(ch);
                         setDeleteConfirmText('');
                       }}
-                      className="inline-flex h-8 items-center gap-1 rounded-lg bg-red-600/15 px-2.5 text-[11px] font-semibold text-red-600 hover:bg-red-600/25 dark:text-red-400 sm:min-h-[40px] sm:gap-1.5 sm:rounded-xl sm:px-3.5 sm:py-2 sm:text-xs"
+                      className="inline-flex h-7 items-center gap-1 rounded-full bg-red-500/10 px-2.5 text-[11px] font-medium text-red-600 dark:text-red-400 sm:h-8 sm:px-3"
                     >
-                      <Trash2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                      <Trash2 className="h-3 w-3" />
                       <span>{t('church.deleteChurch')}</span>
                     </button>
                   </>
@@ -201,7 +210,7 @@ export const ChurchesPage: React.FC = () => {
       {/* Double Confirmation Delete Modal */}
       {deletingChurch && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 backdrop-blur-sm sm:p-4">
-          <div className="w-full max-w-md rounded-xl border border-red-500/30 bg-white p-4 shadow-2xl dark:bg-slate-900 sm:rounded-2xl sm:p-5">
+          <div className="w-full max-w-md rounded-2xl bg-white p-4 shadow-2xl dark:bg-[#0D0D0F] dark:ring-1 dark:ring-white/10 sm:p-5">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold text-red-600 dark:text-red-400 sm:text-base">
                 {t('church.deleteConfirmTitle')}
@@ -209,12 +218,12 @@ export const ChurchesPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setDeletingChurch(null)}
-                className="rounded-lg p-1.5 text-slate-500"
+                className="rounded-full p-1.5 text-slate-400 dark:text-zinc-400"
               >
                 <X className="h-4 w-4 sm:h-5 sm:w-5" />
               </button>
             </div>
-            <p className="mt-2 text-xs text-slate-600 dark:text-slate-300 sm:text-sm">
+            <p className="mt-2 text-xs text-slate-600 dark:text-zinc-300 sm:text-sm">
               {t('church.deleteConfirmDesc', { name: deletingChurch.name })}
             </p>
             <form onSubmit={handleConfirmDelete} className="mt-3 space-y-3 sm:mt-4 sm:space-y-4">
@@ -223,13 +232,13 @@ export const ChurchesPage: React.FC = () => {
                 value={deleteConfirmText}
                 onChange={(e) => setDeleteConfirmText(e.target.value)}
                 placeholder={deletingChurch.name}
-                className="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white sm:min-h-[42px] sm:rounded-xl sm:px-3.5 sm:py-2 sm:text-sm"
+                className="mc-input"
               />
               <div className="flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setDeletingChurch(null)}
-                  className="h-9 rounded-lg border border-slate-300 px-3.5 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-300 sm:min-h-[42px] sm:rounded-xl sm:px-4 sm:py-2"
+                  className="mc-btn-ghost h-9 px-3.5 text-xs"
                 >
                   {t('common.cancel')}
                 </button>
@@ -239,7 +248,7 @@ export const ChurchesPage: React.FC = () => {
                     deletingBusy ||
                     deleteConfirmText.trim() !== deletingChurch.name.trim()
                   }
-                  className="h-9 rounded-lg bg-red-600 px-3.5 text-xs font-semibold text-white disabled:opacity-40 sm:min-h-[42px] sm:rounded-xl sm:px-4 sm:py-2"
+                  className="h-9 rounded-xl bg-red-600 px-3.5 text-xs font-semibold text-white disabled:opacity-40"
                 >
                   {deletingBusy ? t('common.loading') : t('church.deleteChurch')}
                 </button>

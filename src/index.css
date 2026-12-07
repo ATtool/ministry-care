@@ -14,6 +14,22 @@
   }
 }
 
+/* Minimal Paytm-style clean sheet / card surface */
+@layer components {
+  .mc-sheet {
+    @apply rounded-2xl bg-white shadow-[0_1px_3px_rgba(15,23,42,0.06)] dark:bg-[#0D0D0F] dark:shadow-none dark:ring-1 dark:ring-white/[0.08];
+  }
+  .mc-input {
+    @apply h-9 w-full rounded-xl bg-[#F1F5F9] px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#0082E6] dark:bg-[#18181B] dark:text-white dark:placeholder:text-zinc-500 dark:focus:bg-[#18181B] dark:focus:ring-white/40 sm:h-10 sm:px-3.5 sm:text-sm;
+  }
+  .mc-btn-primary {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0082E6] font-semibold text-white transition hover:bg-[#0070CC] active:scale-[0.98] disabled:opacity-45 dark:bg-white dark:text-black dark:hover:bg-zinc-200;
+  }
+  .mc-btn-ghost {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#F1F5F9] font-medium text-slate-700 transition hover:bg-slate-200/80 active:scale-[0.98] dark:bg-[#18181B] dark:text-zinc-200 dark:hover:bg-zinc-800;
+  }
+}
+
 input,
 textarea,
 select,

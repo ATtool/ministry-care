@@ -24,11 +24,11 @@ const AppRoutes: React.FC = () => {
 
   if (authLoading || (firebaseUser && churchesLoading)) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#F8FAFC] text-[#0F172A] dark:bg-[#0B1120] dark:text-[#F8FAFC]">
-        <div className="flex h-14 w-14 animate-pulse items-center justify-center rounded-2xl bg-teal-600 text-white dark:bg-teal-500 dark:text-slate-950">
-          <Sparkles className="h-7 w-7" />
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#F5F7FA] text-[#0F172A] dark:bg-[#000000] dark:text-white">
+        <div className="flex h-12 w-12 animate-pulse items-center justify-center rounded-2xl bg-[#0082E6] text-white dark:bg-white dark:text-black">
+          <Sparkles className="h-6 w-6" />
         </div>
-        <p className="mt-3 text-sm font-medium text-slate-500 dark:text-slate-400">
+        <p className="mt-3 text-xs font-medium text-slate-500 dark:text-zinc-400">
           Ministry Care...
         </p>
       </div>

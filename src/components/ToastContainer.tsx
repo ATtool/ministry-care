@@ -22,14 +22,14 @@ export const ToastContainer: React.FC = () => {
         return (
           <div
             key={toast.id}
-            className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-900 shadow-lg dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 sm:gap-3 sm:px-4 sm:py-3 sm:text-sm"
+            className="flex items-center gap-2.5 rounded-xl bg-slate-900 px-3.5 py-2.5 text-xs font-medium text-white shadow-lg dark:bg-white dark:text-black sm:gap-3 sm:px-4 sm:py-3 sm:text-sm"
           >
             {icon}
             <span className="flex-1">{toast.message}</span>
             <button
               type="button"
               onClick={() => dismissToast(toast.id)}
-              className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-700 dark:hover:text-slate-200"
+              className="rounded-lg p-1 opacity-70 hover:opacity-100"
               aria-label="Close"
             >
               <X className="h-4 w-4" />
