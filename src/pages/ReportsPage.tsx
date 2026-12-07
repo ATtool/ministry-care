@@ -13,7 +13,7 @@ import {
   exportReportPDF,
   formatWhatsAppReportText,
 } from '../services/reports';
-import { formatINR, makeWhatsAppShareTextLink } from '../utils/helpers';
+import { makeWhatsAppShareTextLink } from '../utils/helpers';
 
 type RangePreset = 'currentMonth' | 'lastMonth' | 'custom';
 
@@ -38,7 +38,6 @@ export const ReportsPage: React.FC = () => {
   const initialBounds = getMonthBounds(0);
   const [startDate, setStartDate] = useState(initialBounds.start);
   const [endDate, setEndDate] = useState(initialBounds.end);
-  const [includeOfferings, setIncludeOfferings] = useState(true);
 
   const applyPreset = (p: RangePreset) => {
     setPreset(p);
@@ -53,14 +52,6 @@ export const ReportsPage: React.FC = () => {
     }
   };
 
-  const canViewAnyOfferings = useMemo(
-    () =>
-      bundles.some(
-        (b) => b.myRole === 'Owner' || b.myPermissions.can_view_offerings
-      ),
-    [bundles]
-  );
-
   const report = useMemo(() => {
     return buildReportSummary({
       bundles,
@@ -68,7 +59,6 @@ export const ReportsPage: React.FC = () => {
       pastorName: profile?.display_name || firebaseUser?.displayName || 'Pastor',
       startDate,
       endDate,
-      includeOfferings: canViewAnyOfferings && includeOfferings,
     });
   }, [
     bundles,
@@ -77,8 +67,6 @@ export const ReportsPage: React.FC = () => {
     firebaseUser?.displayName,
     startDate,
     endDate,
-    canViewAnyOfferings,
-    includeOfferings,
   ]);
 
   const handleShareWhatsApp = async () => {
@@ -153,17 +141,6 @@ export const ReportsPage: React.FC = () => {
             />
           </div>
         </div>
-
-        {canViewAnyOfferings && (
-          <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300">
-            <input
-              type="checkbox"
-              checked={includeOfferings}
-              onChange={(e) => setIncludeOfferings(e.target.checked)}
-            />
-            <span>{t('reports.includeOfferings')}</span>
-          </label>
-        )}
       </div>
 
       {/* 3 Export Buttons */}
@@ -255,17 +232,6 @@ export const ReportsPage: React.FC = () => {
             </p>
           ))}
         </div>
-
-        {report.includeOfferings && (
-          <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 sm:col-span-2">
-            <p className="text-xs font-medium text-emerald-700 dark:text-emerald-300">
-              {t('reports.confirmedOfferings')}
-            </p>
-            <p className="mt-1 text-2xl font-bold text-emerald-700 dark:text-emerald-300">
-              {formatINR(report.confirmedOfferingsTotal)}
-            </p>
-          </div>
-        )}
       </div>
     </div>
   );

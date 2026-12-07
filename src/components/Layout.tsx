@@ -7,7 +7,6 @@ import {
   FileBarChart,
   HeartHandshake,
   Home,
-  IndianRupee,
   Menu,
   Settings,
   Sparkles,
@@ -47,17 +46,6 @@ export const Layout: React.FC = () => {
       );
   }, [bundles]);
 
-  const canSeeOfferings = useMemo(
-    () =>
-      bundles.some(
-        (b) =>
-          b.myRole === 'Owner' ||
-          b.myPermissions.can_view_offerings ||
-          b.myPermissions.can_submit_offerings
-      ),
-    [bundles]
-  );
-
   const totalIncoming = pendingInvites.length + pendingIncomingTransfers.length;
 
   const mobileTabs = [
@@ -73,7 +61,6 @@ export const Layout: React.FC = () => {
     { to: '/members', label: t('nav.members'), icon: Users, show: true },
     { to: '/visits', label: t('nav.visits'), icon: HeartHandshake, show: true },
     { to: '/attendance', label: t('nav.attendance'), icon: CalendarCheck, show: true },
-    { to: '/offerings', label: t('nav.offerings'), icon: IndianRupee, show: canSeeOfferings },
     { to: '/reports', label: t('nav.reports'), icon: FileBarChart, show: true },
     {
       to: '/approvals',
@@ -88,7 +75,6 @@ export const Layout: React.FC = () => {
 
   const isMoreSubRoute =
     location.pathname.startsWith('/more') ||
-    location.pathname.startsWith('/offerings') ||
     location.pathname.startsWith('/reports') ||
     location.pathname.startsWith('/approvals') ||
     location.pathname.startsWith('/churches') ||

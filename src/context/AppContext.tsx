@@ -38,7 +38,6 @@ import type {
   ManagerInvite,
   ManagerPermissions,
   Member,
-  Offering,
   PendingChange,
   ThemeMode,
   UserProfile,
@@ -67,8 +66,6 @@ interface AppContextValue {
   setTheme: (theme: ThemeMode) => Promise<void>;
   language: LanguageCode;
   setLanguage: (lang: LanguageCode) => Promise<void>;
-  hideAmounts: boolean;
-  setHideAmounts: (hide: boolean) => Promise<void>;
   syncStatus: SyncStatus;
   pendingInvites: ManagerInvite[];
   pendingIncomingTransfers: ChurchTransfer[];
@@ -86,11 +83,8 @@ const EMPTY_PERMS: ManagerPermissions = {
   can_view_members: false,
   can_propose_member_edits: false,
   can_submit_attendance: false,
-  can_submit_offerings: false,
-  can_view_offerings: false,
   can_view_visits: false,
   direct_submit_routine_attendance: false,
-  direct_submit_routine_offerings: false,
 };
 
 function applyThemeToDOM(theme: ThemeMode) {
@@ -126,7 +120,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   });
   const [language, setLanguageState] = useState<LanguageCode>('en');
-  const [hideAmounts, setHideAmountsState] = useState(false);
 
   const [isOnline, setIsOnline] = useState<boolean>(
     typeof navigator !== 'undefined' ? navigator.onLine : true
@@ -225,7 +218,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           } catch {
             // ignore
           }
-          setHideAmountsState(Boolean(prof.privacy_hide_amounts));
         } catch {
           // Offline fallback
         }
@@ -384,7 +376,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             members: [],
             visits: [],
             sessions: [],
-            offerings: [],
             managers: [],
             pendingChanges: [],
             myRole: isOwner ? 'Owner' : 'Custom',
@@ -448,22 +439,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
                   .map((d) => ({ ...(d.data() as AttendanceSession), id: d.id }))
                   .sort((a, b) => b.date.localeCompare(a.date));
                 updateBundle({ sessions });
-              },
-              () => {}
-            )
-          );
-        }
-
-        if (ownerMode || perms.can_view_offerings || perms.can_submit_offerings) {
-          subUnsubs.push(
-            onSnapshot(
-              collection(db, 'churches', ch.id, 'offerings'),
-              (snap) => {
-                if (snap.metadata.hasPendingWrites) setHasPendingWrites(true);
-                const offerings = snap.docs
-                  .map((d) => ({ ...(d.data() as Offering), id: d.id }))
-                  .sort((a, b) => b.date.localeCompare(a.date));
-                updateBundle({ offerings });
               },
               () => {}
             )
@@ -556,7 +531,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           members: [],
           visits: [],
           sessions: [],
-          offerings: [],
           managers: [],
           pendingChanges: [],
           myRole:
@@ -609,22 +583,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [firebaseUser, i18n]
   );
 
-  const setHideAmounts = useCallback(
-    async (hide: boolean) => {
-      setHideAmountsState(hide);
-      if (firebaseUser) {
-        try {
-          await updateUserPreferences(firebaseUser.uid, {
-            privacy_hide_amounts: hide,
-          });
-        } catch {
-          // ignore
-        }
-      }
-    },
-    [firebaseUser]
-  );
-
   const signIn = useCallback(async () => {
     await signInWithGoogle();
   }, []);
@@ -655,8 +613,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setTheme,
     language,
     setLanguage,
-    hideAmounts,
-    setHideAmounts,
     syncStatus,
     pendingInvites,
     pendingIncomingTransfers,

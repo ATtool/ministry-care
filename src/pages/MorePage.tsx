@@ -4,7 +4,6 @@ import {
   CheckSquare,
   ChevronRight,
   FileBarChart,
-  IndianRupee,
   Settings,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -31,25 +30,7 @@ export const MorePage: React.FC = () => {
       );
   }, [bundles]);
 
-  const canSeeOfferings = useMemo(
-    () =>
-      bundles.some(
-        (b) =>
-          b.myRole === 'Owner' ||
-          b.myPermissions.can_view_offerings ||
-          b.myPermissions.can_submit_offerings
-      ),
-    [bundles]
-  );
-
   const items = [
-    {
-      to: '/offerings',
-      label: t('nav.offerings'),
-      icon: IndianRupee,
-      show: canSeeOfferings,
-      color: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
-    },
     {
       to: '/reports',
       label: t('nav.reports'),

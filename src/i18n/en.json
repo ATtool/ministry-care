@@ -57,7 +57,6 @@
     "visits": "Visits",
     "attendance": "Attendance",
     "more": "More",
-    "offerings": "Offerings",
     "reports": "Reports",
     "approvals": "Approvals",
     "churches": "Manage Churches",
@@ -142,11 +141,7 @@
     "noMainSessionYet": "No Main Worship recorded yet",
     "visitReminderTitle": "House Visit Reminders",
     "dueSoon": "Due Soon (15–30d)",
-    "overdue": "Overdue (31+d)",
-    "monthlyOfferingTitle": "Monthly Offering Snapshot",
-    "confirmedThisMonth": "Confirmed This Month",
-    "showAmount": "Show amount",
-    "hideAmount": "Hide amount"
+    "overdue": "Overdue (31+d)"
   },
   "members": {
     "title": "Members Directory",
@@ -240,44 +235,6 @@
     "absentWhatsappMsg": "We missed you at church! Hope you and your family are doing well. Praying for you.",
     "scheduleVisit": "Schedule Visit"
   },
-  "offerings": {
-    "title": "Weekly & Monthly Offerings",
-    "addOffering": "+ Add Offering",
-    "editOffering": "Edit Offering",
-    "month": "Month",
-    "totalConfirmed": "Confirmed Total",
-    "byFund": "Breakdown by Fund",
-    "date": "Date",
-    "entryType": "Entry Type",
-    "fundCategory": "Fund Category",
-    "customFundName": "Custom Fund Name",
-    "amount": "Amount",
-    "paymentMode": "Payment Mode",
-    "notes": "Notes",
-    "enteredBy": "Entered By",
-    "confirmed": "Confirmed",
-    "pendingApproval": "Pending Pastor Approval",
-    "noAccess": "You do not have permission to view offerings for this church.",
-    "empty": "No offerings recorded for the selected month.",
-    "entryTypes": {
-      "Weekly Offering": "Weekly Offering",
-      "Monthly Summary": "Monthly Summary",
-      "Special Offering": "Special Offering"
-    },
-    "funds": {
-      "Tithe": "Tithe",
-      "General Offering": "General Offering",
-      "Building Fund": "Building Fund",
-      "Welfare & Mission": "Welfare & Mission",
-      "Custom": "Custom"
-    },
-    "modes": {
-      "Cash": "Cash",
-      "UPI": "UPI",
-      "Bank": "Bank"
-    },
-    "deleteConfirm": "Delete this offering entry?"
-  },
   "reports": {
     "title": "Reports Center",
     "currentMonth": "Current Month",
@@ -285,13 +242,11 @@
     "customRange": "Custom Range",
     "startDate": "Start Date",
     "endDate": "End Date",
-    "includeOfferings": "Include Confirmed Offerings",
     "mainServicesAvg": "Main Worship Services & Avg",
     "otherWorshipsSummary": "Other Worships Breakdown",
     "totalVisits": "Total House Visits",
     "absenteeFollowups": "Absentee Follow-ups",
     "newVisitors": "New Visitors",
-    "confirmedOfferings": "Confirmed Offerings Total",
     "downloadPdf": "Download PDF",
     "downloadExcel": "Download Excel (.xlsx)",
     "shareWhatsapp": "Share WhatsApp / Copy Text",
@@ -324,11 +279,8 @@
       "can_view_members": "View Members Directory",
       "can_propose_member_edits": "Propose Member Adds/Edits",
       "can_submit_attendance": "Submit Attendance",
-      "can_submit_offerings": "Submit Offerings",
-      "can_view_offerings": "View Offerings",
       "can_view_visits": "View House Visits",
-      "direct_submit_routine_attendance": "Direct Submit Routine Attendance (No Approval Needed)",
-      "direct_submit_routine_offerings": "Direct Submit Routine Offerings (No Approval Needed)"
+      "direct_submit_routine_attendance": "Direct Submit Routine Attendance (No Approval Needed)"
     }
   },
   "approvals": {
@@ -377,8 +329,6 @@
     "darkMode": "Dark Mode (Default)",
     "dayMode": "Day Mode (Light)",
     "language": "Language",
-    "privacy": "Privacy Preference",
-    "hideAmountsDefault": "Hide Financial / Offering Amounts by Default on Home Screen",
     "offlineSync": "Offline & Sync Status",
     "offlineDesc": "All changes are stored locally in IndexedDB and sync automatically when online.",
     "aboutCard": "Developer & Support",

@@ -11,7 +11,6 @@ import { MembersPage } from './pages/MembersPage';
 import { VisitsPage } from './pages/VisitsPage';
 import { AttendancePage } from './pages/AttendancePage';
 import { MorePage } from './pages/MorePage';
-import { OfferingsPage } from './pages/OfferingsPage';
 import { ReportsPage } from './pages/ReportsPage';
 import { ApprovalsPage } from './pages/ApprovalsPage';
 import { ChurchesPage } from './pages/ChurchesPage';
@@ -52,7 +51,6 @@ const AppRoutes: React.FC = () => {
         <Route path="/visits" element={<VisitsPage />} />
         <Route path="/attendance" element={<AttendancePage />} />
         <Route path="/more" element={<MorePage />} />
-        <Route path="/offerings" element={<OfferingsPage />} />
         <Route path="/reports" element={<ReportsPage />} />
         <Route path="/approvals" element={<ApprovalsPage />} />
         <Route path="/churches" element={<ChurchesPage />} />

@@ -17,14 +17,6 @@
       ]
     },
     {
-      "collectionGroup": "offerings",
-      "queryScope": "COLLECTION",
-      "fields": [
-        { "fieldPath": "date", "order": "DESCENDING" },
-        { "fieldPath": "created_at", "order": "DESCENDING" }
-      ]
-    },
-    {
       "collectionGroup": "pending_changes",
       "queryScope": "COLLECTION",
       "fields": [

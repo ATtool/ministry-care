@@ -11,9 +11,8 @@ import { useTranslation } from 'react-i18next';
 import { useApp } from '../context/AppContext';
 import { fetchPastChurchArchives } from '../services/transfers';
 import type { PastChurchArchive } from '../types';
-import { formatINR } from '../utils/helpers';
 
-type ArchiveTab = 'info' | 'members' | 'visits' | 'attendance' | 'offerings';
+type ArchiveTab = 'info' | 'members' | 'visits' | 'attendance';
 
 export const PastChurchesPage: React.FC = () => {
   const { t } = useTranslation();
@@ -35,10 +34,6 @@ export const PastChurchesPage: React.FC = () => {
   }, [firebaseUser]);
 
   if (selected) {
-    const totalOfferings = (selected.frozen_offerings || [])
-      .filter((o) => o.status === 'Confirmed')
-      .reduce((acc, o) => acc + o.amount, 0);
-
     return (
       <div className="space-y-4">
         <div className="flex items-center gap-3">
@@ -77,7 +72,6 @@ export const PastChurchesPage: React.FC = () => {
               ['members', `${t('nav.members')} (${selected.frozen_members?.length || 0})`],
               ['visits', `${t('nav.visits')} (${selected.frozen_visits?.length || 0})`],
               ['attendance', `${t('nav.attendance')} (${selected.frozen_attendance?.length || 0})`],
-              ['offerings', `${t('nav.offerings')} (${selected.frozen_offerings?.length || 0})`],
             ] as [ArchiveTab, string][]
           ).map(([key, label]) => (
             <button
@@ -171,37 +165,6 @@ export const PastChurchesPage: React.FC = () => {
                 </div>
                 <span className="font-bold text-teal-600 dark:text-teal-400">
                   {s.total_headcount}
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {tab === 'offerings' && (
-          <div className="space-y-3">
-            <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4">
-              <p className="text-xs text-emerald-700 dark:text-emerald-300">
-                {t('offerings.totalConfirmed')}
-              </p>
-              <p className="text-2xl font-bold text-emerald-700 dark:text-emerald-300">
-                {formatINR(totalOfferings)}
-              </p>
-            </div>
-            {(selected.frozen_offerings || []).map((o) => (
-              <div
-                key={o.id}
-                className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-3.5 text-sm dark:border-slate-800 dark:bg-[#111827]"
-              >
-                <div>
-                  <p className="font-bold text-slate-900 dark:text-white">
-                    {o.fund_category}
-                  </p>
-                  <p className="text-xs text-slate-500">
-                    {o.date} • {o.payment_mode}
-                  </p>
-                </div>
-                <span className="font-bold text-slate-900 dark:text-white">
-                  {formatINR(o.amount)}
                 </span>
               </div>
             ))}

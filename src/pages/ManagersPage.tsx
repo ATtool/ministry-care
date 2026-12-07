@@ -37,9 +37,6 @@ const PERM_KEYS: (keyof ManagerPermissions)[] = [
   'can_submit_attendance',
   'direct_submit_routine_attendance',
   'can_view_visits',
-  'can_submit_offerings',
-  'can_view_offerings',
-  'direct_submit_routine_offerings',
 ];
 
 export const ManagersPage: React.FC = () => {

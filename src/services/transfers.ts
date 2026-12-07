@@ -15,7 +15,6 @@ import type {
   ChurchTransfer,
   HouseVisit,
   Member,
-  Offering,
   PastChurchArchive,
 } from '../types';
 import { generateCode } from '../utils/helpers';
@@ -136,19 +135,17 @@ export async function acceptAndImportTransfer(params: {
 
     const church = { ...(churchSnap.data() as Church), id: churchSnap.id };
 
-    const [membersSnap, visitsSnap, attendanceSnap, offeringsSnap, managersSnap] =
+    const [membersSnap, visitsSnap, attendanceSnap, managersSnap] =
       await Promise.all([
         getDocs(collection(db, 'churches', churchId, 'members')),
         getDocs(collection(db, 'churches', churchId, 'house_visits')),
         getDocs(collection(db, 'churches', churchId, 'attendance_sessions')),
-        getDocs(collection(db, 'churches', churchId, 'offerings')),
         getDocs(collection(db, 'churches', churchId, 'managers')),
       ]);
 
     const frozenMembers = membersSnap.docs.map((d) => d.data() as Member);
     const frozenVisits = visitsSnap.docs.map((d) => d.data() as HouseVisit);
     const frozenAttendance = attendanceSnap.docs.map((d) => d.data() as AttendanceSession);
-    const frozenOfferings = offeringsSnap.docs.map((d) => d.data() as Offering);
 
     const archiveId = `${transfer.transfer_code}_${churchId}`;
     const archiveDoc: PastChurchArchive = {
@@ -171,7 +168,6 @@ export async function acceptAndImportTransfer(params: {
       frozen_members: frozenMembers,
       frozen_visits: frozenVisits,
       frozen_attendance: frozenAttendance,
-      frozen_offerings: frozenOfferings,
     };
 
     batch.set(

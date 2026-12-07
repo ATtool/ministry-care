@@ -26,7 +26,6 @@ export interface UserProfile {
   display_name: string;
   language: LanguageCode;
   theme: ThemeMode;
-  privacy_hide_amounts: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -82,11 +81,8 @@ export interface ManagerPermissions {
   can_view_members: boolean;
   can_propose_member_edits: boolean;
   can_submit_attendance: boolean;
-  can_submit_offerings: boolean;
-  can_view_offerings: boolean;
   can_view_visits: boolean;
   direct_submit_routine_attendance: boolean;
-  direct_submit_routine_offerings: boolean;
 }
 
 export interface ChurchManager {
@@ -171,35 +167,9 @@ export interface AttendanceSession {
   updated_at: string;
 }
 
-export type OfferingEntryType = 'Weekly Offering' | 'Monthly Summary' | 'Special Offering';
-export type FundCategory =
-  | 'Tithe'
-  | 'General Offering'
-  | 'Building Fund'
-  | 'Welfare & Mission'
-  | 'Custom';
-export type PaymentMode = 'Cash' | 'UPI' | 'Bank';
-export type OfferingStatus = 'Confirmed' | 'Pending Pastor Approval';
-
-export interface Offering {
-  id: string;
-  date: string;
-  entry_type: OfferingEntryType;
-  fund_category: FundCategory;
-  custom_fund_name: string;
-  amount: number;
-  payment_mode: PaymentMode;
-  notes: string;
-  entered_by_uid: string;
-  entered_by_name: string;
-  status: OfferingStatus;
-  created_at: string;
-}
-
 export type PendingTargetCollection =
   | 'members'
   | 'attendance_sessions'
-  | 'offerings'
   | 'house_visits'
   | 'church_profile';
 
@@ -268,7 +238,6 @@ export interface PastChurchArchive {
   frozen_members: Member[];
   frozen_visits: HouseVisit[];
   frozen_attendance: AttendanceSession[];
-  frozen_offerings: Offering[];
 }
 
 export interface ChurchDataBundle {
@@ -276,7 +245,6 @@ export interface ChurchDataBundle {
   members: Member[];
   visits: HouseVisit[];
   sessions: AttendanceSession[];
-  offerings: Offering[];
   managers: ChurchManager[];
   pendingChanges: PendingChange[];
   myRole: 'Owner' | ManagerRole;

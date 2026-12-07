@@ -77,7 +77,6 @@ export async function ensureUserProfile(user: User): Promise<UserProfile> {
     display_name: user.displayName || (user.email ? user.email.split('@')[0] : 'Pastor'),
     language: savedLang,
     theme: savedTheme,
-    privacy_hide_amounts: false,
     created_at: now,
     updated_at: now,
   };
@@ -88,7 +87,7 @@ export async function ensureUserProfile(user: User): Promise<UserProfile> {
 
 export async function updateUserPreferences(
   uid: string,
-  updates: Partial<Pick<UserProfile, 'language' | 'theme' | 'privacy_hide_amounts' | 'display_name'>>
+  updates: Partial<Pick<UserProfile, 'language' | 'theme' | 'display_name'>>
 ): Promise<void> {
   const ref = doc(db, 'users', uid);
   await updateDoc(ref, {

@@ -4,11 +4,8 @@ import {
   Bell,
   Cake,
   CalendarCheck,
-  Eye,
-  EyeOff,
   Gem,
   HeartHandshake,
-  IndianRupee,
   MessageCircle,
   ShieldAlert,
 } from 'lucide-react';
@@ -20,8 +17,6 @@ import { Avatar } from '../components/Avatar';
 import {
   computeAbsenteeAlerts,
   computeVisitReminders,
-  currentMonthISO,
-  formatINR,
   getUpcomingSpecialDays,
   makeWhatsAppLink,
 } from '../utils/helpers';
@@ -29,7 +24,7 @@ import {
 export const HomePage: React.FC = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { bundles, selectedChurchId, hideAmounts, setHideAmounts } = useApp();
+  const { bundles, selectedChurchId } = useApp();
 
   const scopedBundles = useMemo(() => {
     if (selectedChurchId === 'all') return bundles;
@@ -99,32 +94,6 @@ export const HomePage: React.FC = () => {
       dueSoon += res.dueSoon.length;
     }
     return { overdue, dueSoon };
-  }, [scopedBundles]);
-
-  const canViewOfferings = useMemo(
-    () =>
-      scopedBundles.some(
-        (b) => b.myRole === 'Owner' || b.myPermissions.can_view_offerings
-      ),
-    [scopedBundles]
-  );
-
-  const currentMonthOfferingTotal = useMemo(() => {
-    const monthPrefix = currentMonthISO();
-    let total = 0;
-    for (const b of scopedBundles) {
-      if (b.myRole !== 'Owner' && !b.myPermissions.can_view_offerings) continue;
-      for (const o of b.offerings) {
-        if (
-          o.status === 'Confirmed' &&
-          o.date.startsWith(monthPrefix) &&
-          (o.entry_type === 'Weekly Offering' || o.entry_type === 'Monthly Summary')
-        ) {
-          total += o.amount;
-        }
-      }
-    }
-    return total;
   }, [scopedBundles]);
 
   return (
@@ -268,37 +237,6 @@ export const HomePage: React.FC = () => {
           </div>
         </div>
       </div>
-
-      {/* 5. Monthly Offering Snapshot Widget (Hidden for managers without can_view_offerings) */}
-      {canViewOfferings && (
-        <div className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#111827]">
-          <button
-            type="button"
-            onClick={() => navigate('/offerings')}
-            className="flex flex-1 items-center gap-3 text-left"
-          >
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-              <IndianRupee className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                {t('home.monthlyOfferingTitle')} — {t('home.confirmedThisMonth')}
-              </p>
-              <p className="mt-0.5 text-2xl font-bold text-slate-900 dark:text-white">
-                {hideAmounts ? '₹ •••••' : formatINR(currentMonthOfferingTotal)}
-              </p>
-            </div>
-          </button>
-          <button
-            type="button"
-            onClick={() => setHideAmounts(!hideAmounts)}
-            aria-label={hideAmounts ? t('home.showAmount') : t('home.hideAmount')}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
-          >
-            {hideAmounts ? <Eye className="h-5 w-5" /> : <EyeOff className="h-5 w-5" />}
-          </button>
-        </div>
-      )}
 
       {/* 2. Special Days Widget (Today & Next 7 Days) */}
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#111827]">

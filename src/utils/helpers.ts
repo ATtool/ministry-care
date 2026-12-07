@@ -17,10 +17,6 @@ export function todayISO(): string {
   return `${y}-${m}-${d}`;
 }
 
-export function currentMonthISO(): string {
-  return todayISO().slice(0, 7);
-}
-
 export function daysSinceDate(dateStr: string | undefined | null): number | null {
   if (!dateStr) return null;
   const parts = dateStr.split('-').map(Number);
@@ -54,13 +50,6 @@ export function nearestDateForDay(dayName: DayOfWeek): string {
   const m = String(result.getMonth() + 1).padStart(2, '0');
   const d = String(result.getDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
-}
-
-export function formatINR(amount: number, symbol = '₹'): string {
-  if (Number.isNaN(amount)) return `${symbol}0`;
-  return `${symbol}${new Intl.NumberFormat('en-IN', {
-    maximumFractionDigits: 0,
-  }).format(Math.round(amount))}`;
 }
 
 export function getInitials(name: string): string {
@@ -389,55 +378,40 @@ export function getDefaultPermissionsForRole(role: ManagerRole): ManagerPermissi
         can_view_members: true,
         can_propose_member_edits: true,
         can_submit_attendance: true,
-        can_submit_offerings: false,
-        can_view_offerings: false,
         can_view_visits: true,
         direct_submit_routine_attendance: true,
-        direct_submit_routine_offerings: false,
       };
     case 'Deacon':
       return {
         can_view_members: true,
         can_propose_member_edits: true,
         can_submit_attendance: true,
-        can_submit_offerings: false,
-        can_view_offerings: false,
         can_view_visits: false,
         direct_submit_routine_attendance: true,
-        direct_submit_routine_offerings: false,
       };
     case 'Treasurer':
       return {
         can_view_members: true,
         can_propose_member_edits: false,
         can_submit_attendance: false,
-        can_submit_offerings: true,
-        can_view_offerings: true,
         can_view_visits: false,
         direct_submit_routine_attendance: false,
-        direct_submit_routine_offerings: true,
       };
     case 'Clerk':
       return {
         can_view_members: true,
         can_propose_member_edits: true,
         can_submit_attendance: true,
-        can_submit_offerings: false,
-        can_view_offerings: false,
         can_view_visits: true,
         direct_submit_routine_attendance: false,
-        direct_submit_routine_offerings: false,
       };
     default:
       return {
         can_view_members: true,
         can_propose_member_edits: false,
         can_submit_attendance: false,
-        can_submit_offerings: false,
-        can_view_offerings: false,
         can_view_visits: false,
         direct_submit_routine_attendance: false,
-        direct_submit_routine_offerings: false,
       };
   }
 }
@@ -446,11 +420,8 @@ export const OWNER_PERMISSIONS: ManagerPermissions = {
   can_view_members: true,
   can_propose_member_edits: true,
   can_submit_attendance: true,
-  can_submit_offerings: true,
-  can_view_offerings: true,
   can_view_visits: true,
   direct_submit_routine_attendance: true,
-  direct_submit_routine_offerings: true,
 };
 
 export function computeChangedFields(

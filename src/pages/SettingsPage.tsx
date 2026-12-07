@@ -3,7 +3,6 @@ import {
   LogOut,
   Mail,
   Moon,
-  Shield,
   Sun,
   UserCheck,
 } from 'lucide-react';
@@ -16,8 +15,6 @@ export const SettingsPage: React.FC = () => {
   const {
     theme,
     setTheme,
-    hideAmounts,
-    setHideAmounts,
     profile,
     firebaseUser,
     signOut,
@@ -59,29 +56,6 @@ export const SettingsPage: React.FC = () => {
             <Sun className="h-4 w-4" />
             <span>{t('settings.dayMode')}</span>
           </button>
-        </div>
-      </div>
-
-      {/* Privacy Preference */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#111827]">
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <Shield className="mt-0.5 h-5 w-5 shrink-0 text-teal-600 dark:text-teal-400" />
-            <div>
-              <h2 className="text-sm font-bold text-slate-900 dark:text-white">
-                {t('settings.privacy')}
-              </h2>
-              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                {t('settings.hideAmountsDefault')}
-              </p>
-            </div>
-          </div>
-          <input
-            type="checkbox"
-            checked={hideAmounts}
-            onChange={(e) => setHideAmounts(e.target.checked)}
-            className="h-5 w-5 accent-teal-600"
-          />
         </div>
       </div>
 

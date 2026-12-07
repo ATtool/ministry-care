@@ -5,9 +5,7 @@ import type {
   AttendanceSession,
   ChurchDataBundle,
   HouseVisit,
-  Offering,
 } from '../types';
-import { formatINR } from '../utils/helpers';
 
 export interface ReportSummary {
   churchLabel: string;
@@ -15,7 +13,6 @@ export interface ReportSummary {
   pastorName: string;
   startDate: string;
   endDate: string;
-  includeOfferings: boolean;
   mainServicesCount: number;
   mainAvgAttendance: number;
   otherWorships: { name: string; count: number; avgAttendance: number }[];
@@ -23,11 +20,8 @@ export interface ReportSummary {
   visitsByPurpose: Record<string, number>;
   absenteeFollowupsCount: number;
   newVisitorsList: { date: string; worshipName: string; churchName: string; count: number; notes: string }[];
-  confirmedOfferingsTotal: number;
-  offeringsByFund: Record<string, number>;
   filteredSessions: (AttendanceSession & { churchName: string })[];
   filteredVisits: (HouseVisit & { churchName: string })[];
-  filteredOfferings: (Offering & { churchName: string })[];
 }
 
 export function buildReportSummary(params: {
@@ -36,7 +30,6 @@ export function buildReportSummary(params: {
   pastorName: string;
   startDate: string;
   endDate: string;
-  includeOfferings: boolean;
 }): ReportSummary {
   const scoped =
     params.selectedChurchId === 'all'
@@ -54,7 +47,6 @@ export function buildReportSummary(params: {
 
   const filteredSessions: (AttendanceSession & { churchName: string })[] = [];
   const filteredVisits: (HouseVisit & { churchName: string })[] = [];
-  const filteredOfferings: (Offering & { churchName: string })[] = [];
 
   for (const b of scoped) {
     for (const s of b.sessions) {
@@ -67,22 +59,10 @@ export function buildReportSummary(params: {
         filteredVisits.push({ ...v, churchName: b.church.name });
       }
     }
-    if (params.includeOfferings && (b.myRole === 'Owner' || b.myPermissions.can_view_offerings)) {
-      for (const o of b.offerings) {
-        if (
-          o.status === 'Confirmed' &&
-          o.date >= params.startDate &&
-          o.date <= params.endDate
-        ) {
-          filteredOfferings.push({ ...o, churchName: b.church.name });
-        }
-      }
-    }
   }
 
   filteredSessions.sort((a, b) => b.date.localeCompare(a.date));
   filteredVisits.sort((a, b) => b.visit_date.localeCompare(a.visit_date));
-  filteredOfferings.sort((a, b) => b.date.localeCompare(a.date));
 
   const mainSessions = filteredSessions.filter((s) => s.is_main_worship);
   const mainServicesCount = mainSessions.length;
@@ -124,24 +104,12 @@ export function buildReportSummary(params: {
       notes: s.visitor_notes,
     }));
 
-  const offeringsByFund: Record<string, number> = {};
-  let confirmedOfferingsTotal = 0;
-  for (const o of filteredOfferings) {
-    const label =
-      o.fund_category === 'Custom' && o.custom_fund_name
-        ? o.custom_fund_name
-        : o.fund_category;
-    offeringsByFund[label] = (offeringsByFund[label] || 0) + o.amount;
-    confirmedOfferingsTotal += o.amount;
-  }
-
   return {
     churchLabel,
     addressLabel,
     pastorName: params.pastorName,
     startDate: params.startDate,
     endDate: params.endDate,
-    includeOfferings: params.includeOfferings,
     mainServicesCount,
     mainAvgAttendance,
     otherWorships,
@@ -149,11 +117,8 @@ export function buildReportSummary(params: {
     visitsByPurpose,
     absenteeFollowupsCount,
     newVisitorsList,
-    confirmedOfferingsTotal,
-    offeringsByFund,
     filteredSessions,
     filteredVisits,
-    filteredOfferings,
   };
 }
 
@@ -180,13 +145,6 @@ export function exportReportPDF(report: ReportSummary): void {
     ['House Visits Completed', `${report.totalVisits} (Absentee Follow-ups: ${report.absenteeFollowupsCount})`],
     ['New Visitors Recorded', `${report.newVisitorsList.reduce((a, v) => a + v.count, 0)}`],
   ];
-  if (report.includeOfferings) {
-    kpiRows.push([
-      'Confirmed Offerings Total',
-      `INR ${new Intl.NumberFormat('en-IN').format(Math.round(report.confirmedOfferingsTotal))}`,
-    ]);
-  }
-
   autoTable(doc, {
     startY: y,
     head: [['Ministry Metric', 'Summary']],
@@ -244,29 +202,6 @@ export function exportReportPDF(report: ReportSummary): void {
     y = (doc as any).lastAutoTable.finalY + 10;
   }
 
-  if (report.includeOfferings && report.filteredOfferings.length > 0) {
-    if (y > 250) {
-      doc.addPage();
-      y = 20;
-    }
-    doc.setFontSize(12);
-    doc.text('Confirmed Offerings', 14, y);
-    autoTable(doc, {
-      startY: y + 3,
-      head: [['Date', 'Church', 'Type', 'Fund', 'Mode', 'Amount (INR)']],
-      body: report.filteredOfferings.map((o) => [
-        o.date,
-        o.churchName,
-        o.entry_type,
-        o.fund_category === 'Custom' && o.custom_fund_name ? o.custom_fund_name : o.fund_category,
-        o.payment_mode,
-        new Intl.NumberFormat('en-IN').format(Math.round(o.amount)),
-      ]),
-      headStyles: { fillColor: [15, 118, 110] },
-      styles: { fontSize: 9 },
-    });
-  }
-
   doc.save(`MinistryCare_Report_${report.startDate}_to_${report.endDate}.pdf`);
 }
 
@@ -287,9 +222,6 @@ export function exportReportExcel(report: ReportSummary): void {
     ['Absentee Follow-ups', report.absenteeFollowupsCount],
     ['New Visitors', report.newVisitorsList.reduce((a, v) => a + v.count, 0)],
   ];
-  if (report.includeOfferings) {
-    summaryRows.push(['Confirmed Offerings Total (INR)', report.confirmedOfferingsTotal]);
-  }
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(summaryRows), 'Summary');
 
   const attRows = report.filteredSessions.map((s) => ({
@@ -325,27 +257,6 @@ export function exportReportExcel(report: ReportSummary): void {
     'House Visits'
   );
 
-  if (report.includeOfferings) {
-    const offRows = report.filteredOfferings.map((o) => ({
-      Date: o.date,
-      Church: o.churchName,
-      Entry_Type: o.entry_type,
-      Fund:
-        o.fund_category === 'Custom' && o.custom_fund_name
-          ? o.custom_fund_name
-          : o.fund_category,
-      Amount: o.amount,
-      Payment_Mode: o.payment_mode,
-      Entered_By: o.entered_by_name,
-      Notes: o.notes,
-    }));
-    XLSX.utils.book_append_sheet(
-      wb,
-      XLSX.utils.json_to_sheet(offRows.length ? offRows : [{ Info: 'No offerings' }]),
-      'Offerings'
-    );
-  }
-
   XLSX.writeFile(wb, `MinistryCare_Report_${report.startDate}_to_${report.endDate}.xlsx`);
 }
 
@@ -367,10 +278,6 @@ export function formatWhatsAppReportText(report: ReportSummary): string {
   lines.push(
     `• New Visitors: ${report.newVisitorsList.reduce((a, v) => a + v.count, 0)}`
   );
-
-  if (report.includeOfferings) {
-    lines.push(`• Confirmed Offerings: ${formatINR(report.confirmedOfferingsTotal)}`);
-  }
 
   return lines.join('\n');
 }

@@ -104,7 +104,6 @@ export async function deleteChurchCascade(churchId: string): Promise<void> {
     'members',
     'house_visits',
     'attendance_sessions',
-    'offerings',
     'managers',
     'pending_changes',
   ];

@@ -58,10 +58,6 @@ export async function approvePendingChange(params: {
             updated_at: now,
           });
         }
-      } else if (colName === 'offerings') {
-        newDoc.entered_by_uid = change.submitted_by_uid;
-        newDoc.entered_by_name = change.submitted_by_name;
-        newDoc.status = 'Confirmed';
       } else if (colName === 'attendance_sessions') {
         newDoc.logged_by_uid = change.submitted_by_uid;
         newDoc.logged_by_name = change.submitted_by_name;

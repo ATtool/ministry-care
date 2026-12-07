@@ -84,16 +84,6 @@ service cloud.firestore {
     //   - created_at: timestamp | string (optional, immutable on update)
     //   - updated_at: timestamp | string (optional)
     //
-    // Subcollection: churches/{churchId}/offerings
-    // Document ID: {offeringId}
-    // Fields:
-    //   - date: timestamp | string (optional, bounded)
-    //   - amount: number >= 0 (optional)
-    //   - entered_by_uid: string (required for manager create, immutable if present, max 128 chars)
-    //   - category / fund_type / payment_method / currency / notes: string (optional, bounded)
-    //   - created_at: timestamp | string (optional, immutable on update)
-    //   - updated_at: timestamp | string (optional)
-    //
     // Subcollection: churches/{churchId}/pending_changes
     // Document ID: {changeId}
     // Fields:
@@ -476,27 +466,12 @@ service cloud.firestore {
              isValidOptionalDateOrTimestamp(data, 'updated_at');
     }
 
-    function isValidOffering(data) {
-      return data.keys().size() <= 35 &&
-             isValidOptionalDateOrTimestamp(data, 'date') &&
-             isValidOptionalNonNegativeNumber(data, 'amount') &&
-             isValidOptionalString(data, 'entered_by_uid', 1, 128) &&
-             isValidOptionalString(data, 'category', 0, 100) &&
-             isValidOptionalString(data, 'fund_type', 0, 100) &&
-             isValidOptionalString(data, 'payment_method', 0, 60) &&
-             isValidOptionalString(data, 'currency', 0, 16) &&
-             isValidOptionalString(data, 'notes', 0, 2000) &&
-             isValidOptionalString(data, 'description', 0, 2000) &&
-             isValidOptionalDateOrTimestamp(data, 'created_at') &&
-             isValidOptionalDateOrTimestamp(data, 'updated_at');
-    }
-
     function isValidPendingChange(data) {
       return data.keys().size() <= 30 &&
              hasRequiredFields(data, ['submitted_by_uid', 'status', 'target_collection', 'action_type']) &&
              isValidString(data.submitted_by_uid, 1, 128) &&
              data.status in ['pending', 'approved', 'denied', 'rejected'] &&
-             data.target_collection in ['members', 'attendance_sessions', 'offerings', 'house_visits', 'church_profile'] &&
+             data.target_collection in ['members', 'attendance_sessions', 'house_visits', 'church_profile'] &&
              data.action_type in ['create', 'update', 'delete'] &&
              isValidOptionalString(data, 'target_doc_id', 1, 128) &&
              isValidOptionalString(data, 'submitted_by_name', 0, 120) &&
@@ -732,34 +707,6 @@ service cloud.firestore {
                              hasManagerPerm(churchId, 'direct_submit_routine_attendance')
                            )
                          );
-
-        allow delete: if isChurchOwner(churchId);
-      }
-
-      // -----------------------------------------------------------
-      // Subcollection: /churches/{churchId}/offerings/{offeringId}
-      // -----------------------------------------------------------
-      match /offerings/{offeringId} {
-        allow read: if isChurchOwner(churchId) ||
-                       (churchExists(churchId) && hasPendingTransferToMe(churchId, getChurch(churchId))) ||
-                       hasManagerPerm(churchId, 'can_view_offerings') ||
-                       hasManagerPerm(churchId, 'can_submit_offerings');
-
-        allow create: if isValidOffering(request.resource.data) &&
-                         (
-                           isChurchOwner(churchId) ||
-                           (
-                             hasManagerPerm(churchId, 'can_submit_offerings') &&
-                             hasManagerPerm(churchId, 'direct_submit_routine_offerings') &&
-                             'entered_by_uid' in request.resource.data &&
-                             request.resource.data.entered_by_uid == request.auth.uid
-                           )
-                         );
-
-        allow update: if isChurchOwner(churchId) &&
-                         isValidOffering(request.resource.data) &&
-                         isFieldImmutableIfPresent('entered_by_uid') &&
-                         isFieldImmutableIfPresent('created_at');
 
         allow delete: if isChurchOwner(churchId);
       }
