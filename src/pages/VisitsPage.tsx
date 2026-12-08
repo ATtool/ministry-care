@@ -279,7 +279,7 @@ export const VisitsPage: React.FC = () => {
     return (
       <div
         key={`${item.churchId}_${item.familyKey}`}
-        className={`app-section ${isRed ? 'neon-glow-red' : 'neon-glow-amber'} flex items-center justify-between gap-2 px-3.5 py-2.5 sm:px-4 sm:py-3`}
+        className="app-section flex items-center justify-between gap-2 px-3.5 py-2.5 sm:px-4 sm:py-3"
       >
         <div className="flex min-w-0 items-center gap-2.5">
           <Avatar name={item.headName} size="sm" />
@@ -289,7 +289,7 @@ export const VisitsPage: React.FC = () => {
                 {familyTitle}
               </p>
               {item.memberCount > 1 && (
-                <span className="rounded-full border border-white/10 bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-[#0D0E13] dark:text-[#94A3B8]">
+                <span className="rounded-full bg-[#DCE4EC] px-2 py-0.5 text-[10px] font-bold text-[#0F1E2E]">
                   {t('church.membersCount', { count: item.memberCount })}
                 </span>
               )}
@@ -356,7 +356,7 @@ export const VisitsPage: React.FC = () => {
           <button
             type="button"
             onClick={() => openQuickLogForFamily(item.churchId, item.familyKey)}
-            className="ml-0.5 inline-flex h-7 items-center gap-1 rounded-full bg-[#F59E0B] px-2.5 text-[11px] font-semibold text-[#080B11] shadow-[0_0_12px_-2px_rgba(245,158,11,0.45)] transition active:scale-95 sm:h-8 sm:px-3"
+            className="app-btn-primary ml-0.5 h-7 px-2.5 text-[11px] sm:h-8 sm:px-3"
           >
             <Plus className="h-3 w-3" />
             <span className="hidden sm:inline">{t('visits.logFamilyVisit')}</span>
@@ -377,15 +377,15 @@ export const VisitsPage: React.FC = () => {
         </h1>
       </div>
 
-      {/* Segmented Tabs with Bright Bottom Highlight Lines */}
-      <div className="app-section grid grid-cols-3 overflow-hidden">
+      {/* Segmented Pill Tabs */}
+      <div className="app-section grid grid-cols-3 gap-1.5 p-1.5">
         <button
           type="button"
           onClick={() => setActiveTab('needs')}
-          className={`border-b-2 py-3 text-xs font-semibold transition sm:text-sm ${
+          className={`rounded-[18px] py-2.5 text-xs font-semibold transition sm:text-sm ${
             activeTab === 'needs'
-              ? 'border-[#0082E6] bg-[#0082E6]/5 text-[#0082E6] dark:border-[#06B6D4] dark:bg-[#06B6D4]/10 dark:text-[#2DD4BF] dark:shadow-[inset_0_-2px_10px_-2px_rgba(6,182,212,0.45)]'
-              : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-[#94A3B8] dark:hover:text-white'
+              ? 'app-pill-active'
+              : 'text-slate-500 hover:text-[#0F1E2E] dark:text-[#94AFC4] dark:hover:text-[#F8FAFC]'
           }`}
         >
           {t('visits.needsVisitTab')}
@@ -393,10 +393,10 @@ export const VisitsPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setActiveTab('history')}
-          className={`border-b-2 py-3 text-xs font-semibold transition sm:text-sm ${
+          className={`rounded-[18px] py-2.5 text-xs font-semibold transition sm:text-sm ${
             activeTab === 'history'
-              ? 'border-[#0082E6] bg-[#0082E6]/5 text-[#0082E6] dark:border-[#06B6D4] dark:bg-[#06B6D4]/10 dark:text-[#2DD4BF] dark:shadow-[inset_0_-2px_10px_-2px_rgba(6,182,212,0.45)]'
-              : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-[#94A3B8] dark:hover:text-white'
+              ? 'app-pill-active'
+              : 'text-slate-500 hover:text-[#0F1E2E] dark:text-[#94AFC4] dark:hover:text-[#F8FAFC]'
           }`}
         >
           {t('visits.historyTab')}
@@ -404,10 +404,10 @@ export const VisitsPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setActiveTab('log')}
-          className={`border-b-2 py-3 text-xs font-semibold transition sm:text-sm ${
+          className={`rounded-[18px] py-2.5 text-xs font-semibold transition sm:text-sm ${
             activeTab === 'log'
-              ? 'border-[#F59E0B] bg-amber-500/5 text-amber-700 dark:border-[#F59E0B] dark:bg-[#D97706]/10 dark:text-[#FCD34D] dark:shadow-[inset_0_-2px_10px_-2px_rgba(245,158,11,0.45)]'
-              : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-[#94A3B8] dark:hover:text-white'
+              ? 'app-pill-active'
+              : 'text-slate-500 hover:text-[#0F1E2E] dark:text-[#94AFC4] dark:hover:text-[#F8FAFC]'
           }`}
         >
           {t('visits.quickLogTab')}
@@ -418,9 +418,9 @@ export const VisitsPage: React.FC = () => {
       {activeTab === 'needs' && (
         <div className="space-y-3">
           {overdueList.length === 0 && dueSoonList.length === 0 ? (
-            <div className="app-section neon-glow-green p-8 text-center">
-              <CheckCircle2 className="mx-auto h-8 w-8 text-[#22C55E]" />
-              <p className="mt-2 text-xs font-medium text-slate-700 dark:text-slate-200 sm:text-sm">
+            <div className="app-section p-8 text-center">
+              <CheckCircle2 className="mx-auto h-8 w-8 text-[#10B981]" />
+              <p className="mt-2 text-xs font-medium text-slate-700 dark:text-[#F8FAFC] sm:text-sm">
                 {t('visits.allCaughtUp')}
               </p>
             </div>
@@ -428,8 +428,8 @@ export const VisitsPage: React.FC = () => {
             <>
               {overdueList.length > 0 && (
                 <div className="space-y-2">
-                  <h2 className="flex items-center gap-2 px-1 text-[11px] font-bold uppercase tracking-wider text-red-600 dark:text-[#F87171]">
-                    <span className="h-2 w-2 rounded-full bg-[#EF4444] shadow-[0_0_8px_#EF4444]" />
+                  <h2 className="flex items-center gap-2 px-1 text-[11px] font-bold uppercase tracking-wider text-red-600 dark:text-[#FCA5A5]">
+                    <span className="h-2 w-2 rounded-full bg-[#EF4444]" />
                     {t('visits.overdueSection')} ({overdueList.length})
                   </h2>
                   <div className="space-y-2">
@@ -443,7 +443,7 @@ export const VisitsPage: React.FC = () => {
               {dueSoonList.length > 0 && (
                 <div className="space-y-2">
                   <h2 className="flex items-center gap-2 px-1 text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-[#FCD34D]">
-                    <span className="h-2 w-2 rounded-full bg-[#F59E0B] shadow-[0_0_8px_#F59E0B]" />
+                    <span className="h-2 w-2 rounded-full bg-[#F59E0B]" />
                     {t('visits.dueSoonSection')} ({dueSoonList.length})
                   </h2>
                   <div className="space-y-2">
@@ -502,7 +502,7 @@ export const VisitsPage: React.FC = () => {
               {historyVisits.map((v) => (
                 <div
                   key={`${v.churchId}_${v.id}`}
-                  className="app-section neon-glow-blue px-4 py-3"
+                  className="app-section px-4 py-3"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
@@ -552,7 +552,7 @@ export const VisitsPage: React.FC = () => {
       {activeTab === 'log' && (
         <form
           onSubmit={handleSaveVisit}
-          className="app-section neon-glow-amber space-y-3.5 p-4 sm:p-5"
+          className="app-section space-y-3.5 p-4 sm:p-5"
         >
           {bundles.length > 1 && (
             <div>
@@ -650,10 +650,8 @@ export const VisitsPage: React.FC = () => {
                   key={p}
                   type="button"
                   onClick={() => setPurpose(p)}
-                  className={`h-8 rounded-full px-3.5 text-xs font-semibold transition ${
-                    purpose === p
-                      ? 'bg-[#14B8A6] text-[#080B11] shadow-[0_0_12px_-2px_rgba(20,184,166,0.5)]'
-                      : 'border border-slate-200/70 bg-[#F1F5F9] text-slate-600 dark:border-white/[0.08] dark:bg-[#0D0E13] dark:text-[#94A3B8] dark:hover:text-white'
+                  className={`h-8 rounded-full px-3.5 text-xs transition ${
+                    purpose === p ? 'app-pill-active' : 'app-pill'
                   }`}
                 >
                   {t(`visits.purposes.${p}`)}
@@ -675,7 +673,7 @@ export const VisitsPage: React.FC = () => {
           </div>
 
           {activeLogBundle && activeLogBundle.myRole !== 'Owner' && (
-            <div className="neon-glow-amber rounded-2xl p-3">
+            <div className="app-subcard p-3">
               <label className="mb-1 block text-xs font-semibold text-amber-700 dark:text-[#FCD34D]">
                 {t('members.managerNote')} *
               </label>

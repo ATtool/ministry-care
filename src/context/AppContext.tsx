@@ -79,6 +79,7 @@ interface AppContextValue {
   /** Number of upcoming days (2-7) of special days shown on Home. */
   specialDaysWindow: number;
   setSpecialDaysWindow: (days: number) => Promise<void>;
+  updateProfileData: (updates: { display_name?: string; photo_url?: string }) => Promise<void>;
   syncStatus: SyncStatus;
   pendingInvites: ManagerInvite[];
   pendingIncomingTransfers: ChurchTransfer[];
@@ -114,7 +115,7 @@ function applyThemeToDOM(theme: ThemeMode) {
   }
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
-    meta.setAttribute('content', theme === 'dark' ? '#080B11' : '#F4F7FB');
+    meta.setAttribute('content', theme === 'dark' ? '#0D1B2A' : '#F1F5F9');
   }
 }
 
@@ -712,6 +713,30 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [firebaseUser]
   );
 
+  const updateProfileData = useCallback(
+    async (updates: { display_name?: string; photo_url?: string }) => {
+      if (!firebaseUser) return;
+      const cleanUpdates: Partial<Pick<UserProfile, 'display_name' | 'photo_url'>> = {};
+      if (updates.display_name !== undefined) {
+        cleanUpdates.display_name = updates.display_name.trim() || 'Pastor';
+      }
+      if (updates.photo_url !== undefined) {
+        cleanUpdates.photo_url = updates.photo_url;
+      }
+      await updateUserPreferences(firebaseUser.uid, cleanUpdates);
+      setProfile((prev) =>
+        prev
+          ? {
+              ...prev,
+              ...cleanUpdates,
+              updated_at: new Date().toISOString(),
+            }
+          : prev
+      );
+    },
+    [firebaseUser]
+  );
+
   const signIn = useCallback(async () => {
     await signInWithGoogle();
   }, []);
@@ -747,6 +772,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setTimezone,
     specialDaysWindow,
     setSpecialDaysWindow,
+    updateProfileData,
     syncStatus,
     pendingInvites,
     pendingIncomingTransfers,

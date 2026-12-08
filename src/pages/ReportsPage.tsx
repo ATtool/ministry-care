@@ -89,7 +89,7 @@ export const ReportsPage: React.FC = () => {
       </h1>
 
       {/* Controls */}
-      <div className="app-section neon-glow-blue space-y-3 p-3.5 sm:p-4">
+      <div className="app-section space-y-3 p-3.5 sm:p-4">
         <div className="flex flex-wrap gap-1.5">
           {(['currentMonth', 'lastMonth', 'customRange'] as const).map((key) => {
             const pKey: RangePreset =
@@ -99,10 +99,8 @@ export const ReportsPage: React.FC = () => {
                 key={key}
                 type="button"
                 onClick={() => applyPreset(pKey)}
-                className={`h-7 rounded-full px-3.5 text-[11px] font-semibold transition ${
-                  preset === pKey
-                    ? 'bg-[#14B8A6] text-[#080B11] shadow-[0_0_12px_-2px_rgba(20,184,166,0.55)]'
-                    : 'border border-slate-200/70 bg-[#F1F5F9] text-slate-600 dark:border-white/[0.08] dark:bg-[#0D0E13] dark:text-[#94A3B8] dark:hover:text-white'
+                className={`h-7 rounded-full px-3.5 text-[11px] transition ${
+                  preset === pKey ? 'app-pill-active' : 'app-pill'
                 }`}
               >
                 {t(`reports.${key}`)}
@@ -143,85 +141,85 @@ export const ReportsPage: React.FC = () => {
         </div>
       </div>
 
-      {/* 3 Export Actions Bento Row */}
-      <div className="grid grid-cols-3 gap-2 sm:gap-3">
+      {/* Export Actions */}
+      <div className="grid grid-cols-3 gap-2.5 sm:gap-3.5">
         <button
           type="button"
           onClick={() => exportReportPDF(report)}
-          className="app-section flex flex-col items-center justify-center gap-1.5 border-red-200/90 px-2 py-3 text-center transition active:scale-95 dark:border-[#EF4444]/35 dark:shadow-[0_0_15px_-4px_rgba(239,68,68,0.28)]"
+          className="app-frost-card flex flex-col items-center justify-center gap-1.5 px-2 py-3 text-center transition active:scale-95"
         >
-          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-red-500/10 text-red-600 dark:bg-[#DC2626]/25 dark:text-[#F87171] dark:ring-1 dark:ring-[#EF4444]/40">
+          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#0F1E2E]/10 text-[#0F1E2E]">
             <FileText className="h-4 w-4" />
           </span>
-          <span className="text-[11px] font-semibold leading-tight text-slate-700 dark:text-slate-200">
+          <span className="text-[11px] font-bold leading-tight text-[#0F1E2E]">
             {t('reports.downloadPdf')}
           </span>
         </button>
         <button
           type="button"
           onClick={() => exportReportExcel(report)}
-          className="app-section flex flex-col items-center justify-center gap-1.5 border-emerald-200/90 px-2 py-3 text-center transition active:scale-95 dark:border-[#22C55E]/35 dark:shadow-[0_0_15px_-4px_rgba(34,197,94,0.28)]"
+          className="app-section flex flex-col items-center justify-center gap-1.5 px-2 py-3 text-center transition active:scale-95"
         >
-          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-600 dark:bg-[#15803D]/30 dark:text-[#4ADE80] dark:ring-1 dark:ring-[#22C55E]/40">
+          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#10B981]/15 text-[#10B981]">
             <FileSpreadsheet className="h-4 w-4" />
           </span>
-          <span className="text-[11px] font-semibold leading-tight text-slate-700 dark:text-slate-200">
+          <span className="text-[11px] font-semibold leading-tight text-[#0F1E2E] dark:text-[#F8FAFC]">
             {t('reports.downloadExcel')}
           </span>
         </button>
         <button
           type="button"
           onClick={handleShareWhatsApp}
-          className="app-section flex flex-col items-center justify-center gap-1.5 border-cyan-200/90 px-2 py-3 text-center transition active:scale-95 dark:border-[#06B6D4]/35 dark:shadow-[0_0_15px_-4px_rgba(6,182,212,0.28)]"
+          className="app-lavender-card flex flex-col items-center justify-center gap-1.5 px-2 py-3 text-center transition active:scale-95"
         >
-          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-cyan-500/12 text-[#0082E6] dark:bg-[#06B6D4]/20 dark:text-[#2DD4BF] dark:ring-1 dark:ring-[#06B6D4]/40">
+          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#0F1E2E]/10 text-[#0F1E2E]">
             <MessageCircle className="h-4 w-4" />
           </span>
-          <span className="text-[11px] font-semibold leading-tight text-slate-700 dark:text-slate-200">
+          <span className="text-[11px] font-bold leading-tight text-[#0F1E2E]">
             {t('reports.shareWhatsapp')}
           </span>
         </button>
       </div>
 
-      {/* Live Summary Sheet */}
-      <div className="app-section divide-y divide-slate-100 overflow-hidden dark:divide-white/[0.07]">
-        <div className="grid grid-cols-2 divide-x divide-slate-100 dark:divide-white/[0.07]">
-          <div className="neon-glow-green p-3.5 sm:p-4">
-            <p className="text-[11px] font-medium text-slate-500 dark:text-[#94A3B8]">
-              {t('reports.mainServicesAvg')}
-            </p>
-            <p className="mt-1 text-sm font-bold text-slate-900 dark:text-[#4ADE80] sm:text-base">
-              {t('reports.servicesCount', {
-                count: report.mainServicesCount,
-                avg: report.mainAvgAttendance,
-              })}
-            </p>
-          </div>
-          <div className="neon-glow-amber p-3.5 sm:p-4">
-            <p className="text-[11px] font-medium text-slate-500 dark:text-[#94A3B8]">
-              {t('reports.totalVisits')}
-            </p>
-            <p className="mt-1 text-sm font-bold text-slate-900 dark:text-[#FCD34D] sm:text-base">
-              {report.totalVisits}{' '}
-              <span className="text-xs font-normal text-slate-500 dark:text-[#94A3B8]">
-                ({t('reports.absenteeFollowups')}: {report.absenteeFollowupsCount})
-              </span>
-            </p>
-          </div>
+      {/* 2-Box-Per-Row Summary Sheet */}
+      <div className="grid grid-cols-2 gap-3.5">
+        <div className="app-frost-card p-3.5 sm:p-4">
+          <p className="text-[11px] font-medium text-[#475569]">
+            {t('reports.mainServicesAvg')}
+          </p>
+          <p className="mt-1 text-sm font-bold text-[#0F1E2E] sm:text-base">
+            {t('reports.servicesCount', {
+              count: report.mainServicesCount,
+              avg: report.mainAvgAttendance,
+            })}
+          </p>
         </div>
+        <div className="app-section p-3.5 sm:p-4">
+          <p className="text-[11px] font-medium text-slate-500 dark:text-[#94AFC4]">
+            {t('reports.totalVisits')}
+          </p>
+          <p className="mt-1 text-sm font-bold text-[#0F1E2E] dark:text-[#F8FAFC] sm:text-base">
+            {report.totalVisits}{' '}
+            <span className="text-xs font-normal text-slate-500 dark:text-[#94AFC4]">
+              ({t('reports.absenteeFollowups')}: {report.absenteeFollowupsCount})
+            </span>
+          </p>
+        </div>
+      </div>
 
+      <div className="app-section divide-y divide-slate-200/70 overflow-hidden dark:divide-[rgba(148,179,204,0.14)]">
         <div className="p-3.5 sm:p-4">
-          <p className="text-[11px] font-medium text-slate-500 dark:text-[#94A3B8]">
+          <p className="text-[11px] font-medium text-slate-500 dark:text-[#94AFC4]">
             {t('reports.otherWorshipsSummary')}
           </p>
           {report.otherWorships.length === 0 ? (
-            <p className="mt-1 text-xs text-slate-500 dark:text-[#94A3B8]">{t('reports.noData')}</p>
+            <p className="mt-1 text-xs text-slate-500 dark:text-[#94AFC4]">{t('reports.noData')}</p>
           ) : (
             <div className="mt-1.5 space-y-1">
               {report.otherWorships.map((ow) => (
                 <p
                   key={ow.name}
-                  className="text-xs font-semibold text-slate-800 dark:text-slate-200 sm:text-sm"
+                  className="text-xs font-semibold text-[#0F1E2E] dark:text-[#F8FAFC] sm:text-sm"
                 >
                   {ow.name}:{' '}
                   {t('reports.servicesCount', {
@@ -234,15 +232,15 @@ export const ReportsPage: React.FC = () => {
           )}
         </div>
 
-        <div className="neon-glow-cyan p-3.5 sm:p-4">
-          <p className="text-[11px] font-medium text-slate-500 dark:text-[#94A3B8]">
+        <div className="p-3.5 sm:p-4">
+          <p className="text-[11px] font-medium text-slate-500 dark:text-[#94AFC4]">
             {t('reports.newVisitors')}
           </p>
-          <p className="mt-0.5 text-sm font-bold text-slate-900 dark:text-[#2DD4BF] sm:text-base">
+          <p className="mt-0.5 text-sm font-bold text-[#0284C7] dark:text-[#7DD3FC] sm:text-base">
             {report.newVisitorsList.reduce((a, v) => a + v.count, 0)}
           </p>
           {report.newVisitorsList.slice(0, 3).map((nv, i) => (
-            <p key={i} className="mt-1 text-xs text-slate-500 dark:text-[#94A3B8]">
+            <p key={i} className="mt-1 text-xs text-slate-500 dark:text-[#94AFC4]">
               {nv.date} ({nv.worshipName}): {nv.notes || `${nv.count}`}
             </p>
           ))}

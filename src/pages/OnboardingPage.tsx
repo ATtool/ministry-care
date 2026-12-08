@@ -93,14 +93,14 @@ export const OnboardingPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F4F7FB] px-3 py-6 text-[#0F172A] transition-colors duration-200 dark:bg-[#080B11] dark:text-white lg:px-4 lg:py-8">
+    <div className="app-canvas min-h-screen px-3 py-6 transition-colors duration-200 lg:px-4 lg:py-8">
       <div className="mx-auto max-w-3xl space-y-3 sm:space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3 px-1 lg:px-0">
           <div>
-            <h1 className="text-lg font-bold text-[#002E6E] dark:text-white sm:text-2xl">
+            <h1 className="text-lg font-bold text-[#0F1E2E] dark:text-[#F8FAFC] sm:text-2xl">
               {t('onboarding.title')}
             </h1>
-            <p className="mt-0.5 text-xs text-slate-500 dark:text-[#94A3B8] sm:text-sm">
+            <p className="mt-0.5 text-xs text-slate-500 dark:text-[#94AFC4] sm:text-sm">
               {t('onboarding.subtitle')}
             </p>
           </div>
@@ -116,14 +116,14 @@ export const OnboardingPage: React.FC = () => {
         </div>
 
         {error && (
-          <div className="neon-glow-red rounded-2xl px-3.5 py-2.5 text-xs text-red-600 dark:text-[#F87171]">
+          <div className="rounded-[20px] border border-red-300/60 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-600 dark:border-[#EF4444]/30 dark:text-[#FCA5A5]">
             {error}
           </div>
         )}
 
         {/* Auto-detected transfers or manager invites */}
         {(pendingIncomingTransfers.length > 0 || pendingInvites.length > 0) && (
-          <div className="app-section neon-glow-amber divide-y divide-slate-100 overflow-hidden dark:divide-white/[0.06]">
+          <div className="app-section divide-y divide-slate-200/70 overflow-hidden dark:divide-[rgba(148,179,204,0.14)]">
             <div className="px-4 py-2.5 text-xs font-semibold text-[#0082E6] dark:text-[#FCD34D]">
               {t('invites.pendingBannerTitle')}
             </div>
@@ -184,17 +184,17 @@ export const OnboardingPage: React.FC = () => {
         )}
 
         {/* Two Primary Action Cards */}
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:gap-4">
+        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:gap-4">
           {/* Card 1: Import Church(es) */}
-          <div className="app-section neon-glow-blue flex flex-col justify-between p-4 sm:p-5">
+          <div className="app-section flex flex-col justify-between p-4 sm:p-5">
             <div>
-              <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-blue-500/12 text-[#0082E6] dark:bg-[#2563EB]/25 dark:text-[#60A5FA] dark:ring-1 dark:ring-[#3B82F6]/40">
+              <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-sky-500/12 text-[#0284C7] dark:bg-[rgba(34,58,78,0.85)] dark:text-[#7DD3FC]">
                 <ArrowRightLeft className="h-4 w-4" />
               </div>
-              <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              <h2 className="text-base font-bold text-[#0F1E2E] dark:text-[#F8FAFC]">
                 {t('onboarding.importCardTitle')}
               </h2>
-              <p className="mt-1 text-xs text-slate-500 dark:text-[#94A3B8]">
+              <p className="mt-1 text-xs text-slate-500 dark:text-[#94AFC4]">
                 {t('onboarding.importCardDesc')}
               </p>
 
@@ -217,11 +217,11 @@ export const OnboardingPage: React.FC = () => {
               </form>
 
               {previewTransfer && (
-                <div className="app-subcard neon-glow-green mt-3 p-3">
-                  <p className="text-xs font-semibold text-slate-900 dark:text-white">
+                <div className="app-subcard mt-3 p-3">
+                  <p className="text-xs font-semibold text-[#0F1E2E] dark:text-[#F8FAFC]">
                     {previewTransfer.church_names.join(', ')}
                   </p>
-                  <p className="mt-0.5 text-xs text-slate-500 dark:text-[#94A3B8]">
+                  <p className="mt-0.5 text-xs text-slate-500 dark:text-[#94AFC4]">
                     {t('invites.transferFrom', {
                       name: previewTransfer.from_pastor_name,
                       email: previewTransfer.from_pastor_email,
@@ -231,7 +231,7 @@ export const OnboardingPage: React.FC = () => {
                     type="button"
                     disabled={busy}
                     onClick={() => handleAcceptTransfer(previewTransfer)}
-                    className="mt-2.5 h-9 w-full rounded-full bg-emerald-600 px-3 text-xs font-semibold text-white dark:bg-[#22C55E] dark:text-[#080B11]"
+                    className="mt-2.5 h-9 w-full rounded-full bg-[#10B981] px-3 text-xs font-semibold text-white dark:text-[#0F1E2E]"
                   >
                     {t('transfer.acceptImport')}
                   </button>
@@ -241,15 +241,15 @@ export const OnboardingPage: React.FC = () => {
           </div>
 
           {/* Card 2: Create Church Manually */}
-          <div className="app-section neon-glow-cyan flex flex-col justify-between p-4 sm:p-5">
+          <div className="app-frost-card flex flex-col justify-between p-4 sm:p-5">
             <div>
-              <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-cyan-500/12 text-[#0082E6] dark:bg-[#06B6D4]/20 dark:text-[#2DD4BF] dark:ring-1 dark:ring-[#06B6D4]/40">
+              <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-[#0F1E2E]/10 text-[#0F1E2E]">
                 <Building2 className="h-4 w-4" />
               </div>
-              <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              <h2 className="text-base font-bold text-[#0F1E2E]">
                 {t('onboarding.createCardTitle')}
               </h2>
-              <p className="mt-1 text-xs text-slate-500 dark:text-[#94A3B8]">
+              <p className="mt-1 text-xs text-[#475569]">
                 {t('onboarding.createCardDesc')}
               </p>
             </div>
@@ -257,7 +257,7 @@ export const OnboardingPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setCreateOpen(true)}
-              className="app-btn-primary mt-4 h-10 w-full text-sm"
+              className="mt-4 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full bg-[#0F1E2E] font-semibold text-[#F8FAFC] text-sm transition active:scale-[0.98]"
             >
               <PlusCircle className="h-4 w-4" />
               <span>{t('church.createTitle')}</span>
@@ -266,7 +266,7 @@ export const OnboardingPage: React.FC = () => {
         </div>
 
         {/* Optional Manager Invite Code entry */}
-        <div className="app-section neon-glow-green p-4">
+        <div className="app-section p-4">
           <div className="flex items-center gap-2 text-xs font-semibold text-slate-800 dark:text-slate-200">
             <ShieldCheck className="h-4 w-4 text-[#0082E6] dark:text-[#22C55E]" />
             <span>{t('managers.inviteCodeLabel')}</span>

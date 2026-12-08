@@ -14,22 +14,15 @@ export const ToastContainer: React.FC = () => {
           toast.type === 'error' ? (
             <AlertCircle className="h-4 w-4 shrink-0 text-[#EF4444] sm:h-5 sm:w-5" />
           ) : toast.type === 'info' ? (
-            <Info className="h-4 w-4 shrink-0 text-[#06B6D4] sm:h-5 sm:w-5" />
+            <Info className="h-4 w-4 shrink-0 text-[#7DD3FC] sm:h-5 sm:w-5" />
           ) : (
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#22C55E] sm:h-5 sm:w-5" />
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#10B981] sm:h-5 sm:w-5" />
           );
-
-        const glowClass =
-          toast.type === 'error'
-            ? 'border-l-4 border-l-[#EF4444] dark:shadow-[0_0_18px_-3px_rgba(239,68,68,0.45)]'
-            : toast.type === 'info'
-              ? 'border-l-4 border-l-[#06B6D4] dark:shadow-[0_0_18px_-3px_rgba(6,182,212,0.45)]'
-              : 'border-l-4 border-l-[#22C55E] dark:shadow-[0_0_18px_-3px_rgba(34,197,94,0.45)]';
 
         return (
           <div
             key={toast.id}
-            className={`${glowClass} flex items-center gap-2.5 rounded-2xl border border-slate-700/60 bg-slate-900 px-3.5 py-2.5 text-xs font-medium text-white shadow-xl dark:border-white/10 dark:bg-[#111317] dark:text-white sm:gap-3 sm:px-4 sm:py-3 sm:text-sm`}
+            className="flex items-center gap-2.5 rounded-[20px] border border-[rgba(148,179,204,0.2)] bg-[#162B3C] px-3.5 py-2.5 text-xs font-medium text-[#F8FAFC] shadow-[0_10px_28px_-6px_rgba(5,12,20,0.55)] sm:gap-3 sm:px-4 sm:py-3 sm:text-sm"
           >
             {icon}
             <span className="flex-1">{toast.message}</span>

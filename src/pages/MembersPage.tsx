@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
-  Calendar,
+  BarChart3,
   ExternalLink,
   HeartHandshake,
   MapPin,
@@ -20,6 +20,8 @@ import { useApp } from '../context/AppContext';
 import { ChurchSelectorBar } from '../components/ChurchSelectorBar';
 import { Avatar } from '../components/Avatar';
 import { FamilyMemberFormModal } from '../components/FamilyMemberFormModal';
+import { FamilyAttendanceModal } from '../components/FamilyAttendanceModal';
+import { MemberAttendanceSection } from '../components/MemberAttendanceSection';
 import { deleteMemberDirect } from '../services/members';
 import type {
   AttendanceCategory,
@@ -62,6 +64,12 @@ export const MembersPage: React.FC = () => {
   // Profile Modal
   const [profileItem, setProfileItem] = useState<{
     member: Member;
+    bundle: ChurchDataBundle;
+  } | null>(null);
+
+  // Family Attendance Analytics Modal
+  const [familyAttendanceTarget, setFamilyAttendanceTarget] = useState<{
+    family: FamilyGroup;
     bundle: ChurchDataBundle;
   } | null>(null);
 
@@ -184,22 +192,22 @@ export const MembersPage: React.FC = () => {
   const categoryBadge = (cat: AttendanceCategory) => {
     if (cat === 'Regular') {
       return (
-        <span className="inline-flex items-center gap-1 rounded-full border border-[#22C55E]/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-[#15803D]/25 dark:text-[#4ADE80]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E] shadow-[0_0_6px_#22C55E]" />
+        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/12 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-[#10B981]/20 dark:text-[#6EE7B7]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
           {t('members.filterRegular')}
         </span>
       );
     }
     if (cat === 'Outstation') {
       return (
-        <span className="inline-flex items-center gap-1 rounded-full border border-[#06B6D4]/30 bg-cyan-500/10 px-2 py-0.5 text-[10px] font-semibold text-cyan-700 dark:bg-[#06B6D4]/20 dark:text-[#2DD4BF]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#06B6D4] shadow-[0_0_6px_#06B6D4]" />
+        <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/12 px-2 py-0.5 text-[10px] font-semibold text-[#0284C7] dark:bg-[#38BDF8]/20 dark:text-[#7DD3FC]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#38BDF8]" />
           {t('members.filterOutstation')}
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-slate-300/60 bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-500 dark:border-white/10 dark:bg-white/[0.06] dark:text-[#94A3B8]">
+      <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-500 dark:bg-white/[0.08] dark:text-[#94AFC4]">
         <span className="h-1.5 w-1.5 rounded-full bg-slate-400 dark:bg-slate-500" />
         {t('members.filterInactive')}
       </span>
@@ -210,13 +218,13 @@ export const MembersPage: React.FC = () => {
     if (!role) return null;
     const style =
       role === 'Head'
-        ? 'border-[#3B82F6]/30 bg-blue-500/10 text-blue-700 dark:bg-[#2563EB]/25 dark:text-[#60A5FA]'
+        ? 'bg-sky-500/12 text-[#0284C7] dark:bg-[#38BDF8]/20 dark:text-[#7DD3FC]'
         : role === 'Spouse'
-          ? 'border-[#F59E0B]/30 bg-amber-500/10 text-amber-700 dark:bg-[#D97706]/25 dark:text-[#FCD34D]'
-          : 'border-[#06B6D4]/30 bg-cyan-500/10 text-cyan-700 dark:bg-[#06B6D4]/20 dark:text-[#2DD4BF]';
+          ? 'bg-amber-500/12 text-amber-700 dark:bg-[#F59E0B]/20 dark:text-[#FCD34D]'
+          : 'bg-purple-500/12 text-purple-700 dark:bg-[#E9D5FF]/20 dark:text-[#E9D5FF]';
     return (
       <span
-        className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${style}`}
+        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${style}`}
       >
         {t(`family.roles.${role}`)}
       </span>
@@ -253,13 +261,6 @@ export const MembersPage: React.FC = () => {
       .sort((a, b) => b.visit_date.localeCompare(a.visit_date));
   }, [profileItem]);
 
-  const profileAttendance = useMemo(() => {
-    if (!profileItem) return [];
-    return profileItem.bundle.sessions
-      .filter((s) => s.member_statuses && s.member_statuses[profileItem.member.id])
-      .slice(0, 8);
-  }, [profileItem]);
-
   return (
     <div className="space-y-3 lg:space-y-4">
       <ChurchSelectorBar />
@@ -287,9 +288,9 @@ export const MembersPage: React.FC = () => {
       </div>
 
       {/* Search & Filter Bar */}
-      <div className="app-section neon-glow-cyan space-y-2.5 px-3.5 py-3 lg:p-3.5">
+      <div className="app-section space-y-2.5 px-3.5 py-3 lg:p-4">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-[#06B6D4]" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-[#7DD3FC]" />
           <input
             type="text"
             value={search}
@@ -305,10 +306,8 @@ export const MembersPage: React.FC = () => {
               key={opt.key}
               type="button"
               onClick={() => setFilterChip(opt.key)}
-              className={`h-7 shrink-0 rounded-full px-3.5 text-[11px] font-semibold transition ${
-                filterChip === opt.key
-                  ? 'bg-[#14B8A6] text-[#080B11] shadow-[0_0_12px_-2px_rgba(20,184,166,0.55)]'
-                  : 'border border-slate-200/70 text-slate-500 hover:bg-slate-100 dark:border-white/[0.08] dark:bg-[#0D0E13] dark:text-[#94A3B8] dark:hover:text-white'
+              className={`h-7 shrink-0 rounded-full px-3.5 text-[11px] transition ${
+                filterChip === opt.key ? 'app-pill-active' : 'app-pill'
               }`}
             >
               {opt.label}
@@ -320,21 +319,17 @@ export const MembersPage: React.FC = () => {
       {/* Family-Grouped Directory Cards */}
       {familyCards.length === 0 ? (
         <div className="app-section p-8 text-center">
-          <Users className="mx-auto h-8 w-8 text-slate-300 dark:text-[#06B6D4]/50" />
-          <p className="mt-2.5 text-sm font-semibold text-slate-900 dark:text-white">
+          <Users className="mx-auto h-8 w-8 text-slate-300 dark:text-[#7DD3FC]/50" />
+          <p className="mt-2.5 text-sm font-semibold text-[#0F1E2E] dark:text-[#F8FAFC]">
             {t('members.emptyTitle')}
           </p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-[#94A3B8]">
+          <p className="mt-1 text-xs text-slate-500 dark:text-[#94AFC4]">
             {t('members.emptyDesc')}
           </p>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-3.5">
           {familyCards.map(({ family, visibleMembers, bundle }) => {
-            const hasRegular = visibleMembers.some(
-              (m) => m.attendance_category === 'Regular'
-            );
-            const cardGlow = hasRegular ? 'neon-glow-green' : 'neon-glow-cyan';
             const canEditThisChurch =
               bundle.myRole === 'Owner' ||
               bundle.myPermissions.can_propose_member_edits;
@@ -345,28 +340,28 @@ export const MembersPage: React.FC = () => {
             return (
               <div
                 key={`${bundle.church.id}_${family.familyKey}`}
-                className={`app-section ${cardGlow} overflow-hidden`}
+                className="app-section overflow-hidden"
               >
                 {/* Family Header */}
-                <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 px-3.5 py-3 dark:border-white/[0.07] sm:px-4">
+                <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-200/70 px-3.5 py-3 dark:border-[rgba(148,179,204,0.14)] sm:px-4">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="truncate text-sm font-bold text-slate-900 dark:text-white sm:text-base">
+                      <h2 className="truncate text-sm font-bold text-[#0F1E2E] dark:text-[#F8FAFC] sm:text-base">
                         {title}
                       </h2>
-                      <span className="rounded-full border border-white/10 bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-[#0D0E13] dark:text-[#94A3B8]">
+                      <span className="rounded-full bg-[#DCE4EC] px-2 py-0.5 text-[10px] font-bold text-[#0F1E2E]">
                         {t('church.membersCount', {
                           count: family.members.length,
                         })}
                       </span>
                       {scopedBundles.length > 1 && (
-                        <span className="text-[11px] font-medium text-[#3B82F6] dark:text-[#60A5FA]">
+                        <span className="text-[11px] font-medium text-[#0284C7] dark:text-[#7DD3FC]">
                           {bundle.church.name}
                         </span>
                       )}
                     </div>
                     {family.address && (
-                      <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-[#94A3B8]">
+                      <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-[#94AFC4]">
                         {family.address}
                       </p>
                     )}
@@ -374,11 +369,23 @@ export const MembersPage: React.FC = () => {
 
                   {/* Family Header 1-Tap Actions */}
                   <div className="flex shrink-0 flex-wrap items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setFamilyAttendanceTarget({ family, bundle })
+                      }
+                      aria-label={t('nav.attendance')}
+                      title={t('analytics.familyAttendanceTitle')}
+                      className="inline-flex h-8 items-center gap-1 rounded-full bg-[#DCE4EC] px-2.5 text-[11px] font-semibold text-[#0F1E2E] transition active:scale-95"
+                    >
+                      <BarChart3 className="h-3.5 w-3.5" />
+                      <span>{t('nav.attendance')}</span>
+                    </button>
                     {family.phone && (
                       <a
                         href={makeTelLink(family.phone)}
                         aria-label={t('common.call')}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-blue-500/20 bg-blue-500/10 text-[#0082E6] transition active:scale-90 dark:border-[#3B82F6]/30 dark:bg-[#2563EB]/20 dark:text-[#60A5FA]"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-sky-500/20 bg-sky-500/10 text-[#0284C7] transition active:scale-90 dark:border-[rgba(148,179,204,0.2)] dark:bg-[rgba(34,58,78,0.85)] dark:text-[#7DD3FC]"
                       >
                         <Phone className="h-3.5 w-3.5" />
                       </a>
@@ -389,7 +396,7 @@ export const MembersPage: React.FC = () => {
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={t('common.whatsapp')}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-emerald-500/25 bg-emerald-500/10 text-emerald-600 transition active:scale-90 dark:border-[#22C55E]/30 dark:bg-[#15803D]/25 dark:text-[#4ADE80]"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-emerald-500/25 bg-emerald-500/10 text-emerald-600 transition active:scale-90 dark:border-[#10B981]/30 dark:bg-[#10B981]/20 dark:text-[#6EE7B7]"
                       >
                         <MessageCircle className="h-3.5 w-3.5" />
                       </a>
@@ -401,7 +408,7 @@ export const MembersPage: React.FC = () => {
                         rel="noopener noreferrer"
                         aria-label={t('common.openMaps')}
                         title={t('common.openMaps')}
-                        className="inline-flex h-8 items-center gap-1 rounded-full border border-cyan-500/25 bg-cyan-500/10 px-2.5 text-[11px] font-semibold text-cyan-700 transition active:scale-95 dark:border-[#06B6D4]/30 dark:bg-[#06B6D4]/15 dark:text-[#2DD4BF]"
+                        className="inline-flex h-8 items-center gap-1 rounded-full border border-sky-500/20 bg-sky-500/10 px-2.5 text-[11px] font-semibold text-[#0284C7] transition active:scale-95 dark:border-[rgba(148,179,204,0.2)] dark:bg-[rgba(34,58,78,0.85)] dark:text-[#7DD3FC]"
                       >
                         <MapPin className="h-3.5 w-3.5" />
                         <span className="hidden sm:inline">
@@ -415,7 +422,7 @@ export const MembersPage: React.FC = () => {
                         onClick={() => openAddToFamilyModal(family, bundle)}
                         aria-label={t('family.addMemberToFamilyBtn')}
                         title={t('family.addMemberToFamilyBtn')}
-                        className="inline-flex h-8 items-center gap-1 rounded-full border border-[#14B8A6]/35 bg-[#14B8A6]/12 px-2.5 text-[11px] font-semibold text-[#0F766E] transition active:scale-95 dark:text-[#2DD4BF]"
+                        className="inline-flex h-8 items-center gap-1 rounded-full border border-slate-300/70 bg-slate-100 px-2.5 text-[11px] font-semibold text-[#0F1E2E] transition active:scale-95 dark:border-[rgba(148,179,204,0.2)] dark:bg-[rgba(34,58,78,0.85)] dark:text-[#F8FAFC]"
                       >
                         <UserPlus className="h-3.5 w-3.5" />
                         <span className="hidden sm:inline">
@@ -557,7 +564,7 @@ export const MembersPage: React.FC = () => {
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-8 items-center gap-1.5 rounded-full bg-emerald-600 px-3 text-xs font-semibold text-white dark:bg-[#22C55E] dark:text-[#080B11]"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-full bg-emerald-600 px-3 text-xs font-semibold text-white dark:bg-[#10B981] dark:text-[#0F1E2E]"
                   >
                     <MessageCircle className="h-3.5 w-3.5" />
                     <span>{t('common.whatsapp')}</span>
@@ -769,20 +776,20 @@ export const MembersPage: React.FC = () => {
 
               {/* Last House Visit Summary */}
               <div>
-                <h3 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-[#94A3B8]">
+                <h3 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-[#94AFC4]">
                   {t('members.lastVisitSummary')}
                 </h3>
                 {profileVisits.length === 0 ? (
-                  <p className="text-xs text-slate-500 dark:text-[#94A3B8]">
+                  <p className="text-xs text-slate-500 dark:text-[#94AFC4]">
                     {t('members.neverVisited')}
                   </p>
                 ) : (
-                  <div className="app-subcard neon-glow-amber p-3 text-xs sm:text-sm">
+                  <div className="app-subcard p-3 text-xs sm:text-sm">
                     <div className="flex items-center justify-between">
                       <span className="font-semibold text-amber-700 dark:text-[#FCD34D]">
                         {t(`visits.purposes.${profileVisits[0].purpose}`)}
                       </span>
-                      <span className="text-[11px] text-slate-500 dark:text-[#94A3B8]">
+                      <span className="text-[11px] text-slate-500 dark:text-[#94AFC4]">
                         {profileVisits[0].visit_date}
                       </span>
                     </div>
@@ -795,49 +802,23 @@ export const MembersPage: React.FC = () => {
                 )}
               </div>
 
-              {/* Recent Attendance History */}
-              <div>
-                <h3 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-[#94A3B8]">
-                  {t('members.recentAttendance')}
-                </h3>
-                {profileAttendance.length === 0 ? (
-                  <p className="text-xs text-slate-500 dark:text-[#94A3B8]">
-                    {t('reports.noData')}
-                  </p>
-                ) : (
-                  <div className="app-subcard divide-y divide-slate-100 overflow-hidden dark:divide-white/[0.06]">
-                    {profileAttendance.map((sess) => {
-                      const st = sess.member_statuses[profileItem.member.id];
-                      return (
-                        <div
-                          key={sess.id}
-                          className="flex items-center justify-between px-3 py-2 text-xs"
-                        >
-                          <span className="flex items-center gap-2 font-medium text-slate-700 dark:text-slate-200">
-                            <Calendar className="h-3.5 w-3.5 text-slate-400 dark:text-[#06B6D4]" />
-                            {sess.date} — {sess.worship_name}
-                          </span>
-                          <span
-                            className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                              st === 'Present'
-                                ? 'bg-emerald-500/12 text-emerald-700 dark:bg-[#15803D]/25 dark:text-[#4ADE80]'
-                                : 'bg-red-500/12 text-red-600 dark:bg-[#DC2626]/25 dark:text-[#F87171]'
-                            }`}
-                          >
-                            {st === 'Present'
-                              ? t('attendance.present')
-                              : t('attendance.absent')}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
+              {/* Individual Member Attendance Analytics */}
+              <MemberAttendanceSection
+                member={profileItem.member}
+                bundle={profileItem.bundle}
+              />
             </div>
           </div>
         </div>
       )}
+
+      {/* Family Attendance Analytics Modal */}
+      <FamilyAttendanceModal
+        isOpen={Boolean(familyAttendanceTarget)}
+        onClose={() => setFamilyAttendanceTarget(null)}
+        family={familyAttendanceTarget?.family || null}
+        bundle={familyAttendanceTarget?.bundle || null}
+      />
 
       {/* Compact Conditional Family / Member Add & Edit Modal */}
       <FamilyMemberFormModal

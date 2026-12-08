@@ -14,7 +14,8 @@ service cloud.firestore {
     //   - email: string (optional, max 254 chars)
     //   - display_name / name: string (optional, max 120 chars)
     //   - preferred_language: string (optional, max 20 chars)
-    //   - photo_url: string (optional, max 500 chars)
+    //   - photo_url: string | null (optional, max 250000 chars)
+    //   - google_photo_url: string | null (optional, max 2000 chars)
     //   - created_at: timestamp | string (optional, immutable on update)
     //   - updated_at: timestamp | string (optional)
     //
@@ -41,6 +42,7 @@ service cloud.firestore {
     //   - last_invite_code: string | null (optional, max 128 chars)
     //   - summary_cache: map (optional, max 30 keys)
     //   - address / location / denomination / notes: string (optional, bounded)
+    //   - photo_url: string | null (optional, max 250000 chars)
     //   - created_at: timestamp | string (optional, immutable on update)
     //   - updated_at: timestamp | string (optional)
     //
@@ -294,7 +296,8 @@ service cloud.firestore {
              isValidOptionalString(data, 'name', 0, 120) &&
              isValidOptionalString(data, 'phone', 0, 40) &&
              isValidOptionalString(data, 'preferred_language', 1, 20) &&
-             isValidOptionalString(data, 'photo_url', 0, 500) &&
+             isValidOptionalString(data, 'photo_url', 0, 250000) &&
+             isValidOptionalString(data, 'google_photo_url', 0, 2000) &&
              isValidOptionalDateOrTimestamp(data, 'created_at') &&
              isValidOptionalDateOrTimestamp(data, 'updated_at');
     }
@@ -351,6 +354,7 @@ service cloud.firestore {
              isValidOptionalString(data, 'denomination', 0, 120) &&
              isValidOptionalString(data, 'phone', 0, 40) &&
              isValidOptionalString(data, 'email', 0, 254) &&
+             isValidOptionalString(data, 'photo_url', 0, 250000) &&
              isValidOptionalString(data, 'notes', 0, 2000) &&
              isValidOptionalList(data, 'manager_uids', 100) &&
              isValidOptionalList(data, 'transfer_history', 200) &&

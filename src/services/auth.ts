@@ -52,11 +52,23 @@ export async function ensureUserProfile(user: User): Promise<UserProfile> {
   if (snap.exists()) {
     const data = snap.data() as UserProfile;
     const emailLower = (user.email || data.email || '').toLowerCase();
-    const displayName = user.displayName || data.display_name || emailLower.split('@')[0] || 'Pastor';
-    if (data.email !== emailLower || data.display_name !== displayName) {
+    const displayName =
+      data.display_name || user.displayName || emailLower.split('@')[0] || 'Pastor';
+    const googlePhotoUrl = user.photoURL || data.google_photo_url || '';
+    const hasStoredPhoto = typeof data.photo_url === 'string';
+    const photoUrl = hasStoredPhoto ? data.photo_url : googlePhotoUrl;
+
+    const patch: Record<string, string> = {};
+    if (data.email !== emailLower) patch.email = emailLower;
+    if (data.display_name !== displayName) patch.display_name = displayName;
+    if (!hasStoredPhoto && googlePhotoUrl) patch.photo_url = googlePhotoUrl;
+    if (googlePhotoUrl && data.google_photo_url !== googlePhotoUrl) {
+      patch.google_photo_url = googlePhotoUrl;
+    }
+
+    if (Object.keys(patch).length > 0) {
       await updateDoc(ref, {
-        email: emailLower,
-        display_name: displayName,
+        ...patch,
         updated_at: now,
       });
     }
@@ -64,6 +76,8 @@ export async function ensureUserProfile(user: User): Promise<UserProfile> {
       ...data,
       email: emailLower,
       display_name: displayName,
+      photo_url: photoUrl,
+      google_photo_url: googlePhotoUrl,
     };
   }
 
@@ -86,6 +100,8 @@ export async function ensureUserProfile(user: User): Promise<UserProfile> {
     uid: user.uid,
     email: (user.email || '').toLowerCase(),
     display_name: user.displayName || (user.email ? user.email.split('@')[0] : 'Pastor'),
+    photo_url: user.photoURL || '',
+    google_photo_url: user.photoURL || '',
     language: savedLang,
     theme: savedTheme,
     timezone: savedTimeZone,
@@ -103,7 +119,13 @@ export async function updateUserPreferences(
   updates: Partial<
     Pick<
       UserProfile,
-      'language' | 'theme' | 'display_name' | 'timezone' | 'special_days_window'
+      | 'language'
+      | 'theme'
+      | 'display_name'
+      | 'photo_url'
+      | 'google_photo_url'
+      | 'timezone'
+      | 'special_days_window'
     >
   >
 ): Promise<void> {

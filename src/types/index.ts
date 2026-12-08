@@ -24,6 +24,8 @@ export interface UserProfile {
   uid: string;
   email: string;
   display_name: string;
+  photo_url?: string;
+  google_photo_url?: string;
   language: LanguageCode;
   theme: ThemeMode;
   /** 'auto' (follow device) or an IANA time zone such as 'Asia/Kolkata'. */
@@ -63,6 +65,7 @@ export interface Church {
   name: string;
   address: string;
   maps_link: string;
+  photo_url?: string;
   main_worship: WorshipSchedule;
   other_worships: WorshipSchedule[];
   owner_uid: string;

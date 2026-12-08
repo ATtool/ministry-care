@@ -228,7 +228,7 @@ export const ManagersPage: React.FC = () => {
             {activeManagers.map((mgr) => (
               <div
                 key={mgr.uid}
-                className="app-section neon-glow-cyan flex flex-wrap items-center justify-between gap-2 px-4 py-3"
+                className="app-section flex flex-wrap items-center justify-between gap-2 px-4 py-3"
               >
                 <div>
                   <div className="flex items-center gap-1.5">
@@ -276,7 +276,7 @@ export const ManagersPage: React.FC = () => {
             {pendingInvites.map((inv) => (
               <div
                 key={inv.invite_code}
-                className="app-section neon-glow-amber flex flex-wrap items-center justify-between gap-2 px-4 py-3"
+                className="app-section flex flex-wrap items-center justify-between gap-2 px-4 py-3"
               >
                 <div>
                   <p className="text-sm font-semibold text-slate-900 dark:text-white">

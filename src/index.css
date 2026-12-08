@@ -40,59 +40,103 @@ button {
   }
 }
 
-/* High-contrast neon dynamic dark mode surfaces & crisp light mode surfaces */
+/* MinistryCare Arctic Slate & Soft-Frost Soft-Box Design System */
 @layer components {
+  .app-canvas {
+    background: linear-gradient(165deg, #F4F7FB 0%, #E8EFF6 55%, #E2E8F0 100%);
+    background-color: #F1F5F9;
+    color: #0F1E2E;
+  }
+
+  .dark .app-canvas {
+    background: linear-gradient(165deg, #0D1B2A 0%, #162A3A 52%, #0F202E 100%);
+    background-color: #0F202E;
+    color: #F8FAFC;
+  }
+
   .app-section {
-    @apply rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.05)] transition-colors duration-200 dark:border-white/[0.08] dark:bg-[#111317] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04),0_8px_24px_-12px_rgba(0,0,0,0.7)];
+    @apply rounded-[24px] border border-slate-200/80 bg-white/95 text-[#0F1E2E] shadow-[0_10px_28px_-10px_rgba(15,30,46,0.1)] transition-colors duration-200;
   }
 
-  .app-input {
-    @apply h-10 w-full rounded-2xl border border-slate-200/90 bg-[#F1F5F9] px-3.5 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-[#0082E6] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#06B6D4]/30 dark:border-white/[0.09] dark:bg-[#0D0E13] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-[#06B6D4] dark:focus:bg-[#141820] dark:focus:ring-[#06B6D4]/25;
+  .dark .app-section {
+    background: rgba(27, 46, 62, 0.78);
+    border: 1px solid rgba(148, 179, 204, 0.16);
+    color: #F8FAFC;
+    box-shadow: 0 10px 28px -6px rgba(5, 12, 20, 0.45);
+    backdrop-filter: blur(12px);
   }
 
-  .app-textarea {
-    @apply w-full rounded-2xl border border-slate-200/90 bg-[#F1F5F9] px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-[#0082E6] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#06B6D4]/30 dark:border-white/[0.09] dark:bg-[#0D0E13] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-[#06B6D4] dark:focus:bg-[#141820] dark:focus:ring-[#06B6D4]/25;
+  .app-frost-card {
+    background: linear-gradient(145deg, #E2E8F0 0%, #CBD5E1 100%);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    color: #0F1E2E;
+    box-shadow: 0 10px 28px -6px rgba(5, 12, 20, 0.25);
+    @apply rounded-[24px];
   }
 
-  .app-btn-primary {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-full bg-[#0082E6] font-semibold text-white shadow-sm transition duration-150 active:scale-[0.97] hover:bg-[#0070CC] disabled:opacity-40 dark:bg-[#06B6D4] dark:text-[#080B11] dark:shadow-[0_0_15px_-3px_rgba(6,182,212,0.45)] dark:hover:bg-[#22D3EE];
+  .dark .app-frost-card {
+    box-shadow: 0 10px 28px -6px rgba(5, 12, 20, 0.45);
   }
 
-  .app-btn-secondary {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-full border border-slate-200/80 bg-[#EFF4FA] font-medium text-[#002E6E] transition duration-150 active:scale-[0.97] hover:bg-[#E2ECF7] dark:border-white/[0.08] dark:bg-[#181C24] dark:text-slate-200 dark:hover:border-white/[0.15] dark:hover:bg-[#1F2530];
+  .app-lavender-card {
+    background: linear-gradient(135deg, #E9D5FF 0%, #F3E8FF 100%);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    color: #0F1E2E;
+    box-shadow: 0 10px 28px -6px rgba(5, 12, 20, 0.25);
+    @apply rounded-[24px];
   }
 
-  .app-fab {
-    @apply fixed bottom-[70px] right-4 z-30 flex h-12 w-12 items-center justify-center rounded-full bg-[#06B6D4] text-[#080B11] shadow-[0_0_24px_rgba(6,182,212,0.55)] ring-2 ring-[#22D3EE]/40 transition duration-150 hover:bg-[#22D3EE] active:scale-95 lg:bottom-6 lg:right-6;
-  }
-
-  /* Dynamic Left-Aligned Vertical Gradient Glows */
-  .neon-glow-green {
-    @apply border-l-4 border-l-[#22C55E] bg-gradient-to-r from-emerald-50/90 via-white to-white shadow-[0_2px_12px_-4px_rgba(34,197,94,0.18)] dark:from-[#15803D]/20 dark:via-[#111317] dark:to-[#111317] dark:shadow-[0_0_15px_-3px_rgba(34,197,94,0.3)];
-  }
-
-  .neon-glow-amber {
-    @apply border-l-4 border-l-[#F59E0B] bg-gradient-to-r from-amber-50/90 via-white to-white shadow-[0_2px_12px_-4px_rgba(245,158,11,0.18)] dark:from-[#D97706]/20 dark:via-[#111317] dark:to-[#111317] dark:shadow-[0_0_15px_-3px_rgba(245,158,11,0.3)];
-  }
-
-  .neon-glow-red {
-    @apply border-l-4 border-l-[#EF4444] bg-gradient-to-r from-red-50/90 via-white to-white shadow-[0_2px_12px_-4px_rgba(239,68,68,0.2)] dark:from-[#DC2626]/20 dark:via-[#111317] dark:to-[#111317] dark:shadow-[0_0_15px_-3px_rgba(239,68,68,0.32)];
-  }
-
-  .neon-glow-cyan {
-    @apply border-l-4 border-l-[#06B6D4] bg-gradient-to-r from-cyan-50/90 via-white to-white shadow-[0_2px_12px_-4px_rgba(6,182,212,0.18)] dark:from-[#06B6D4]/15 dark:via-[#111317] dark:to-[#111317] dark:shadow-[0_0_15px_-3px_rgba(6,182,212,0.3)];
-  }
-
-  .neon-glow-blue {
-    @apply border-l-4 border-l-[#3B82F6] bg-gradient-to-r from-blue-50/90 via-white to-white shadow-[0_2px_12px_-4px_rgba(59,130,246,0.18)] dark:from-[#2563EB]/20 dark:via-[#111317] dark:to-[#111317] dark:shadow-[0_0_15px_-3px_rgba(59,130,246,0.3)];
-  }
-
-  .app-modal-panel {
-    @apply flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-3xl border border-slate-200/80 bg-white shadow-2xl dark:border-white/[0.1] dark:bg-[#111317] dark:shadow-[0_0_40px_-10px_rgba(6,182,212,0.25)] sm:rounded-2xl;
+  .dark .app-lavender-card {
+    box-shadow: 0 10px 28px -6px rgba(5, 12, 20, 0.45);
   }
 
   .app-subcard {
-    @apply rounded-2xl border border-slate-200/70 bg-[#F8FAFC] dark:border-white/[0.07] dark:bg-[#0D0E13];
+    @apply rounded-[20px] border border-slate-200/80 bg-[#F8FAFC] text-[#0F1E2E];
+  }
+
+  .dark .app-subcard {
+    background: rgba(15, 32, 46, 0.58);
+    border: 1px solid rgba(148, 179, 204, 0.16);
+    color: #F8FAFC;
+  }
+
+  .app-pill {
+    @apply border border-slate-200/80 bg-[#E2E8F0]/75 text-[#475569] transition hover:text-[#0F1E2E] dark:border-[rgba(148,179,204,0.16)] dark:bg-[rgba(34,58,78,0.85)] dark:text-[#94AFC4] dark:hover:text-[#F8FAFC];
+  }
+
+  .app-pill-active {
+    @apply bg-[#0F1E2E] font-semibold text-[#F8FAFC] shadow-sm dark:bg-[#DCE4EC] dark:text-[#0F1E2E];
+  }
+
+  .app-input {
+    @apply h-10 w-full rounded-[16px] border border-slate-200/90 bg-[#F1F5F9] px-3.5 text-sm text-[#0F1E2E] placeholder:text-[#64748B] transition focus:border-[#0284C7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#7DD3FC]/40 dark:border-[rgba(148,179,204,0.18)] dark:bg-[#0F202E]/85 dark:text-[#F8FAFC] dark:placeholder:text-[#7C96AB] dark:focus:border-[#7DD3FC] dark:focus:bg-[#162A3A] dark:focus:ring-[#7DD3FC]/25;
+  }
+
+  .app-textarea {
+    @apply w-full rounded-[16px] border border-slate-200/90 bg-[#F1F5F9] px-3.5 py-2.5 text-sm text-[#0F1E2E] placeholder:text-[#64748B] transition focus:border-[#0284C7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#7DD3FC]/40 dark:border-[rgba(148,179,204,0.18)] dark:bg-[#0F202E]/85 dark:text-[#F8FAFC] dark:placeholder:text-[#7C96AB] dark:focus:border-[#7DD3FC] dark:focus:bg-[#162A3A] dark:focus:ring-[#7DD3FC]/25;
+  }
+
+  .app-btn-primary {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-full bg-[#0F1E2E] font-semibold text-[#F8FAFC] shadow-sm transition duration-150 active:scale-[0.97] hover:bg-[#1B3148] disabled:opacity-40 dark:bg-[#EAB308] dark:text-[#0F1E2E] dark:hover:bg-[#FACC15];
+  }
+
+  .app-btn-secondary {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-full border border-slate-200/90 bg-[#E2E8F0]/75 font-medium text-[#0F1E2E] transition duration-150 active:scale-[0.97] hover:bg-[#CBD5E1]/80 dark:border-[rgba(148,179,204,0.18)] dark:bg-[rgba(34,58,78,0.85)] dark:text-[#F8FAFC] dark:hover:bg-[rgba(44,74,98,0.95)];
+  }
+
+  .app-fab {
+    @apply fixed bottom-[76px] right-4 z-30 flex h-12 w-12 items-center justify-center rounded-full bg-[#0F1E2E] text-white shadow-[0_10px_28px_-6px_rgba(5,12,20,0.45)] transition duration-150 hover:bg-[#1B3148] active:scale-95 dark:bg-[#EAB308] dark:text-[#0F1E2E] dark:hover:bg-[#FACC15] lg:bottom-6 lg:right-6;
+  }
+
+  .app-modal-panel {
+    @apply flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-[24px] border border-slate-200/90 bg-white shadow-2xl sm:rounded-[24px];
+  }
+
+  .dark .app-modal-panel {
+    background: linear-gradient(165deg, #162A3A 0%, #0F202E 100%);
+    border: 1px solid rgba(148, 179, 204, 0.2);
+    box-shadow: 0 20px 44px -10px rgba(5, 12, 20, 0.75);
+    color: #F8FAFC;
   }
 }
 
@@ -112,7 +156,7 @@ button {
 }
 
 .dark ::-webkit-scrollbar-thumb {
-  background: rgba(6, 182, 212, 0.35);
+  background: rgba(125, 211, 252, 0.3);
 }
 
 /* Hide horizontal scrollbar on pill bars while preserving scroll */

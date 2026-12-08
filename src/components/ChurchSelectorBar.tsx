@@ -1,4 +1,5 @@
 import React from 'react';
+import { Building2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useApp } from '../context/AppContext';
 
@@ -19,10 +20,8 @@ export const ChurchSelectorBar: React.FC<ChurchSelectorBarProps> = ({ allowAll =
         <button
           type="button"
           onClick={() => setSelectedChurchId('all')}
-          className={`h-8 shrink-0 rounded-full px-4 text-xs font-semibold transition duration-150 ${
-            selectedChurchId === 'all'
-              ? 'bg-[#14B8A6] text-[#080B11] shadow-[0_0_15px_-3px_rgba(20,184,166,0.55)]'
-              : 'border border-slate-200/80 bg-white text-slate-600 hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#111317] dark:text-[#94A3B8] dark:hover:border-[#14B8A6]/40 dark:hover:text-white'
+          className={`inline-flex h-8 shrink-0 items-center rounded-full px-4 text-xs transition duration-150 ${
+            selectedChurchId === 'all' ? 'app-pill-active' : 'app-pill'
           }`}
         >
           {t('church.allChurches')}
@@ -35,13 +34,28 @@ export const ChurchSelectorBar: React.FC<ChurchSelectorBarProps> = ({ allowAll =
             key={ch.id}
             type="button"
             onClick={() => setSelectedChurchId(ch.id)}
-            className={`h-8 shrink-0 rounded-full px-4 text-xs font-semibold transition duration-150 ${
-              active
-                ? 'bg-[#14B8A6] text-[#080B11] shadow-[0_0_15px_-3px_rgba(20,184,166,0.55)]'
-                : 'border border-slate-200/80 bg-white text-slate-600 hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#111317] dark:text-[#94A3B8] dark:hover:border-[#14B8A6]/40 dark:hover:text-white'
+            className={`inline-flex h-8 shrink-0 items-center gap-2 rounded-full pl-2 pr-3.5 text-xs transition duration-150 ${
+              active ? 'app-pill-active' : 'app-pill'
             }`}
           >
-            {ch.name}
+            {ch.photo_url ? (
+              <img
+                src={ch.photo_url}
+                alt={ch.name}
+                className="h-5 w-5 rounded-full object-cover ring-1 ring-black/10 dark:ring-white/20"
+              />
+            ) : (
+              <span
+                className={`flex h-5 w-5 items-center justify-center rounded-full ${
+                  active
+                    ? 'bg-[#0F1E2E]/15 text-[#0F1E2E] dark:bg-[#0F1E2E]/15 dark:text-[#0F1E2E]'
+                    : 'bg-slate-200/80 text-slate-600 dark:bg-white/10 dark:text-[#94AFC4]'
+                }`}
+              >
+                <Building2 className="h-3 w-3" />
+              </span>
+            )}
+            <span>{ch.name}</span>
           </button>
         );
       })}

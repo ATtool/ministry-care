@@ -121,7 +121,13 @@
     "managersBtn": "சபை மேலாளர்கள்",
     "transferBtn": "சபை(களை) பரிமாற்று",
     "importBtn": "மற்ற போதகரிடமிருந்து பெறு",
-    "pastArchiveBtn": "முந்தைய சபைகள் காப்பகம்"
+    "pastArchiveBtn": "முந்தைய சபைகள் காப்பகம்",
+    "photoLabel": "சபை சுயவிவரப் படம்",
+    "photoHint": "ஆஃப்லைன் ஒத்திசைவுக்காக உள்ளூரில் சுருக்கப்படும் (< 150 KB)",
+    "uploadPhoto": "படம் பதிவேற்று",
+    "changePhoto": "படத்தை மாற்று",
+    "removePhoto": "படத்தை நீக்கு",
+    "servicesTile": "ஆராதனைகள்"
   },
   "home": {
     "goodMorning": "காலை வணக்கம்",
@@ -132,6 +138,7 @@
     "changesWaiting": "{{count}} மாற்றங்கள் பரிசீலனையில் உள்ளன",
     "reviewNow": "பரிசீலி",
     "specialDaysTitle": "சிறப்பு நாட்கள் (அடுத்த {{count}} நாட்கள்)",
+    "specialDaysShort": "சிறப்பு நாட்கள் ({{count}}நா)",
     "noSpecialDays": "அடுத்த {{count}} நாட்களில் பிறந்தநாள் அல்லது திருமண நாள் இல்லை.",
     "birthday": "பிறந்தநாள்",
     "anniversary": "திருமண நாள்",
@@ -441,6 +448,38 @@
     "deleteDataConfirmHint": "உறுதிப்படுத்த \"{{name}}\" என்று தட்டச்சு செய்யவும்.",
     "churchDeleted": "சபையும் அதன் அனைத்து தரவும் நீக்கப்பட்டது.",
     "aboutCard": "உருவாக்குநர் & உதவி",
-    "contactSupport": "மின்னஞ்சல் உதவி"
+    "contactSupport": "மின்னஞ்சல் உதவி",
+    "profileTitle": "சுயவிவர அமைப்புகள்",
+    "displayName": "பெயர்",
+    "displayNamePlaceholder": "உங்கள் பெயரை உள்ளிடவும்",
+    "saveProfile": "சுயவிவரத்தைச் சேமி",
+    "changePhoto": "படத்தை மாற்று / பதிவேற்று",
+    "resetGooglePhoto": "Google படத்திற்கு மீட்டமை",
+    "photoHint": "ஆஃப்லைன் சேமிப்புக்காக உள்ளூரில் சுருக்கப்படும் (< 120 KB)",
+    "profileSaved": "சுயவிவரம் வெற்றிகரமாக புதுப்பிக்கப்பட்டது"
+  },
+  "analytics": {
+    "tabTitle": "பகுப்பாய்வு",
+    "chartTitle": "வருகைப் போக்கு",
+    "chartSubtitle": "சரியான எண்ணிக்கையைப் பார்க்க எந்தப் புள்ளியையும் தட்டவும்",
+    "allServices": "அனைத்து ஆராதனைகளும்",
+    "currentMonth": "நடப்பு மாதம்",
+    "lastMonth": "கடந்த மாதம்",
+    "lastYear": "கடந்த ஆண்டு",
+    "customDate": "விருப்பத் தேதி",
+    "avgAttendance": "சராசரி வருகை",
+    "peakAttendance": "அதிகபட்ச வருகை",
+    "totalServicesRecorded": "பதிவான மொத்த ஆராதனைகள்",
+    "trendLabel": "காலப் போக்கு",
+    "noSessionsInPeriod": "இந்தக் காலகட்டத்தில் வருகைப் பதிவுகள் இல்லை.",
+    "viewTrend": "வரைபடம் பார்",
+    "memberOverview": "வருகைச் சுருக்கம்",
+    "attendanceRate": "வருகை விகிதம்",
+    "servicesAttended": "கலந்துகொண்ட ஆராதனைகள்",
+    "sessionsRecordedCount": "{{count}} பதிவான ஆராதனைகள்",
+    "familyAttendanceTitle": "குடும்ப வருகை பகுப்பாய்வு",
+    "familyAttendanceRate": "குடும்ப வருகை விகிதம்",
+    "familyAttendanceTrend": "ஒருங்கிணைந்த குடும்ப வருகை",
+    "memberComparison": "குடும்ப உறுப்பினர் ஒப்பீடு"
   }
 }

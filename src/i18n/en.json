@@ -121,7 +121,13 @@
     "managersBtn": "Church Managers",
     "transferBtn": "Transfer Church(es)",
     "importBtn": "Import from Another Pastor",
-    "pastArchiveBtn": "Past Churches Archive"
+    "pastArchiveBtn": "Past Churches Archive",
+    "photoLabel": "Church Profile Photo",
+    "photoHint": "Compressed locally (< 150 KB) for instant offline sync",
+    "uploadPhoto": "Upload Photo",
+    "changePhoto": "Change Photo",
+    "removePhoto": "Remove Photo",
+    "servicesTile": "Services"
   },
   "home": {
     "goodMorning": "Good Morning",
@@ -132,6 +138,7 @@
     "changesWaiting": "{{count}} Changes Waiting Review",
     "reviewNow": "Review Queue",
     "specialDaysTitle": "Special Days (Next {{count}} Days)",
+    "specialDaysShort": "Special Days ({{count}}d)",
     "noSpecialDays": "No birthdays or anniversaries in the next {{count}} days.",
     "birthday": "Birthday",
     "anniversary": "Wedding Anniversary",
@@ -441,6 +448,38 @@
     "deleteDataConfirmHint": "Type \"{{name}}\" to confirm.",
     "churchDeleted": "Church and all its saved data deleted.",
     "aboutCard": "Developer & Support",
-    "contactSupport": "Email Support"
+    "contactSupport": "Email Support",
+    "profileTitle": "Profile Settings",
+    "displayName": "Display Name",
+    "displayNamePlaceholder": "Enter your name",
+    "saveProfile": "Save Profile",
+    "changePhoto": "Upload / Change Photo",
+    "resetGooglePhoto": "Reset to Google Photo",
+    "photoHint": "Cropped & compressed locally (< 120 KB) for offline sync",
+    "profileSaved": "Profile updated successfully"
+  },
+  "analytics": {
+    "tabTitle": "Analytics",
+    "chartTitle": "Attendance Trend",
+    "chartSubtitle": "Tap or hover any point to inspect exact headcount",
+    "allServices": "All Services",
+    "currentMonth": "Current Month",
+    "lastMonth": "Last Month",
+    "lastYear": "Last Year",
+    "customDate": "Custom Date",
+    "avgAttendance": "Average Attendance",
+    "peakAttendance": "Peak Attendance",
+    "totalServicesRecorded": "Total Services Recorded",
+    "trendLabel": "Period trend",
+    "noSessionsInPeriod": "No attendance sessions recorded in this period.",
+    "viewTrend": "View Chart",
+    "memberOverview": "Attendance Overview",
+    "attendanceRate": "Attendance Rate",
+    "servicesAttended": "Services Attended",
+    "sessionsRecordedCount": "{{count}} recorded sessions",
+    "familyAttendanceTitle": "Family Attendance Analytics",
+    "familyAttendanceRate": "Family Attendance Rate",
+    "familyAttendanceTrend": "Combined Family Attendance",
+    "memberComparison": "Family Member Comparison"
   }
 }

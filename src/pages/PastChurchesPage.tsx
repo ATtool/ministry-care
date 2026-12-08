@@ -55,8 +55,8 @@ export const PastChurchesPage: React.FC = () => {
         </div>
 
         {/* Read-Only Frozen Banner */}
-        <div className="neon-glow-amber flex items-center gap-2 rounded-2xl border border-slate-200/70 px-3.5 py-2.5 text-[11px] font-medium text-amber-700 dark:border-white/[0.08] dark:text-[#FCD34D] sm:text-xs">
-          <Lock className="h-3.5 w-3.5 shrink-0 text-[#F59E0B]" />
+        <div className="app-frost-card flex items-center gap-2 rounded-[20px] px-3.5 py-2.5 text-[11px] font-semibold text-[#0F1E2E] sm:text-xs">
+          <Lock className="h-3.5 w-3.5 shrink-0 text-[#D97706]" />
           <span>
             {t('transfer.archiveBanner', {
               date: selected.transferred_at.slice(0, 10),
@@ -202,7 +202,7 @@ export const PastChurchesPage: React.FC = () => {
                 setSelected(arch);
                 setTab('info');
               }}
-              className="app-section neon-glow-amber w-full px-4 py-3 text-left transition active:scale-[0.995]"
+              className="app-section w-full px-4 py-3 text-left transition active:scale-[0.995]"
             >
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-sm font-semibold text-slate-900 dark:text-white">

@@ -266,15 +266,15 @@ export const FamilyMemberFormModal: React.FC<FamilyMemberFormModalProps> = ({
 
   const attendancePillStyle = (cat: AttendanceCategory, active: boolean) => {
     if (!active) {
-      return 'border border-slate-200/80 bg-[#F1F5F9] text-slate-600 dark:border-white/[0.08] dark:bg-[#0D0E13] dark:text-[#94A3B8]';
+      return 'app-pill';
     }
     if (cat === 'Regular') {
-      return 'bg-[#22C55E] text-[#080B11] shadow-[0_0_12px_-2px_rgba(34,197,94,0.55)]';
+      return 'bg-[#10B981] text-white dark:text-[#0F1E2E] font-semibold';
     }
     if (cat === 'Outstation') {
-      return 'bg-[#06B6D4] text-[#080B11] shadow-[0_0_12px_-2px_rgba(6,182,212,0.55)]';
+      return 'bg-[#0284C7] text-white dark:bg-[#7DD3FC] dark:text-[#0F1E2E] font-semibold';
     }
-    return 'bg-slate-600 text-white dark:bg-slate-500 dark:text-white';
+    return 'bg-slate-600 text-white dark:bg-slate-400 dark:text-[#0F1E2E] font-semibold';
   };
 
   const toggleChildrenAttending = (yes: boolean) => {
@@ -636,9 +636,7 @@ export const FamilyMemberFormModal: React.FC<FamilyMemberFormModalProps> = ({
                       type="button"
                       onClick={() => setFamilyRole(role)}
                       className={`h-8 rounded-full text-xs font-semibold transition ${
-                        familyRole === role
-                          ? 'bg-[#14B8A6] text-[#080B11] shadow-[0_0_12px_-2px_rgba(20,184,166,0.5)]'
-                          : 'border border-slate-200/80 bg-[#F1F5F9] text-slate-600 dark:border-white/[0.08] dark:bg-[#0D0E13] dark:text-[#94A3B8]'
+                        familyRole === role ? 'app-pill-active' : 'app-pill'
                       }`}
                     >
                       {t(`family.roles.${role}`)}
@@ -662,8 +660,8 @@ export const FamilyMemberFormModal: React.FC<FamilyMemberFormModalProps> = ({
           )}
 
           {/* SECTION 1: Primary Member Details */}
-          <div className="app-subcard neon-glow-cyan space-y-3 p-3.5 sm:p-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#0082E6] dark:text-[#2DD4BF]">
+          <div className="app-subcard space-y-3 p-3.5 sm:p-4">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#0284C7] dark:text-[#7DD3FC]">
               {isNewFamilyMode
                 ? t('family.primaryMemberSection')
                 : t('members.profileTitle')}
@@ -694,9 +692,7 @@ export const FamilyMemberFormModal: React.FC<FamilyMemberFormModalProps> = ({
                       type="button"
                       onClick={() => setGender(g)}
                       className={`h-10 rounded-2xl text-xs font-semibold transition ${
-                        gender === g
-                          ? 'bg-[#14B8A6] text-[#080B11] shadow-[0_0_12px_-2px_rgba(20,184,166,0.5)]'
-                          : 'border border-slate-200/80 bg-[#F1F5F9] text-slate-600 dark:border-white/[0.08] dark:bg-[#111317] dark:text-[#94A3B8]'
+                        gender === g ? 'app-pill-active' : 'app-pill'
                       }`}
                     >
                       {t(`family.genders.${g}`)}
@@ -770,9 +766,7 @@ export const FamilyMemberFormModal: React.FC<FamilyMemberFormModalProps> = ({
                       type="button"
                       onClick={() => setMaritalStatus(ms)}
                       className={`h-8 rounded-full px-2.5 text-[11px] font-semibold transition ${
-                        maritalStatus === ms
-                          ? 'bg-[#14B8A6] text-[#080B11] shadow-[0_0_12px_-2px_rgba(20,184,166,0.5)]'
-                          : 'border border-slate-200/80 bg-[#F1F5F9] text-slate-600 dark:border-white/[0.08] dark:bg-[#111317] dark:text-[#94A3B8]'
+                        maritalStatus === ms ? 'app-pill-active' : 'app-pill'
                       }`}
                     >
                       {t(`family.maritalOptions.${ms}`)}
@@ -800,9 +794,9 @@ export const FamilyMemberFormModal: React.FC<FamilyMemberFormModalProps> = ({
                       className={`h-9 rounded-2xl text-xs font-semibold transition ${
                         baptismStatus === bs
                           ? bs === 'Baptized'
-                            ? 'bg-[#22C55E] text-[#080B11] shadow-[0_0_12px_-2px_rgba(34,197,94,0.5)]'
+                            ? 'bg-[#10B981] text-white dark:text-[#0F1E2E]'
                             : 'bg-slate-600 text-white dark:bg-white/20 dark:text-white'
-                          : 'border border-slate-200/80 bg-[#F1F5F9] text-slate-600 dark:border-white/[0.08] dark:bg-[#111317] dark:text-[#94A3B8]'
+                          : 'app-pill'
                       }`}
                     >
                       {t(`family.baptismOptions.${bs}`)}
@@ -875,7 +869,7 @@ export const FamilyMemberFormModal: React.FC<FamilyMemberFormModalProps> = ({
 
           {/* SECTION 2: Conditional Marriage & Spouse Details */}
           {maritalStatus !== 'Single' && (
-            <div className="app-subcard neon-glow-amber space-y-3 p-3.5 sm:p-4">
+            <div className="app-subcard space-y-3 p-3.5 sm:p-4">
               <DualDateInput
                 id="marriage-date"
                 label={t('family.marriageDate')}
@@ -884,7 +878,7 @@ export const FamilyMemberFormModal: React.FC<FamilyMemberFormModalProps> = ({
               />
 
               {isNewFamilyMode && maritalStatus === 'Married' && (
-                <div className="rounded-2xl border border-amber-500/25 bg-white/70 p-3 dark:border-[#F59E0B]/30 dark:bg-[#111317] sm:p-3.5">
+                <div className="rounded-[20px] border border-slate-200/80 bg-white/80 p-3 dark:border-[rgba(148,179,204,0.16)] dark:bg-[#162A3A]/75 sm:p-3.5">
                   <div className="mb-2.5 flex items-center justify-between gap-2">
                     <h4 className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-[#FCD34D]">
                       {spouseTitle}
@@ -996,9 +990,9 @@ export const FamilyMemberFormModal: React.FC<FamilyMemberFormModalProps> = ({
                                 className={`h-9 rounded-2xl text-xs font-semibold transition ${
                                   spouse.baptism_status === bs
                                     ? bs === 'Baptized'
-                                      ? 'bg-[#22C55E] text-[#080B11]'
+                                      ? 'bg-[#10B981] text-white dark:text-[#0F1E2E]'
                                       : 'bg-slate-600 text-white dark:bg-white/20'
-                                    : 'border border-slate-200/80 bg-[#F1F5F9] text-slate-600 dark:border-white/[0.08] dark:bg-[#0D0E13] dark:text-[#94A3B8]'
+                                    : 'app-pill'
                                 }`}
                               >
                                 {t(`family.baptismOptions.${bs}`)}
@@ -1053,9 +1047,9 @@ export const FamilyMemberFormModal: React.FC<FamilyMemberFormModalProps> = ({
 
           {/* SECTION 3: Conditional Children Section (With Married-Child Cutoff) */}
           {isNewFamilyMode && maritalStatus !== 'Single' && (
-            <div className="app-subcard neon-glow-blue space-y-3 p-3.5 sm:p-4">
+            <div className="app-subcard space-y-3 p-3.5 sm:p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-slate-800 dark:text-white">
+                <span className="text-xs font-semibold text-slate-800 dark:text-[#F8FAFC]">
                   {t('family.childrenAttendingQuestion')}
                 </span>
                 <div className="grid grid-cols-2 gap-1.5">
@@ -1063,9 +1057,7 @@ export const FamilyMemberFormModal: React.FC<FamilyMemberFormModalProps> = ({
                     type="button"
                     onClick={() => toggleChildrenAttending(false)}
                     className={`h-8 rounded-full px-3.5 text-xs font-semibold transition ${
-                      !hasAttendingChildren
-                        ? 'bg-slate-700 text-white dark:bg-white/20 dark:text-white'
-                        : 'border border-slate-200/80 bg-[#F1F5F9] text-slate-600 dark:border-white/[0.08] dark:bg-[#111317] dark:text-[#94A3B8]'
+                      !hasAttendingChildren ? 'app-pill-active' : 'app-pill'
                     }`}
                   >
                     {t('common.no')}
@@ -1074,9 +1066,7 @@ export const FamilyMemberFormModal: React.FC<FamilyMemberFormModalProps> = ({
                     type="button"
                     onClick={() => toggleChildrenAttending(true)}
                     className={`h-8 rounded-full px-3.5 text-xs font-semibold transition ${
-                      hasAttendingChildren
-                        ? 'bg-[#14B8A6] text-[#080B11] shadow-[0_0_12px_-2px_rgba(20,184,166,0.5)]'
-                        : 'border border-slate-200/80 bg-[#F1F5F9] text-slate-600 dark:border-white/[0.08] dark:bg-[#111317] dark:text-[#94A3B8]'
+                      hasAttendingChildren ? 'app-pill-active' : 'app-pill'
                     }`}
                   >
                     {t('common.yes')}
@@ -1091,7 +1081,7 @@ export const FamilyMemberFormModal: React.FC<FamilyMemberFormModalProps> = ({
                     return (
                       <div
                         key={ch.localId}
-                        className="rounded-2xl border border-slate-200/80 bg-white p-3 dark:border-white/[0.08] dark:bg-[#111317]"
+                        className="rounded-[20px] border border-slate-200/80 bg-white p-3 dark:border-[rgba(148,179,204,0.16)] dark:bg-[#162A3A]/75"
                       >
                         <div className="mb-2 flex items-center justify-between">
                           <span className="text-xs font-bold text-[#0082E6] dark:text-[#60A5FA]">
@@ -1136,9 +1126,7 @@ export const FamilyMemberFormModal: React.FC<FamilyMemberFormModalProps> = ({
                                       updateChild(ch.localId, { gender: g })
                                     }
                                     className={`h-8 rounded-2xl text-xs font-semibold transition ${
-                                      ch.gender === g
-                                        ? 'bg-[#14B8A6] text-[#080B11]'
-                                        : 'border border-slate-200/80 bg-[#F1F5F9] text-slate-600 dark:border-white/[0.08] dark:bg-[#0D0E13] dark:text-[#94A3B8]'
+                                      ch.gender === g ? 'app-pill-active' : 'app-pill'
                                     }`}
                                   >
                                     {t(`family.genders.${g}`)}
@@ -1164,9 +1152,9 @@ export const FamilyMemberFormModal: React.FC<FamilyMemberFormModalProps> = ({
                                       className={`h-8 rounded-2xl text-xs font-semibold transition ${
                                         ch.child_marital_status === ms
                                           ? ms === 'Married'
-                                            ? 'bg-[#F59E0B] text-[#080B11]'
-                                            : 'bg-[#14B8A6] text-[#080B11]'
-                                          : 'border border-slate-200/80 bg-[#F1F5F9] text-slate-600 dark:border-white/[0.08] dark:bg-[#0D0E13] dark:text-[#94A3B8]'
+                                            ? 'bg-[#F59E0B] text-[#0F1E2E]'
+                                            : 'app-pill-active'
+                                          : 'app-pill'
                                       }`}
                                     >
                                       {t(`family.childMarital.${ms}`)}
@@ -1179,7 +1167,7 @@ export const FamilyMemberFormModal: React.FC<FamilyMemberFormModalProps> = ({
 
                           {/* CRITICAL CUTOFF RULE FOR MARRIED CHILDREN */}
                           {isMarriedChild ? (
-                            <div className="neon-glow-amber flex items-start gap-2 rounded-2xl border border-[#F59E0B]/30 p-2.5 text-xs text-amber-800 dark:text-[#FCD34D]">
+                            <div className="flex items-start gap-2 rounded-2xl border border-[#F59E0B]/30 bg-amber-500/10 p-2.5 text-xs text-amber-800 dark:text-[#FCD34D]">
                               <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#F59E0B]" />
                               <span>{t('family.marriedChildCutoffNotice')}</span>
                             </div>
@@ -1275,9 +1263,9 @@ export const FamilyMemberFormModal: React.FC<FamilyMemberFormModalProps> = ({
                                         className={`h-9 rounded-2xl text-xs font-semibold transition ${
                                           ch.baptism_status === bs
                                             ? bs === 'Baptized'
-                                              ? 'bg-[#22C55E] text-[#080B11]'
+                                              ? 'bg-[#10B981] text-white dark:text-[#0F1E2E]'
                                               : 'bg-slate-600 text-white dark:bg-white/20'
-                                            : 'border border-slate-200/80 bg-[#F1F5F9] text-slate-600 dark:border-white/[0.08] dark:bg-[#0D0E13] dark:text-[#94A3B8]'
+                                            : 'app-pill'
                                         }`}
                                       >
                                         {t(`family.baptismOptions.${bs}`)}
@@ -1347,7 +1335,7 @@ export const FamilyMemberFormModal: React.FC<FamilyMemberFormModalProps> = ({
           )}
 
           {formBundle && formBundle.myRole !== 'Owner' && (
-            <div className="neon-glow-amber rounded-2xl p-3">
+            <div className="app-subcard p-3">
               <label className="mb-1 block text-xs font-semibold text-amber-700 dark:text-[#FCD34D]">
                 {t('members.managerNote')} *
               </label>

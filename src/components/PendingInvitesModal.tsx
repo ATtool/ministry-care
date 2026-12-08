@@ -110,7 +110,7 @@ export const PendingInvitesModal: React.FC<PendingInvitesModalProps> = ({
           {pendingIncomingTransfers.map((tr) => (
             <div
               key={tr.transfer_code}
-              className="neon-glow-amber rounded-2xl border border-slate-200/70 p-3 dark:border-white/[0.08]"
+              className="app-subcard p-3"
             >
               <div className="flex items-start gap-2.5">
                 <ArrowRightLeft className="mt-0.5 h-4 w-4 shrink-0 text-[#F59E0B]" />
@@ -140,7 +140,7 @@ export const PendingInvitesModal: React.FC<PendingInvitesModalProps> = ({
           {pendingInvites.map((inv) => (
             <div
               key={inv.invite_code}
-              className="neon-glow-cyan rounded-2xl border border-slate-200/70 p-3 dark:border-white/[0.08]"
+              className="app-subcard p-3"
             >
               <div className="flex items-start gap-2.5">
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#06B6D4]" />

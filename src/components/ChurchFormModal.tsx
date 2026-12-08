@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { ExternalLink, MapPin, Plus, Trash2, X } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Building2, Camera, ExternalLink, MapPin, Plus, Trash2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useApp } from '../context/AppContext';
 import { createChurch, updateChurch } from '../services/churches';
@@ -10,6 +10,7 @@ import {
   type WorshipSchedule,
 } from '../types';
 import { isValidMapsUrl } from '../utils/helpers';
+import { compressImageToDataUrl } from '../utils/image';
 
 interface ChurchFormModalProps {
   isOpen: boolean;
@@ -30,12 +31,15 @@ export const ChurchFormModal: React.FC<ChurchFormModalProps> = ({
   const [name, setName] = useState('');
   const [address, setAddress] = useState('');
   const [mapsLink, setMapsLink] = useState('');
+  const [photoUrl, setPhotoUrl] = useState('');
+  const [photoProcessing, setPhotoProcessing] = useState(false);
   const [mainName, setMainName] = useState('Main Worship');
   const [mainDay, setMainDay] = useState<DayOfWeek>('Sunday');
   const [mainTime, setMainTime] = useState('09:30');
   const [otherWorships, setOtherWorships] = useState<WorshipSchedule[]>([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -44,6 +48,7 @@ export const ChurchFormModal: React.FC<ChurchFormModalProps> = ({
       setName(existingChurch.name);
       setAddress(existingChurch.address);
       setMapsLink(existingChurch.maps_link || '');
+      setPhotoUrl(existingChurch.photo_url || '');
       setMainName(existingChurch.main_worship?.name || 'Main Worship');
       setMainDay(existingChurch.main_worship?.day || 'Sunday');
       setMainTime(existingChurch.main_worship?.time || '09:30');
@@ -52,6 +57,7 @@ export const ChurchFormModal: React.FC<ChurchFormModalProps> = ({
       setName('');
       setAddress('');
       setMapsLink('');
+      setPhotoUrl('');
       setMainName('Main Worship');
       setMainDay('Sunday');
       setMainTime('09:30');
@@ -86,6 +92,22 @@ export const ChurchFormModal: React.FC<ChurchFormModalProps> = ({
     setOtherWorships((prev) => prev.filter((_, i) => i !== idx));
   };
 
+  const handlePhotoFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setPhotoProcessing(true);
+    setError('');
+    try {
+      const compressed = await compressImageToDataUrl(file, 320, 150 * 1024);
+      setPhotoUrl(compressed);
+    } catch {
+      setError(t('common.errorGeneric'));
+    } finally {
+      setPhotoProcessing(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
@@ -108,6 +130,7 @@ export const ChurchFormModal: React.FC<ChurchFormModalProps> = ({
         name: name.trim(),
         address: address.trim(),
         maps_link: mapsLink.trim(),
+        photo_url: photoUrl,
         main_worship: {
           id: 'main',
           name: mainName.trim() || 'Main Worship',
@@ -159,10 +182,67 @@ export const ChurchFormModal: React.FC<ChurchFormModalProps> = ({
 
         <form onSubmit={handleSubmit} className="flex-1 space-y-3 overflow-y-auto p-4 sm:space-y-4 sm:p-5">
           {error && (
-            <div className="neon-glow-red rounded-2xl px-3.5 py-2.5 text-xs font-medium text-red-600 dark:text-red-300">
+            <div className="rounded-[20px] border border-red-300/60 bg-red-500/10 px-3.5 py-2.5 text-xs font-medium text-red-600 dark:border-[#EF4444]/30 dark:text-red-300">
               {error}
             </div>
           )}
+
+          {/* Church Profile Photo Picker */}
+          <div className="app-subcard flex items-center gap-3.5 p-3">
+            {photoUrl ? (
+              <img
+                src={photoUrl}
+                alt={name || t('church.photoLabel')}
+                className="h-16 w-16 shrink-0 rounded-[18px] border border-slate-200 object-cover dark:border-white/20 sm:h-20 sm:w-20"
+              />
+            ) : (
+              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[18px] border border-dashed border-slate-300 bg-slate-100 text-slate-400 dark:border-[rgba(148,179,204,0.28)] dark:bg-[#162A3A] dark:text-[#7DD3FC] sm:h-20 sm:w-20">
+                <Building2 className="h-7 w-7" />
+              </div>
+            )}
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <p className="text-xs font-semibold text-[#0F1E2E] dark:text-[#F8FAFC]">
+                {t('church.photoLabel')}
+              </p>
+              <p className="text-[11px] text-slate-500 dark:text-[#94AFC4]">
+                {t('church.photoHint')}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handlePhotoFileChange}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  disabled={photoProcessing}
+                  onClick={() => fileInputRef.current?.click()}
+                  className="app-btn-secondary h-8 px-3 text-[11px]"
+                >
+                  <Camera className="h-3.5 w-3.5" />
+                  <span>
+                    {photoProcessing
+                      ? t('common.loading')
+                      : photoUrl
+                        ? t('church.changePhoto')
+                        : t('church.uploadPhoto')}
+                  </span>
+                </button>
+                {photoUrl && (
+                  <button
+                    type="button"
+                    onClick={() => setPhotoUrl('')}
+                    className="inline-flex h-8 items-center gap-1 rounded-full border border-[#EF4444]/30 bg-red-500/10 px-3 text-[11px] font-semibold text-red-600 dark:text-[#FCA5A5]"
+                  >
+                    <Trash2 className="h-3 w-3" />
+                    <span>{t('church.removePhoto')}</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
 
           <div>
             <label className="mb-1 block text-xs font-medium text-slate-500 dark:text-[#94A3B8]">

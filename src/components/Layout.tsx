@@ -22,7 +22,7 @@ import { useApp } from '../context/AppContext';
 import { SyncBadge } from './SyncBadge';
 import { PendingInvitesModal } from './PendingInvitesModal';
 import { CrossLogo } from './CrossLogo';
-import { getGreetingKey } from '../utils/helpers';
+import { getGreetingKey, getInitials } from '../utils/helpers';
 
 export const Layout: React.FC = () => {
   const { t } = useTranslation();
@@ -46,6 +46,7 @@ export const Layout: React.FC = () => {
   const [invitesModalOpen, setInvitesModalOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [now, setNow] = useState(() => new Date());
+  const [photoLoadError, setPhotoLoadError] = useState(false);
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 60_000);
@@ -58,6 +59,17 @@ export const Layout: React.FC = () => {
     firebaseUser?.email?.split('@')[0] ||
     t('app.subtitle');
   const greetingKey = getGreetingKey(timezone, now);
+
+  const userPhotoUrl =
+    profile?.photo_url !== undefined
+      ? profile.photo_url
+      : firebaseUser?.photoURL || '';
+
+  useEffect(() => {
+    setPhotoLoadError(false);
+  }, [userPhotoUrl]);
+
+  const showUserPhoto = Boolean(userPhotoUrl && !photoLoadError);
 
   const isOwnerOfAny = useMemo(
     () => bundles.some((b) => b.myRole === 'Owner'),
@@ -137,25 +149,48 @@ export const Layout: React.FC = () => {
     }
   };
 
+  const renderProfileAvatar = () => (
+    <button
+      type="button"
+      onClick={() => navigate('/settings')}
+      aria-label={t('nav.settings')}
+      title={t('nav.settings')}
+      className="shrink-0 rounded-2xl transition active:scale-95 focus:outline-none focus:ring-2 focus:ring-[#7DD3FC]/50"
+    >
+      {showUserPhoto ? (
+        <img
+          src={userPhotoUrl}
+          alt={displayName}
+          onError={() => setPhotoLoadError(true)}
+          className="h-11 w-11 rounded-2xl border border-slate-300/70 object-cover shadow-sm dark:border-white/20"
+        />
+      ) : (
+        <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-300/70 bg-gradient-to-br from-[#E2E8F0] to-[#CBD5E1] text-xs font-bold text-[#0F1E2E] shadow-sm dark:border-white/20 dark:from-[#223A4E] dark:to-[#162A3A] dark:text-[#F8FAFC]">
+          {getInitials(displayName)}
+        </span>
+      )}
+    </button>
+  );
+
   return (
-    <div className="flex h-[100dvh] flex-col overflow-hidden bg-[#F4F7FB] text-[#0F172A] transition-colors duration-200 dark:bg-[#080B11] dark:text-white lg:h-auto lg:min-h-screen lg:flex-row lg:overflow-visible">
+    <div className="app-canvas flex h-[100dvh] flex-col overflow-hidden transition-colors duration-200 lg:h-auto lg:min-h-screen lg:flex-row lg:overflow-visible">
       {/* Desktop Fixed Sidebar */}
-      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-64 lg:flex-col lg:border-r lg:border-slate-200/80 lg:bg-white dark:lg:border-white/[0.08] dark:lg:bg-[#0D0E13]">
-        <div className="flex h-14 items-center gap-3 border-b border-slate-100 px-4 dark:border-white/[0.06]">
-          <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-[#002E6E] text-white shadow-sm dark:bg-[#111317] dark:text-[#06B6D4] dark:ring-1 dark:ring-[#06B6D4]/40 dark:shadow-[0_0_15px_-3px_rgba(6,182,212,0.4)]">
-            <CrossLogo className="h-4 w-4 text-[#00BAF2] dark:text-[#2DD4BF]" />
+      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-64 lg:flex-col lg:border-r lg:border-slate-200/80 lg:bg-white/90 lg:backdrop-blur-md dark:lg:border-[rgba(148,179,204,0.14)] dark:lg:bg-[#0C1926]/95">
+        <div className="flex h-16 items-center gap-3 border-b border-slate-200/70 px-4 dark:border-[rgba(148,179,204,0.12)]">
+          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#0F1E2E] text-white shadow-sm dark:bg-[rgba(34,58,78,0.85)] dark:text-[#7DD3FC]">
+            <CrossLogo className="h-5 w-5" />
           </div>
           <div className="min-w-0">
-            <p className="truncate text-sm font-bold tracking-tight text-[#002E6E] dark:text-white">
+            <p className="truncate text-sm font-bold tracking-tight text-[#0F1E2E] dark:text-[#F8FAFC]">
               {t('app.name')}
             </p>
-            <p className="truncate text-[11px] text-slate-500 dark:text-[#94A3B8]">
-              {profile?.display_name || t('app.subtitle')}
+            <p className="truncate text-[11px] text-[#475569] dark:text-[#94AFC4]">
+              {displayName}
             </p>
           </div>
         </div>
 
-        <nav className="flex-1 space-y-1 overflow-y-auto p-3">
+        <nav className="flex-1 space-y-1.5 overflow-y-auto p-3">
           {desktopLinks
             .filter((item) => item.show)
             .map((item) => {
@@ -166,10 +201,10 @@ export const Layout: React.FC = () => {
                   to={item.to}
                   end={item.to === '/'}
                   className={({ isActive }) =>
-                    `flex min-h-[42px] items-center justify-between rounded-2xl px-3.5 py-2 text-sm font-medium transition duration-150 ${
+                    `flex min-h-[42px] items-center justify-between rounded-[18px] px-3.5 py-2 text-sm font-medium transition duration-150 ${
                       isActive
-                        ? 'border-l-4 border-l-[#0082E6] bg-[#0082E6]/10 font-semibold text-[#002E6E] dark:border-l-[#14B8A6] dark:bg-[#14B8A6]/15 dark:text-[#2DD4BF] dark:shadow-[0_0_15px_-4px_rgba(20,184,166,0.35)]'
-                        : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-[#94A3B8] dark:hover:bg-[#111317] dark:hover:text-white'
+                        ? 'bg-[#0F1E2E] font-semibold text-[#F8FAFC] shadow-sm dark:bg-[#DCE4EC] dark:text-[#0F1E2E]'
+                        : 'text-[#475569] hover:bg-slate-200/60 hover:text-[#0F1E2E] dark:text-[#94AFC4] dark:hover:bg-[rgba(34,58,78,0.65)] dark:hover:text-[#F8FAFC]'
                     }`
                   }
                 >
@@ -178,7 +213,7 @@ export const Layout: React.FC = () => {
                     <span>{item.label}</span>
                   </span>
                   {item.badge ? (
-                    <span className="rounded-full bg-[#F59E0B] px-2 py-0.5 text-[10px] font-bold text-[#080B11] shadow-[0_0_10px_rgba(245,158,11,0.45)]">
+                    <span className="rounded-full bg-[#EAB308] px-2 py-0.5 text-[10px] font-bold text-[#0F1E2E]">
                       {item.badge}
                     </span>
                   ) : null}
@@ -187,15 +222,15 @@ export const Layout: React.FC = () => {
             })}
         </nav>
 
-        <div className="space-y-2.5 border-t border-slate-100 p-3.5 dark:border-white/[0.06]">
-          <div className="flex items-center justify-between rounded-2xl border border-slate-200/70 bg-slate-50 p-1.5 dark:border-white/[0.08] dark:bg-[#111317]">
+        <div className="space-y-2.5 border-t border-slate-200/70 p-3.5 dark:border-[rgba(148,179,204,0.12)]">
+          <div className="flex items-center justify-between rounded-2xl border border-slate-200/80 bg-slate-100/80 p-1 dark:border-[rgba(148,179,204,0.16)] dark:bg-[#0F202E]">
             <button
               type="button"
               onClick={() => setTheme('dark')}
               className={`flex flex-1 items-center justify-center gap-1 rounded-xl py-1.5 text-[11px] font-semibold transition ${
                 theme === 'dark'
-                  ? 'bg-[#14B8A6] text-[#080B11] shadow-[0_0_12px_-2px_rgba(20,184,166,0.5)]'
-                  : 'text-slate-500 hover:text-slate-800 dark:text-[#94A3B8]'
+                  ? 'bg-[#DCE4EC] text-[#0F1E2E] shadow-sm'
+                  : 'text-slate-500 hover:text-slate-800 dark:text-[#94AFC4]'
               }`}
             >
               <Moon className="h-3 w-3" />
@@ -206,8 +241,8 @@ export const Layout: React.FC = () => {
               onClick={() => setTheme('light')}
               className={`flex flex-1 items-center justify-center gap-1 rounded-xl py-1.5 text-[11px] font-semibold transition ${
                 theme === 'light'
-                  ? 'bg-[#0082E6] text-white shadow-sm'
-                  : 'text-slate-500 hover:text-slate-800 dark:text-[#94A3B8]'
+                  ? 'bg-[#0F1E2E] text-white shadow-sm'
+                  : 'text-slate-500 hover:text-slate-800 dark:text-[#94AFC4]'
               }`}
             >
               <Sun className="h-3 w-3" />
@@ -221,48 +256,53 @@ export const Layout: React.FC = () => {
       {/* Main Content Shell */}
       <div className="flex min-h-0 flex-1 flex-col lg:pl-64">
         {/* Native Mobile App Bar / Desktop Header */}
-        <header className="shrink-0 border-b border-slate-200/80 bg-white/95 backdrop-blur-md dark:border-white/[0.08] dark:bg-[#0D0E13]/95 lg:sticky lg:top-0 lg:z-30">
-          <div className="mx-auto flex h-[54px] max-w-5xl items-center justify-between gap-2 px-3.5 lg:h-14 lg:px-5">
-            {/* Mobile Left: Back button or App/Screen Title */}
+        <header className="shrink-0 border-b border-slate-200/70 bg-white/85 backdrop-blur-md dark:border-[rgba(148,179,204,0.12)] dark:bg-[#0D1B2A]/85 lg:sticky lg:top-0 lg:z-30">
+          <div className="mx-auto flex min-h-[60px] max-w-5xl items-center justify-between gap-2 px-3.5 py-1.5 lg:h-16 lg:px-5">
+            {/* Mobile Left: Back button or Profile Photo + Greeting / Screen Title */}
             <div className="flex min-w-0 items-center gap-2.5 lg:hidden">
               {mobileHeaderInfo.showBack ? (
                 <button
                   type="button"
                   onClick={() => navigate(mobileHeaderInfo.backTo || (-1 as never))}
                   aria-label={t('common.back')}
-                  className="-ml-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-700 active:bg-slate-100 dark:text-[#2DD4BF] dark:active:bg-white/10"
+                  className="-ml-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#0F1E2E] active:bg-slate-100 dark:text-[#7DD3FC] dark:active:bg-white/10"
                 >
                   <ArrowLeft className="h-5 w-5" />
                 </button>
               ) : mobileHeaderInfo.isHome ? (
                 <>
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#002E6E] text-white dark:bg-[#111317] dark:text-[#06B6D4] dark:ring-1 dark:ring-[#06B6D4]/40 dark:shadow-[0_0_12px_-2px_rgba(6,182,212,0.45)]">
-                    <CrossLogo className="h-4 w-4 text-[#00BAF2] dark:text-[#2DD4BF]" />
-                  </div>
-                  <p className="min-w-0 truncate text-[13.5px] font-bold tracking-tight text-[#002E6E] dark:text-white sm:text-[15px]">
-                    {t(greetingKey)},{' '}
-                    <span className="text-[#0F766E] dark:text-[#2DD4BF]">
+                  {renderProfileAvatar()}
+                  <div className="min-w-0">
+                    <p className="truncate text-[11px] font-medium text-[#475569] dark:text-[#94AFC4]">
+                      {t(greetingKey)},
+                    </p>
+                    <p className="truncate text-sm font-bold tracking-tight text-[#0F1E2E] dark:text-[#F8FAFC] sm:text-base">
                       {displayName}
-                    </span>
-                  </p>
+                    </p>
+                  </div>
                 </>
               ) : (
-                <h1 className="truncate text-[17px] font-bold tracking-tight text-[#002E6E] dark:text-white">
+                <h1 className="truncate text-[17px] font-bold tracking-tight text-[#0F1E2E] dark:text-[#F8FAFC]">
                   {mobileHeaderInfo.title}
                 </h1>
               )}
             </div>
 
-            <div className="hidden items-center gap-2 lg:flex">
+            <div className="hidden items-center gap-3 lg:flex">
               {mobileHeaderInfo.isHome ? (
-                <p className="text-sm font-semibold tracking-tight text-[#002E6E] dark:text-white">
-                  {t(greetingKey)},{' '}
-                  <span className="text-[#0F766E] dark:text-[#2DD4BF]">
-                    {displayName}
-                  </span>
-                </p>
+                <>
+                  {renderProfileAvatar()}
+                  <div>
+                    <p className="text-[11px] font-medium text-[#475569] dark:text-[#94AFC4]">
+                      {t(greetingKey)},
+                    </p>
+                    <p className="text-sm font-bold tracking-tight text-[#0F1E2E] dark:text-[#F8FAFC]">
+                      {displayName}
+                    </p>
+                  </div>
+                </>
               ) : (
-                <span className="text-xs font-medium text-slate-500 dark:text-[#94A3B8]">
+                <span className="text-xs font-medium text-[#475569] dark:text-[#94AFC4]">
                   {t('app.subtitle')}
                 </span>
               )}
@@ -277,7 +317,7 @@ export const Layout: React.FC = () => {
                     value={selectedChurchId}
                     onChange={(e) => setSelectedChurchId(e.target.value)}
                     aria-label={t('visits.selectChurch')}
-                    className="h-7 max-w-[130px] appearance-none truncate rounded-full border border-[#14B8A6]/40 bg-[#14B8A6] pl-2.5 pr-6 text-[11px] font-semibold text-[#080B11] shadow-[0_0_12px_-3px_rgba(20,184,166,0.5)] focus:outline-none"
+                    className="h-8 max-w-[132px] appearance-none truncate rounded-full border border-slate-200/90 bg-[#E2E8F0] pl-3 pr-6 text-[11px] font-semibold text-[#0F1E2E] focus:outline-none dark:border-[rgba(148,179,204,0.2)] dark:bg-[#DCE4EC] dark:text-[#0F1E2E]"
                   >
                     <option value="all">{t('church.allChurches')}</option>
                     {churches.map((ch) => (
@@ -286,7 +326,7 @@ export const Layout: React.FC = () => {
                       </option>
                     ))}
                   </select>
-                  <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3 w-3 -translate-y-1/2 text-[#080B11]" />
+                  <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3 w-3 -translate-y-1/2 text-[#0F1E2E]" />
                 </div>
               )}
 
@@ -295,34 +335,34 @@ export const Layout: React.FC = () => {
                 title={syncStatus}
                 className={`h-2 w-2 rounded-full lg:hidden ${
                   syncStatus === 'offline'
-                    ? 'bg-[#F59E0B] shadow-[0_0_8px_#F59E0B]'
+                    ? 'bg-[#F59E0B]'
                     : syncStatus === 'syncing'
-                      ? 'animate-pulse bg-[#06B6D4] shadow-[0_0_8px_#06B6D4]'
-                      : 'bg-[#22C55E] shadow-[0_0_8px_#22C55E]'
+                      ? 'animate-pulse bg-[#38BDF8]'
+                      : 'bg-[#10B981]'
                 }`}
               />
 
-              {/* Gold/Yellow Bell Icon at top-right */}
+              {/* Notifications / Approvals Bell Icon */}
               <button
                 type="button"
                 onClick={handleBellClick}
                 aria-label={t('nav.approvals')}
-                className="relative inline-flex h-8 w-8 items-center justify-center rounded-full border border-amber-500/25 bg-amber-500/10 text-amber-600 transition active:scale-95 dark:border-[#FCD34D]/25 dark:bg-[#111317] dark:text-[#FCD34D] dark:shadow-[0_0_12px_-3px_rgba(252,211,77,0.35)]"
+                className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200/80 bg-[#E2E8F0]/75 text-[#0F1E2E] transition active:scale-95 dark:border-[rgba(148,179,204,0.18)] dark:bg-[rgba(34,58,78,0.85)] dark:text-[#F8FAFC]"
               >
                 <Bell className="h-[17px] w-[17px]" />
                 {totalBellBadge > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#EF4444] px-1 text-[9px] font-bold text-white shadow-[0_0_8px_rgba(239,68,68,0.6)]">
+                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#EF4444] px-1 text-[9px] font-bold text-white">
                     {totalBellBadge}
                   </span>
                 )}
               </button>
 
-              {/* Gold/Yellow Hamburger Menu Icon at top-right */}
+              {/* Hamburger Menu Icon */}
               <button
                 type="button"
                 onClick={() => setDrawerOpen(true)}
                 aria-label={t('nav.more')}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-amber-500/25 bg-amber-500/10 text-amber-600 transition active:scale-95 dark:border-[#FCD34D]/25 dark:bg-[#111317] dark:text-[#FCD34D] dark:shadow-[0_0_12px_-3px_rgba(252,211,77,0.35)]"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200/80 bg-[#E2E8F0]/75 text-[#0F1E2E] transition active:scale-95 dark:border-[rgba(148,179,204,0.18)] dark:bg-[rgba(34,58,78,0.85)] dark:text-[#F8FAFC]"
               >
                 <Menu className="h-[17px] w-[17px]" />
               </button>
@@ -330,15 +370,15 @@ export const Layout: React.FC = () => {
           </div>
 
           {totalIncoming > 0 && (
-            <div className="border-t border-amber-500/25 bg-amber-50/90 px-3.5 py-1.5 dark:border-[#F59E0B]/25 dark:bg-[#111317] lg:px-5">
-              <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 text-[11px] font-medium text-amber-900 dark:text-[#FCD34D] sm:text-xs">
+            <div className="border-t border-amber-500/20 bg-amber-50/90 px-3.5 py-1.5 dark:border-[rgba(148,179,204,0.14)] dark:bg-[rgba(27,46,62,0.9)] lg:px-5">
+              <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 text-[11px] font-medium text-amber-900 dark:text-[#F8FAFC] sm:text-xs">
                 <span className="truncate">
                   {t('invites.pendingBannerTitle')} ({totalIncoming})
                 </span>
                 <button
                   type="button"
                   onClick={() => setInvitesModalOpen(true)}
-                  className="shrink-0 rounded-full bg-[#F59E0B] px-2.5 py-0.5 text-[11px] font-semibold text-[#080B11] shadow-[0_0_10px_rgba(245,158,11,0.4)]"
+                  className="shrink-0 rounded-full bg-[#EAB308] px-3 py-0.5 text-[11px] font-semibold text-[#0F1E2E]"
                 >
                   {t('home.reviewNow')}
                 </button>
@@ -347,14 +387,14 @@ export const Layout: React.FC = () => {
           )}
         </header>
 
-        {/* Scrollable App Body on Mobile */}
-        <main className="mx-auto w-full max-w-5xl flex-1 overflow-y-auto overscroll-contain px-3 pb-24 pt-3 lg:overflow-visible lg:px-5 lg:pb-10 lg:pt-5">
+        {/* Scrollable App Body */}
+        <main className="mx-auto w-full max-w-5xl flex-1 overflow-y-auto overscroll-contain px-3.5 pb-24 pt-3.5 lg:overflow-visible lg:px-5 lg:pb-10 lg:pt-5">
           <Outlet />
         </main>
       </div>
 
-      {/* Native Mobile Bottom Tab Bar (Pure Dark with Gold active & Soft Cyan inactive) */}
-      <nav className="shrink-0 border-t border-slate-200/80 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md dark:border-white/[0.08] dark:bg-[#080B11]/95 lg:hidden">
+      {/* Native Mobile Bottom Tab Bar (#0C1926 in dark mode, crisp white + sky dot indicator) */}
+      <nav className="shrink-0 border-t border-slate-200/80 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md dark:border-[rgba(148,179,204,0.14)] dark:bg-[#0C1926] lg:hidden">
         <div className="grid grid-cols-5">
           {mobileTabs.map((tab) => {
             const Icon = tab.icon;
@@ -366,10 +406,10 @@ export const Layout: React.FC = () => {
                 end={tab.to === '/'}
                 className={({ isActive }) => {
                   const active = isActive || (isMore && isMoreSubRoute);
-                  return `relative flex h-[56px] flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium transition ${
+                  return `relative flex h-[60px] flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium transition ${
                     active
-                      ? 'text-[#0082E6] dark:text-[#FCD34D] dark:drop-shadow-[0_0_8px_rgba(252,211,77,0.5)]'
-                      : 'text-slate-400 hover:text-slate-600 dark:text-[#06B6D4]/80 dark:hover:text-[#06B6D4]'
+                      ? 'text-[#0F1E2E] dark:text-[#FFFFFF]'
+                      : 'text-[#64748B] hover:text-[#0F1E2E] dark:text-[#7C96AB] dark:hover:text-[#F8FAFC]'
                   }`;
                 }}
               >
@@ -377,16 +417,24 @@ export const Layout: React.FC = () => {
                   const active = isActive || (isMore && isMoreSubRoute);
                   return (
                     <>
-                      {active && (
-                        <span className="absolute top-0 h-[2.5px] w-8 rounded-full bg-[#0082E6] dark:bg-[#FCD34D] dark:shadow-[0_0_10px_#FCD34D]" />
-                      )}
                       <Icon
                         className="h-5 w-5"
-                        strokeWidth={active ? 2.3 : 1.75}
+                        strokeWidth={active ? 2.25 : 1.75}
                       />
-                      <span className={`max-w-full truncate leading-tight ${active ? 'font-semibold' : ''}`}>
+                      <span
+                        className={`max-w-full truncate leading-tight ${
+                          active ? 'font-semibold' : ''
+                        }`}
+                      >
                         {tab.label}
                       </span>
+                      <span
+                        className={`mt-0.5 h-1.5 w-1.5 rounded-full transition-opacity ${
+                          active
+                            ? 'bg-[#0284C7] opacity-100 shadow-[0_0_8px_rgba(2,132,199,0.55)] dark:bg-[#7DD3FC] dark:shadow-[0_0_8px_#7DD3FC]'
+                            : 'opacity-0'
+                        }`}
+                      />
                     </>
                   );
                 }}
@@ -398,37 +446,46 @@ export const Layout: React.FC = () => {
 
       {/* Top-Right Hamburger Quick Navigation Drawer */}
       {drawerOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/65 backdrop-blur-sm">
           <div
             className="flex-1"
             onClick={() => setDrawerOpen(false)}
             aria-hidden="true"
           />
-          <div className="flex h-full w-72 max-w-[82vw] flex-col border-l border-slate-200 bg-white shadow-2xl dark:border-white/[0.1] dark:bg-[#111317]">
-            <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3.5 dark:border-white/[0.08]">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#002E6E] text-white dark:bg-[#0D0E13] dark:text-[#06B6D4] dark:ring-1 dark:ring-[#06B6D4]/40">
-                  <CrossLogo className="h-4 w-4 text-[#00BAF2] dark:text-[#2DD4BF]" />
-                </div>
+          <div className="flex h-full w-72 max-w-[82vw] flex-col border-l border-slate-200 bg-white shadow-2xl dark:border-[rgba(148,179,204,0.16)] dark:bg-[#0C1926]">
+            <div className="flex items-center justify-between border-b border-slate-200/70 px-4 py-3.5 dark:border-[rgba(148,179,204,0.12)]">
+              <div className="flex items-center gap-2.5 min-w-0">
+                {showUserPhoto ? (
+                  <img
+                    src={userPhotoUrl}
+                    alt={displayName}
+                    onError={() => setPhotoLoadError(true)}
+                    className="h-10 w-10 shrink-0 rounded-2xl border border-slate-300/60 object-cover dark:border-white/20"
+                  />
+                ) : (
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#0F1E2E] text-xs font-bold text-white dark:bg-[rgba(34,58,78,0.85)] dark:text-[#F8FAFC]">
+                    {getInitials(displayName)}
+                  </span>
+                )}
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-bold text-slate-900 dark:text-white">
+                  <p className="truncate text-sm font-bold text-[#0F1E2E] dark:text-[#F8FAFC]">
                     {t('app.name')}
                   </p>
-                  <p className="truncate text-[11px] text-slate-500 dark:text-[#94A3B8]">
-                    {profile?.display_name || t('app.subtitle')}
+                  <p className="truncate text-[11px] text-[#475569] dark:text-[#94AFC4]">
+                    {displayName}
                   </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}
-                className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 dark:text-[#94A3B8] dark:hover:bg-white/10"
+                className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 dark:text-[#94AFC4] dark:hover:bg-white/10"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <nav className="flex-1 space-y-1 overflow-y-auto p-3">
+            <nav className="flex-1 space-y-1.5 overflow-y-auto p-3">
               {desktopLinks
                 .filter((item) => item.show)
                 .map((item) => {
@@ -440,10 +497,10 @@ export const Layout: React.FC = () => {
                       end={item.to === '/'}
                       onClick={() => setDrawerOpen(false)}
                       className={({ isActive }) =>
-                        `flex items-center justify-between rounded-2xl px-3.5 py-2.5 text-sm font-medium transition ${
+                        `flex items-center justify-between rounded-[18px] px-3.5 py-2.5 text-sm font-medium transition ${
                           isActive
-                            ? 'border-l-4 border-l-[#0082E6] bg-[#0082E6]/10 font-semibold text-[#002E6E] dark:border-l-[#14B8A6] dark:bg-[#14B8A6]/15 dark:text-[#2DD4BF]'
-                            : 'text-slate-700 hover:bg-slate-100 dark:text-[#94A3B8] dark:hover:bg-[#181C24] dark:hover:text-white'
+                            ? 'bg-[#0F1E2E] font-semibold text-[#F8FAFC] shadow-sm dark:bg-[#DCE4EC] dark:text-[#0F1E2E]'
+                            : 'text-[#475569] hover:bg-slate-100 dark:text-[#94AFC4] dark:hover:bg-[rgba(34,58,78,0.65)] dark:hover:text-[#F8FAFC]'
                         }`
                       }
                     >
@@ -452,7 +509,7 @@ export const Layout: React.FC = () => {
                         <span>{item.label}</span>
                       </span>
                       {item.badge ? (
-                        <span className="rounded-full bg-[#F59E0B] px-2 py-0.5 text-[10px] font-bold text-[#080B11]">
+                        <span className="rounded-full bg-[#EAB308] px-2 py-0.5 text-[10px] font-bold text-[#0F1E2E]">
                           {item.badge}
                         </span>
                       ) : null}
@@ -461,15 +518,15 @@ export const Layout: React.FC = () => {
                 })}
             </nav>
 
-            <div className="space-y-3 border-t border-slate-100 p-4 dark:border-white/[0.08]">
-              <div className="flex items-center justify-between rounded-2xl border border-slate-200/80 bg-slate-50 p-1 dark:border-white/[0.08] dark:bg-[#0D0E13]">
+            <div className="space-y-3 border-t border-slate-200/70 p-4 dark:border-[rgba(148,179,204,0.12)]">
+              <div className="flex items-center justify-between rounded-2xl border border-slate-200/80 bg-slate-100/80 p-1 dark:border-[rgba(148,179,204,0.16)] dark:bg-[#0F202E]">
                 <button
                   type="button"
                   onClick={() => setTheme('dark')}
                   className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl py-1.5 text-xs font-semibold transition ${
                     theme === 'dark'
-                      ? 'bg-[#14B8A6] text-[#080B11] shadow-[0_0_12px_-2px_rgba(20,184,166,0.5)]'
-                      : 'text-slate-500 dark:text-[#94A3B8]'
+                      ? 'bg-[#DCE4EC] text-[#0F1E2E] shadow-sm'
+                      : 'text-slate-500 dark:text-[#94AFC4]'
                   }`}
                 >
                   <Moon className="h-3.5 w-3.5" />
@@ -480,8 +537,8 @@ export const Layout: React.FC = () => {
                   onClick={() => setTheme('light')}
                   className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl py-1.5 text-xs font-semibold transition ${
                     theme === 'light'
-                      ? 'bg-[#0082E6] text-white shadow-sm'
-                      : 'text-slate-500 dark:text-[#94A3B8]'
+                      ? 'bg-[#0F1E2E] text-white shadow-sm'
+                      : 'text-slate-500 dark:text-[#94AFC4]'
                   }`}
                 >
                   <Sun className="h-3.5 w-3.5" />

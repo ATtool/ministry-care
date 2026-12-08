@@ -20,6 +20,7 @@ export interface ChurchFormInput {
   name: string;
   address: string;
   maps_link: string;
+  photo_url?: string;
   main_worship: WorshipSchedule;
   other_worships: WorshipSchedule[];
 }
@@ -48,6 +49,7 @@ export async function createChurch(
     name: input.name.trim(),
     address: input.address.trim(),
     maps_link: input.maps_link.trim(),
+    photo_url: input.photo_url ?? '',
     main_worship: {
       id: 'main',
       name: input.main_worship.name.trim() || 'Main Worship',
@@ -83,6 +85,7 @@ export async function updateChurch(churchId: string, input: ChurchFormInput): Pr
     name: input.name.trim(),
     address: input.address.trim(),
     maps_link: input.maps_link.trim(),
+    photo_url: input.photo_url ?? '',
     main_worship: {
       id: 'main',
       name: input.main_worship.name.trim() || 'Main Worship',

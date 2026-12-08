@@ -79,20 +79,16 @@ export const ApprovalsPage: React.FC = () => {
         {t('approvals.title')}
       </h1>
 
-      <div className="app-section grid grid-cols-3 overflow-hidden">
+      <div className="app-section grid grid-cols-3 gap-1.5 p-1.5">
         {(['pending', 'approved', 'denied'] as PendingStatus[]).map((st) => (
           <button
             key={st}
             type="button"
             onClick={() => setStatusFilter(st)}
-            className={`border-b-2 py-3 text-xs font-semibold transition sm:text-sm ${
+            className={`rounded-[18px] py-2.5 text-xs font-semibold transition sm:text-sm ${
               statusFilter === st
-                ? st === 'pending'
-                  ? 'border-[#F59E0B] bg-amber-500/5 text-amber-700 dark:border-[#F59E0B] dark:bg-[#D97706]/10 dark:text-[#FCD34D] dark:shadow-[inset_0_-2px_10px_-2px_rgba(245,158,11,0.45)]'
-                  : st === 'approved'
-                    ? 'border-[#22C55E] bg-emerald-500/5 text-emerald-700 dark:border-[#22C55E] dark:bg-[#15803D]/15 dark:text-[#4ADE80] dark:shadow-[inset_0_-2px_10px_-2px_rgba(34,197,94,0.45)]'
-                    : 'border-[#EF4444] bg-red-500/5 text-red-600 dark:border-[#EF4444] dark:bg-[#DC2626]/15 dark:text-[#F87171] dark:shadow-[inset_0_-2px_10px_-2px_rgba(239,68,68,0.45)]'
-                : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-[#94A3B8] dark:hover:text-white'
+                ? 'app-pill-active'
+                : 'text-slate-500 hover:text-[#0F1E2E] dark:text-[#94AFC4] dark:hover:text-[#F8FAFC]'
             }`}
           >
             {t(`approvals.${st}`)}
@@ -117,13 +113,6 @@ export const ApprovalsPage: React.FC = () => {
                 : item.action_type === 'update'
                   ? t('approvals.actionUpdate')
                   : t('approvals.actionDelete');
-            const cardGlow =
-              item.status === 'approved'
-                ? 'neon-glow-green'
-                : item.status === 'denied'
-                  ? 'neon-glow-red'
-                  : 'neon-glow-amber';
-
             const displayKeys =
               item.action_type === 'delete'
                 ? Object.keys(item.before_data || {}).filter(
@@ -134,7 +123,7 @@ export const ApprovalsPage: React.FC = () => {
                   : Object.keys(item.after_data || {});
 
             return (
-              <div key={item.id} className={`app-section ${cardGlow} overflow-hidden`}>
+              <div key={item.id} className="app-section overflow-hidden">
                 <button
                   type="button"
                   onClick={() =>
@@ -262,7 +251,7 @@ export const ApprovalsPage: React.FC = () => {
                             type="button"
                             disabled={busyId === item.id}
                             onClick={() => handleApprove(item)}
-                            className="flex h-9 items-center justify-center gap-1 rounded-full bg-emerald-600 px-3 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700 disabled:opacity-50 dark:bg-[#22C55E] dark:text-[#080B11] dark:shadow-[0_0_15px_-3px_rgba(34,197,94,0.5)]"
+                            className="flex h-9 items-center justify-center gap-1 rounded-full bg-emerald-600 px-3 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700 disabled:opacity-50 dark:bg-[#10B981] dark:text-[#0F1E2E]"
                           >
                             <Check className="h-3.5 w-3.5" />
                             <span>{t('approvals.approve')}</span>
