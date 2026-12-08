@@ -26,6 +26,10 @@ export interface UserProfile {
   display_name: string;
   language: LanguageCode;
   theme: ThemeMode;
+  /** 'auto' (follow device) or an IANA time zone such as 'Asia/Kolkata'. */
+  timezone?: string;
+  /** How many upcoming days of birthdays/anniversaries to show on Home (2-7). */
+  special_days_window?: number;
   created_at: string;
   updated_at: string;
 }

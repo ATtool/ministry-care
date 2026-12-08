@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Moon, Sparkles, Sun } from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useApp } from '../context/AppContext';
+import { CrossLogo } from '../components/CrossLogo';
 
 export const LoginPage: React.FC = () => {
   const { t } = useTranslation();
@@ -48,7 +49,7 @@ export const LoginPage: React.FC = () => {
       <div className="app-section neon-glow-cyan w-full max-w-sm rounded-3xl p-6 sm:p-7">
         <div className="mb-6 flex flex-col items-center text-center">
           <div className="mb-3.5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#002E6E] text-white shadow-sm dark:bg-[#0D0E13] dark:text-[#06B6D4] dark:ring-1 dark:ring-[#06B6D4]/40 dark:shadow-[0_0_18px_-3px_rgba(6,182,212,0.45)]">
-            <Sparkles className="h-6 w-6 text-[#00BAF2] dark:text-[#2DD4BF]" />
+            <CrossLogo className="h-6 w-6 text-[#00BAF2] dark:text-[#2DD4BF]" />
           </div>
           <h1 className="text-xl font-bold tracking-tight text-[#002E6E] dark:text-white">
             {t('auth.welcomeTitle')}

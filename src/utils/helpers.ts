@@ -52,6 +52,103 @@ export function nearestDateForDay(dayName: DayOfWeek): string {
   return `${y}-${m}-${d}`;
 }
 
+export const AUTO_TIME_ZONE = 'auto';
+
+export function detectDeviceTimeZone(): string {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+  } catch {
+    return 'UTC';
+  }
+}
+
+export function resolveTimeZone(preference?: string | null): string {
+  const pref = (preference || '').trim();
+  if (!pref || pref === AUTO_TIME_ZONE) return detectDeviceTimeZone();
+  return pref;
+}
+
+export function getHourInTimeZone(timeZone: string, date: Date = new Date()): number {
+  try {
+    const hourPart = new Intl.DateTimeFormat('en-US', {
+      timeZone: resolveTimeZone(timeZone),
+      hour: '2-digit',
+      hourCycle: 'h23',
+    })
+      .formatToParts(date)
+      .find((part) => part.type === 'hour')?.value;
+    const parsed = Number(hourPart);
+    if (Number.isFinite(parsed)) return parsed % 24;
+  } catch {
+    // Fall back to device local time below
+  }
+  return date.getHours();
+}
+
+export type GreetingKey =
+  | 'home.goodMorning'
+  | 'home.goodAfternoon'
+  | 'home.goodEvening';
+
+export function getGreetingKey(
+  timeZone: string,
+  date: Date = new Date()
+): GreetingKey {
+  const hour = getHourInTimeZone(timeZone, date);
+  if (hour < 12) return 'home.goodMorning';
+  if (hour < 17) return 'home.goodAfternoon';
+  return 'home.goodEvening';
+}
+
+export function clampSpecialDaysWindow(
+  value: number | string | undefined | null
+): number {
+  const parsed =
+    typeof value === 'number' ? value : parseInt(String(value ?? ''), 10);
+  if (!Number.isFinite(parsed)) return 7;
+  return Math.min(7, Math.max(2, Math.round(parsed)));
+}
+
+const FALLBACK_TIME_ZONES = [
+  'UTC',
+  'Asia/Kolkata',
+  'Asia/Colombo',
+  'Asia/Dhaka',
+  'Asia/Kathmandu',
+  'Asia/Karachi',
+  'Asia/Dubai',
+  'Asia/Singapore',
+  'Asia/Kuala_Lumpur',
+  'Asia/Hong_Kong',
+  'Asia/Tokyo',
+  'Europe/London',
+  'Europe/Paris',
+  'Africa/Nairobi',
+  'America/New_York',
+  'America/Chicago',
+  'America/Denver',
+  'America/Los_Angeles',
+  'Australia/Sydney',
+  'Pacific/Auckland',
+];
+
+export function getTimeZoneOptions(): string[] {
+  try {
+    const intlWithSupport = Intl as unknown as {
+      supportedValuesOf?: (key: string) => string[];
+    };
+    const zones = intlWithSupport.supportedValuesOf?.('timeZone');
+    if (zones && zones.length > 0) {
+      return Array.from(new Set(['UTC', ...zones])).sort((a, b) =>
+        a.localeCompare(b)
+      );
+    }
+  } catch {
+    // Fall back to the curated list below
+  }
+  return FALLBACK_TIME_ZONES;
+}
+
 export function getInitials(name: string): string {
   const cleaned = (name || '').trim();
   if (!cleaned) return '?';

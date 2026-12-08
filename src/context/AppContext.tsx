@@ -42,7 +42,12 @@ import type {
   ThemeMode,
   UserProfile,
 } from '../types';
-import { OWNER_PERMISSIONS } from '../utils/helpers';
+import {
+  AUTO_TIME_ZONE,
+  OWNER_PERMISSIONS,
+  clampSpecialDaysWindow,
+  resolveTimeZone,
+} from '../utils/helpers';
 
 export type SyncStatus = 'synced' | 'offline' | 'syncing';
 
@@ -66,6 +71,14 @@ interface AppContextValue {
   setTheme: (theme: ThemeMode) => Promise<void>;
   language: LanguageCode;
   setLanguage: (lang: LanguageCode) => Promise<void>;
+  /** Resolved IANA time zone used for the home greeting. */
+  timezone: string;
+  /** Stored preference: 'auto' or an IANA time zone. */
+  timezonePreference: string;
+  setTimezone: (timezone: string) => Promise<void>;
+  /** Number of upcoming days (2-7) of special days shown on Home. */
+  specialDaysWindow: number;
+  setSpecialDaysWindow: (days: number) => Promise<void>;
   syncStatus: SyncStatus;
   pendingInvites: ManagerInvite[];
   pendingIncomingTransfers: ChurchTransfer[];
@@ -126,6 +139,26 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return 'en';
     }
   });
+  const [timezonePreference, setTimezonePreferenceState] = useState<string>(() => {
+    try {
+      return localStorage.getItem('mc_timezone') || AUTO_TIME_ZONE;
+    } catch {
+      return AUTO_TIME_ZONE;
+    }
+  });
+  const [specialDaysWindow, setSpecialDaysWindowState] = useState<number>(() => {
+    try {
+      return clampSpecialDaysWindow(
+        localStorage.getItem('mc_special_days_window') ?? 7
+      );
+    } catch {
+      return 7;
+    }
+  });
+  const timezone = useMemo(
+    () => resolveTimeZone(timezonePreference),
+    [timezonePreference]
+  );
 
   const [isOnline, setIsOnline] = useState<boolean>(
     typeof navigator !== 'undefined' ? navigator.onLine : true
@@ -231,6 +264,25 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           i18n.changeLanguage(resolvedLang);
           try {
             localStorage.setItem('mc_language', resolvedLang);
+          } catch {
+            // ignore
+          }
+          const resolvedTimeZone = prof.timezone || AUTO_TIME_ZONE;
+          setTimezonePreferenceState(resolvedTimeZone);
+          try {
+            localStorage.setItem('mc_timezone', resolvedTimeZone);
+          } catch {
+            // ignore
+          }
+          const resolvedSpecialDaysWindow = clampSpecialDaysWindow(
+            prof.special_days_window ?? 7
+          );
+          setSpecialDaysWindowState(resolvedSpecialDaysWindow);
+          try {
+            localStorage.setItem(
+              'mc_special_days_window',
+              String(resolvedSpecialDaysWindow)
+            );
           } catch {
             // ignore
           }
@@ -618,6 +670,48 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [firebaseUser, i18n]
   );
 
+  const setTimezone = useCallback(
+    async (nextTimezone: string) => {
+      const value = nextTimezone.trim() || AUTO_TIME_ZONE;
+      setTimezonePreferenceState(value);
+      try {
+        localStorage.setItem('mc_timezone', value);
+      } catch {
+        // ignore
+      }
+      if (firebaseUser) {
+        try {
+          await updateUserPreferences(firebaseUser.uid, { timezone: value });
+        } catch {
+          // ignore
+        }
+      }
+    },
+    [firebaseUser]
+  );
+
+  const setSpecialDaysWindow = useCallback(
+    async (days: number) => {
+      const value = clampSpecialDaysWindow(days);
+      setSpecialDaysWindowState(value);
+      try {
+        localStorage.setItem('mc_special_days_window', String(value));
+      } catch {
+        // ignore
+      }
+      if (firebaseUser) {
+        try {
+          await updateUserPreferences(firebaseUser.uid, {
+            special_days_window: value,
+          });
+        } catch {
+          // ignore
+        }
+      }
+    },
+    [firebaseUser]
+  );
+
   const signIn = useCallback(async () => {
     await signInWithGoogle();
   }, []);
@@ -648,6 +742,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setTheme,
     language,
     setLanguage,
+    timezone,
+    timezonePreference,
+    setTimezone,
+    specialDaysWindow,
+    setSpecialDaysWindow,
     syncStatus,
     pendingInvites,
     pendingIncomingTransfers,

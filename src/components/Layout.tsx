@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   Bell,
@@ -12,7 +12,6 @@ import {
   Menu,
   Moon,
   Settings,
-  Sparkles,
   Sun,
   Users,
   X,
@@ -22,6 +21,8 @@ import { useTranslation } from 'react-i18next';
 import { useApp } from '../context/AppContext';
 import { SyncBadge } from './SyncBadge';
 import { PendingInvitesModal } from './PendingInvitesModal';
+import { CrossLogo } from './CrossLogo';
+import { getGreetingKey } from '../utils/helpers';
 
 export const Layout: React.FC = () => {
   const { t } = useTranslation();
@@ -36,12 +37,27 @@ export const Layout: React.FC = () => {
     pendingInvites,
     pendingIncomingTransfers,
     profile,
+    firebaseUser,
     theme,
     setTheme,
+    timezone,
   } = useApp();
 
   const [invitesModalOpen, setInvitesModalOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const displayName =
+    profile?.display_name ||
+    firebaseUser?.displayName ||
+    firebaseUser?.email?.split('@')[0] ||
+    t('app.subtitle');
+  const greetingKey = getGreetingKey(timezone, now);
 
   const isOwnerOfAny = useMemo(
     () => bundles.some((b) => b.myRole === 'Owner'),
@@ -127,7 +143,7 @@ export const Layout: React.FC = () => {
       <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-64 lg:flex-col lg:border-r lg:border-slate-200/80 lg:bg-white dark:lg:border-white/[0.08] dark:lg:bg-[#0D0E13]">
         <div className="flex h-14 items-center gap-3 border-b border-slate-100 px-4 dark:border-white/[0.06]">
           <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-[#002E6E] text-white shadow-sm dark:bg-[#111317] dark:text-[#06B6D4] dark:ring-1 dark:ring-[#06B6D4]/40 dark:shadow-[0_0_15px_-3px_rgba(6,182,212,0.4)]">
-            <Sparkles className="h-4 w-4 text-[#00BAF2] dark:text-[#2DD4BF]" />
+            <CrossLogo className="h-4 w-4 text-[#00BAF2] dark:text-[#2DD4BF]" />
           </div>
           <div className="min-w-0">
             <p className="truncate text-sm font-bold tracking-tight text-[#002E6E] dark:text-white">
@@ -219,19 +235,37 @@ export const Layout: React.FC = () => {
                   <ArrowLeft className="h-5 w-5" />
                 </button>
               ) : mobileHeaderInfo.isHome ? (
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#002E6E] text-white dark:bg-[#111317] dark:text-[#06B6D4] dark:ring-1 dark:ring-[#06B6D4]/40 dark:shadow-[0_0_12px_-2px_rgba(6,182,212,0.45)]">
-                  <Sparkles className="h-4 w-4 text-[#00BAF2] dark:text-[#2DD4BF]" />
-                </div>
-              ) : null}
-              <h1 className="truncate text-[17px] font-bold tracking-tight text-[#002E6E] dark:text-white">
-                {mobileHeaderInfo.title}
-              </h1>
+                <>
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#002E6E] text-white dark:bg-[#111317] dark:text-[#06B6D4] dark:ring-1 dark:ring-[#06B6D4]/40 dark:shadow-[0_0_12px_-2px_rgba(6,182,212,0.45)]">
+                    <CrossLogo className="h-4 w-4 text-[#00BAF2] dark:text-[#2DD4BF]" />
+                  </div>
+                  <p className="min-w-0 truncate text-[13.5px] font-bold tracking-tight text-[#002E6E] dark:text-white sm:text-[15px]">
+                    {t(greetingKey)},{' '}
+                    <span className="text-[#0F766E] dark:text-[#2DD4BF]">
+                      {displayName}
+                    </span>
+                  </p>
+                </>
+              ) : (
+                <h1 className="truncate text-[17px] font-bold tracking-tight text-[#002E6E] dark:text-white">
+                  {mobileHeaderInfo.title}
+                </h1>
+              )}
             </div>
 
             <div className="hidden items-center gap-2 lg:flex">
-              <span className="text-xs font-medium text-slate-500 dark:text-[#94A3B8]">
-                {t('app.subtitle')}
-              </span>
+              {mobileHeaderInfo.isHome ? (
+                <p className="text-sm font-semibold tracking-tight text-[#002E6E] dark:text-white">
+                  {t(greetingKey)},{' '}
+                  <span className="text-[#0F766E] dark:text-[#2DD4BF]">
+                    {displayName}
+                  </span>
+                </p>
+              ) : (
+                <span className="text-xs font-medium text-slate-500 dark:text-[#94A3B8]">
+                  {t('app.subtitle')}
+                </span>
+              )}
             </div>
 
             {/* Right Controls */}
@@ -374,7 +408,7 @@ export const Layout: React.FC = () => {
             <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3.5 dark:border-white/[0.08]">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#002E6E] text-white dark:bg-[#0D0E13] dark:text-[#06B6D4] dark:ring-1 dark:ring-[#06B6D4]/40">
-                  <Sparkles className="h-4 w-4 text-[#00BAF2] dark:text-[#2DD4BF]" />
+                  <CrossLogo className="h-4 w-4 text-[#00BAF2] dark:text-[#2DD4BF]" />
                 </div>
                 <div className="min-w-0">
                   <p className="truncate text-sm font-bold text-slate-900 dark:text-white">

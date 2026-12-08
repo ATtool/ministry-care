@@ -1,7 +1,7 @@
 import React from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { Sparkles } from 'lucide-react';
 import { AppProvider, useApp } from './context/AppContext';
+import { CrossLogo } from './components/CrossLogo';
 import { ToastContainer } from './components/ToastContainer';
 import { Layout } from './components/Layout';
 import { LoginPage } from './pages/LoginPage';
@@ -26,7 +26,7 @@ const AppRoutes: React.FC = () => {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-[#F4F7FB] text-[#0F172A] dark:bg-[#080B11] dark:text-white">
         <div className="flex h-12 w-12 animate-pulse items-center justify-center rounded-2xl bg-[#0082E6] text-white shadow-lg dark:bg-[#111317] dark:text-[#06B6D4] dark:ring-1 dark:ring-[#06B6D4]/40 dark:shadow-[0_0_24px_rgba(6,182,212,0.35)]">
-          <Sparkles className="h-6 w-6" />
+          <CrossLogo className="h-6 w-6" />
         </div>
         <p className="mt-3 text-xs font-medium text-slate-500 dark:text-[#94A3B8]">
           Ministry Care...

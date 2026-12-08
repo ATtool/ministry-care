@@ -8,6 +8,10 @@ import {
 import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
 import { auth, db, googleProvider } from './firebase';
 import type { LanguageCode, ThemeMode, UserProfile } from '../types';
+import {
+  AUTO_TIME_ZONE,
+  clampSpecialDaysWindow,
+} from '../utils/helpers';
 
 export async function signInWithGoogle(): Promise<User | null> {
   try {
@@ -65,9 +69,15 @@ export async function ensureUserProfile(user: User): Promise<UserProfile> {
 
   let savedTheme: ThemeMode = 'dark';
   let savedLang: LanguageCode = 'en';
+  let savedTimeZone = AUTO_TIME_ZONE;
+  let savedSpecialDaysWindow = 7;
   try {
     if (localStorage.getItem('theme') === 'light') savedTheme = 'light';
     if (localStorage.getItem('mc_language') === 'ta') savedLang = 'ta';
+    savedTimeZone = localStorage.getItem('mc_timezone') || AUTO_TIME_ZONE;
+    savedSpecialDaysWindow = clampSpecialDaysWindow(
+      localStorage.getItem('mc_special_days_window') ?? 7
+    );
   } catch {
     // ignore storage errors
   }
@@ -78,6 +88,8 @@ export async function ensureUserProfile(user: User): Promise<UserProfile> {
     display_name: user.displayName || (user.email ? user.email.split('@')[0] : 'Pastor'),
     language: savedLang,
     theme: savedTheme,
+    timezone: savedTimeZone,
+    special_days_window: savedSpecialDaysWindow,
     created_at: now,
     updated_at: now,
   };
@@ -88,7 +100,12 @@ export async function ensureUserProfile(user: User): Promise<UserProfile> {
 
 export async function updateUserPreferences(
   uid: string,
-  updates: Partial<Pick<UserProfile, 'language' | 'theme' | 'display_name'>>
+  updates: Partial<
+    Pick<
+      UserProfile,
+      'language' | 'theme' | 'display_name' | 'timezone' | 'special_days_window'
+    >
+  >
 ): Promise<void> {
   const ref = doc(db, 'users', uid);
   await updateDoc(ref, {

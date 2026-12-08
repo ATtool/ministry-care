@@ -1,11 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import {
-  Bell,
-  Building2,
-  Cake,
   CalendarCheck,
+  Cake,
   ChevronRight,
-  FileBarChart,
   Gem,
   HeartHandshake,
   MessageCircle,
@@ -23,41 +20,26 @@ import {
   computeFamilyVisitReminders,
   getUpcomingSpecialDays,
   makeWhatsAppLink,
+  type AbsenteeAlertItem,
+  type FamilyVisitReminderItem,
 } from '../utils/helpers';
 
-function getGreetingKey(): 'home.goodMorning' | 'home.goodAfternoon' | 'home.goodEvening' {
-  const hour = new Date().getHours();
-  if (hour < 12) return 'home.goodMorning';
-  if (hour < 17) return 'home.goodAfternoon';
-  return 'home.goodEvening';
-}
+const HOME_LIST_LIMIT = 8;
 
 export const HomePage: React.FC = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { bundles, selectedChurchId, profile, firebaseUser } = useApp();
+  const {
+    bundles,
+    selectedChurchId,
+    specialDaysWindow,
+  } = useApp();
   const [quickDrawerOpen, setQuickDrawerOpen] = useState(false);
-
-  const displayName =
-    profile?.display_name ||
-    firebaseUser?.displayName ||
-    firebaseUser?.email?.split('@')[0] ||
-    'Pastor';
 
   const scopedBundles = useMemo(() => {
     if (selectedChurchId === 'all') return bundles;
     return bundles.filter((b) => b.church.id === selectedChurchId);
   }, [bundles, selectedChurchId]);
-
-  const pendingApprovalsCount = useMemo(() => {
-    return scopedBundles
-      .filter((b) => b.myRole === 'Owner')
-      .reduce(
-        (acc, b) =>
-          acc + b.pendingChanges.filter((p) => p.status === 'pending').length,
-        0
-      );
-  }, [scopedBundles]);
 
   const specialDays = useMemo(() => {
     const allMembers = scopedBundles.flatMap((b) =>
@@ -67,16 +49,17 @@ export const HomePage: React.FC = () => {
         churchName: b.church.name,
       }))
     );
-    return getUpcomingSpecialDays(allMembers, 7);
-  }, [scopedBundles]);
+    return getUpcomingSpecialDays(allMembers, specialDaysWindow);
+  }, [scopedBundles, specialDaysWindow]);
 
-  // STRICT MAIN WORSHIP ONLY
-  const mainAttendanceStats = useMemo(() => {
+  // Strict main-worship attendance and absentee alerts
+  const mainWorship = useMemo(() => {
+    const alerts: AbsenteeAlertItem[] = [];
+    let hasMainSession = false;
     let totalLastAttended = 0;
     let totalLastAbsent = 0;
     let totalYellow = 0;
     let totalRed = 0;
-    let hasMainSession = false;
 
     for (const b of scopedBundles) {
       const res = computeAbsenteeAlerts(
@@ -92,7 +75,14 @@ export const HomePage: React.FC = () => {
         totalYellow += res.yellowCount;
         totalRed += res.redCount;
       }
+      alerts.push(...res.alerts);
     }
+
+    alerts.sort(
+      (a, b) =>
+        b.consecutiveAbsent - a.consecutiveAbsent ||
+        a.member.name.localeCompare(b.member.name)
+    );
 
     return {
       hasMainSession,
@@ -100,60 +90,95 @@ export const HomePage: React.FC = () => {
       totalLastAbsent,
       totalYellow,
       totalRed,
+      alerts,
     };
   }, [scopedBundles]);
 
-  const visitStats = useMemo(() => {
-    let overdue = 0;
-    let dueSoon = 0;
+  // House visit reminders, listed family by family
+  const visitReminders = useMemo(() => {
+    const all: FamilyVisitReminderItem[] = [];
     for (const b of scopedBundles) {
       const res = computeFamilyVisitReminders(
         b.members,
         b.church.id,
         b.church.name
       );
-      overdue += res.overdue.length;
-      dueSoon += res.dueSoon.length;
+      all.push(...res.overdue, ...res.dueSoon);
+    }
+    all.sort((a, b) => {
+      if (a.status !== b.status) return a.status === 'overdue' ? -1 : 1;
+      if (a.daysSince === null && b.daysSince !== null) return -1;
+      if (a.daysSince !== null && b.daysSince === null) return 1;
+      return (b.daysSince ?? 0) - (a.daysSince ?? 0);
+    });
+    return all;
+  }, [scopedBundles]);
+
+  const visitCounts = useMemo(() => {
+    let overdue = 0;
+    let dueSoon = 0;
+    for (const item of visitReminders) {
+      if (item.status === 'overdue') overdue += 1;
+      else dueSoon += 1;
     }
     return { overdue, dueSoon };
-  }, [scopedBundles]);
+  }, [visitReminders]);
+
+  const absenceLabel = (level: AbsenteeAlertItem['level']) => {
+    if (level === 'red') return t('home.absenceThreeWeeks');
+    if (level === 'yellow') return t('home.absenceTwoWeeks');
+    return t('home.absenceOneWeek');
+  };
+
+  const alertStyles = (level: AbsenteeAlertItem['level']) => {
+    if (level === 'red') {
+      return {
+        badge:
+          'bg-red-500/12 text-red-600 dark:bg-[#DC2626]/25 dark:text-[#F87171]',
+        dot: 'bg-[#EF4444]',
+        card: 'border-red-200/80 dark:border-[#EF4444]/30',
+      };
+    }
+    if (level === 'yellow') {
+      return {
+        badge:
+          'bg-amber-500/15 text-amber-700 dark:bg-[#D97706]/25 dark:text-[#FCD34D]',
+        dot: 'bg-[#F59E0B]',
+        card: 'border-amber-200/80 dark:border-[#F59E0B]/30',
+      };
+    }
+    return {
+      badge:
+        'bg-slate-500/10 text-slate-600 dark:bg-white/[0.06] dark:text-[#94A3B8]',
+      dot: 'bg-slate-400',
+      card: 'border-slate-200/80 dark:border-white/[0.08]',
+    };
+  };
 
   const quickActions = [
     {
-      label: t('nav.attendance'),
+      label: t('attendance.takeTab'),
+      desc: t('home.mainWorshipTitle'),
       icon: CalendarCheck,
       to: '/attendance',
-      cardStyle:
-        'border-emerald-200/90 hover:border-emerald-400 dark:border-[#22C55E]/35 dark:hover:border-[#22C55E]/70 dark:shadow-[0_0_15px_-4px_rgba(34,197,94,0.28)]',
-      iconWrapStyle:
-        'bg-emerald-500/12 text-emerald-600 dark:bg-[#15803D]/30 dark:text-[#4ADE80] dark:ring-1 dark:ring-[#22C55E]/40',
+      glow: 'neon-glow-green',
+      iconColor: 'text-[#22C55E]',
     },
     {
-      label: t('members.logVisit'),
-      icon: Plus,
+      label: t('visits.quickLogTab').replace(/^\+\s*/, ''),
+      desc: t('home.visitReminderTitle'),
+      icon: HeartHandshake,
       to: '/visits?tab=log',
-      cardStyle:
-        'border-amber-200/90 hover:border-amber-400 dark:border-[#F59E0B]/35 dark:hover:border-[#F59E0B]/70 dark:shadow-[0_0_15px_-4px_rgba(245,158,11,0.28)]',
-      iconWrapStyle:
-        'bg-amber-500/12 text-amber-600 dark:bg-[#D97706]/25 dark:text-[#FCD34D] dark:ring-1 dark:ring-[#F59E0B]/40',
+      glow: 'neon-glow-amber',
+      iconColor: 'text-[#F59E0B]',
     },
     {
       label: t('nav.members'),
+      desc: t('members.title'),
       icon: Users,
       to: '/members',
-      cardStyle:
-        'border-cyan-200/90 hover:border-cyan-400 dark:border-[#06B6D4]/35 dark:hover:border-[#06B6D4]/70 dark:shadow-[0_0_15px_-4px_rgba(6,182,212,0.3)]',
-      iconWrapStyle:
-        'bg-cyan-500/12 text-cyan-700 dark:bg-[#06B6D4]/20 dark:text-[#2DD4BF] dark:ring-1 dark:ring-[#06B6D4]/40',
-    },
-    {
-      label: t('nav.reports'),
-      icon: FileBarChart,
-      to: '/reports',
-      cardStyle:
-        'border-blue-200/90 hover:border-blue-400 dark:border-[#3B82F6]/35 dark:hover:border-[#3B82F6]/70 dark:shadow-[0_0_15px_-4px_rgba(59,130,246,0.28)]',
-      iconWrapStyle:
-        'bg-blue-500/12 text-blue-600 dark:bg-[#2563EB]/25 dark:text-[#60A5FA] dark:ring-1 dark:ring-[#3B82F6]/40',
+      glow: 'neon-glow-cyan',
+      iconColor: 'text-[#06B6D4]',
     },
   ];
 
@@ -161,155 +186,234 @@ export const HomePage: React.FC = () => {
     <div className="space-y-3 lg:space-y-4">
       <ChurchSelectorBar />
 
-      {/* Welcome Bar */}
-      <div className="app-section neon-glow-cyan px-4 py-3.5 sm:px-5 sm:py-4">
-        <p className="text-base font-bold tracking-tight text-slate-900 dark:text-white sm:text-lg">
-          {t(getGreetingKey())},{' '}
-          <span className="text-[#0F766E] dark:text-[#2DD4BF]">{displayName}</span>
-        </p>
-        <p className="mt-0.5 text-xs font-medium text-slate-500 dark:text-[#94A3B8] sm:text-sm">
-          {t('home.welcomeToApp')}
-        </p>
-      </div>
-
-      {/* 1. Pending Manager Approvals Slim Alert */}
-      {pendingApprovalsCount > 0 && (
-        <button
-          type="button"
-          onClick={() => navigate('/approvals')}
-          className="app-section neon-glow-amber flex w-full items-center justify-between gap-2 px-4 py-3 text-left transition active:scale-[0.99]"
-        >
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-amber-500/15 text-amber-600 dark:bg-[#D97706]/25 dark:text-[#FCD34D] dark:ring-1 dark:ring-[#F59E0B]/40">
-              <Bell className="h-4 w-4" />
-            </span>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">
-                {t('home.pendingApprovalsTitle')}
-              </p>
-              <p className="text-xs font-medium text-amber-700 dark:text-[#FCD34D]">
-                {t('home.changesWaiting', { count: pendingApprovalsCount })}
-              </p>
-            </div>
+      {/* Main Worship Attendance & Alerts */}
+      <section className="app-section neon-glow-green overflow-hidden">
+        <div className="border-b border-slate-100 px-4 py-3 dark:border-white/[0.07]">
+          <div className="flex items-center gap-2">
+            <CalendarCheck className="h-4 w-4 text-emerald-600 dark:text-[#4ADE80]" />
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+              {t('home.mainWorshipTitle')}
+            </h2>
           </div>
-          <ChevronRight className="h-4 w-4 shrink-0 text-slate-400 dark:text-[#94A3B8]" />
-        </button>
-      )}
+          <p className="mt-0.5 text-[11px] text-slate-500 dark:text-[#94A3B8]">
+            {t('home.mainWorshipOnlyNote')}
+          </p>
 
-      {/* Action Bento Bar (100px rounded-2xl pills with colored borders & glows) */}
-      <div className="grid grid-cols-4 gap-2 sm:gap-3">
-        {quickActions.map((act) => {
-          const Icon = act.icon;
-          return (
-            <button
-              key={act.to}
-              type="button"
-              onClick={() => navigate(act.to)}
-              className={`app-section flex h-[96px] flex-col items-center justify-center gap-2 rounded-2xl px-1.5 text-center transition duration-150 active:scale-95 sm:h-[104px] ${act.cardStyle}`}
-            >
-              <span
-                className={`flex h-11 w-11 items-center justify-center rounded-2xl ${act.iconWrapStyle}`}
-              >
-                <Icon className="h-5 w-5" strokeWidth={2} />
+          {mainWorship.hasMainSession && (
+            <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/12 px-2 py-0.5 font-semibold text-emerald-700 dark:bg-[#15803D]/30 dark:text-[#4ADE80]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" />
+                {mainWorship.totalLastAttended} {t('attendance.present')}
               </span>
-              <span className="max-w-full truncate px-1 text-[11px] font-semibold text-slate-800 dark:text-white sm:text-xs">
-                {act.label}
+              <span className="inline-flex items-center gap-1 rounded-full bg-red-500/10 px-2 py-0.5 font-semibold text-red-600 dark:bg-[#DC2626]/20 dark:text-[#F87171]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#EF4444]" />
+                {mainWorship.totalLastAbsent} {t('attendance.absent')}
               </span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Main Worship Attendance & Alerts Widget (Green Glow) */}
-      <div className="space-y-2.5 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">
-        <button
-          type="button"
-          onClick={() => navigate('/attendance?tab=alerts')}
-          className="app-section neon-glow-green flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition active:scale-[0.99]"
-        >
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-700 dark:bg-[#15803D]/30 dark:text-[#4ADE80] dark:ring-1 dark:ring-[#22C55E]/40">
-              <CalendarCheck className="h-5 w-5" />
-            </span>
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                {t('home.mainWorshipTitle')}
-              </p>
-              {!mainAttendanceStats.hasMainSession ? (
-                <p className="mt-0.5 text-xs text-slate-500 dark:text-[#94A3B8]">
-                  {t('home.noMainSessionYet')}
-                </p>
-              ) : (
-                <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/12 px-2 py-0.5 font-semibold text-emerald-700 dark:bg-[#15803D]/30 dark:text-[#4ADE80]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" />
-                    {mainAttendanceStats.totalLastAttended} {t('attendance.present')}
-                  </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-red-500/10 px-2 py-0.5 font-semibold text-red-600 dark:bg-[#DC2626]/20 dark:text-[#F87171]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#EF4444]" />
-                    {mainAttendanceStats.totalLastAbsent} {t('attendance.absent')}
-                  </span>
-                  {(mainAttendanceStats.totalYellow > 0 || mainAttendanceStats.totalRed > 0) && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 font-semibold text-amber-700 dark:bg-[#D97706]/25 dark:text-[#FCD34D]">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B]" />
-                      {mainAttendanceStats.totalYellow + mainAttendanceStats.totalRed} alerts
-                    </span>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-          <ChevronRight className="h-4 w-4 shrink-0 text-slate-400 dark:text-[#94A3B8]" />
-        </button>
-
-        {/* House Visits Reminder Widget (Amber/Red Glow) */}
-        <button
-          type="button"
-          onClick={() => navigate('/visits?tab=needs')}
-          className={`app-section ${visitStats.overdue > 0 ? 'neon-glow-red' : 'neon-glow-amber'} flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition active:scale-[0.99]`}
-        >
-          <div className="flex min-w-0 items-center gap-3">
-            <span
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${
-                visitStats.overdue > 0
-                  ? 'bg-red-500/12 text-red-600 dark:bg-[#DC2626]/25 dark:text-[#F87171] dark:ring-1 dark:ring-[#EF4444]/40'
-                  : 'bg-amber-500/15 text-amber-600 dark:bg-[#D97706]/25 dark:text-[#FCD34D] dark:ring-1 dark:ring-[#F59E0B]/40'
-              }`}
-            >
-              <HeartHandshake className="h-5 w-5" />
-            </span>
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                {t('home.visitReminderTitle')}
-              </p>
-              <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/12 px-2 py-0.5 font-semibold text-amber-700 dark:bg-[#D97706]/25 dark:text-[#FCD34D]">
+              {mainWorship.totalYellow > 0 && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 font-semibold text-amber-700 dark:bg-[#D97706]/25 dark:text-[#FCD34D]">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B]" />
-                  {visitStats.dueSoon} {t('home.dueSoon')}
+                  {t('home.alertChip', {
+                    level: t('home.weekTwo'),
+                    count: mainWorship.totalYellow,
+                  })}
                 </span>
+              )}
+              {mainWorship.totalRed > 0 && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-red-500/12 px-2 py-0.5 font-semibold text-red-600 dark:bg-[#DC2626]/25 dark:text-[#F87171]">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#EF4444]" />
-                  {visitStats.overdue} {t('home.overdue')}
+                  {t('home.alertChip', {
+                    level: t('home.weekThreePlus'),
+                    count: mainWorship.totalRed,
+                  })}
                 </span>
-              </div>
+              )}
             </div>
-          </div>
-          <ChevronRight className="h-4 w-4 shrink-0 text-slate-400 dark:text-[#94A3B8]" />
-        </button>
-      </div>
+          )}
+        </div>
 
-      {/* Special Days List (Blue/Cyan Glow) */}
-      <div className="app-section neon-glow-blue overflow-hidden">
-        <div className="flex items-center gap-2 border-b border-slate-100 px-4 py-3 dark:border-white/[0.07]">
-          <Cake className="h-4 w-4 text-[#0082E6] dark:text-[#3B82F6]" />
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-            {t('home.specialDaysTitle')}
-          </h2>
+        <div className="space-y-2 p-3">
+          {!mainWorship.hasMainSession ? (
+            <p className="rounded-2xl border border-dashed border-slate-200/80 px-3 py-4 text-xs text-slate-500 dark:border-white/[0.08] dark:text-[#94A3B8]">
+              {t('home.noMainSessionYet')}
+            </p>
+          ) : mainWorship.alerts.length === 0 ? (
+            <p className="rounded-2xl border border-dashed border-emerald-200/80 px-3 py-4 text-xs text-emerald-700 dark:border-[#22C55E]/25 dark:text-[#4ADE80]">
+              {t('home.noMainAlerts')}
+            </p>
+          ) : (
+            <>
+              {mainWorship.alerts.slice(0, HOME_LIST_LIMIT).map((item) => {
+                const style = alertStyles(item.level);
+                return (
+                  <button
+                    key={`${item.churchId}_${item.member.id}`}
+                    type="button"
+                    onClick={() => navigate('/attendance?tab=alerts')}
+                    className={`flex w-full items-center justify-between gap-2.5 rounded-2xl border bg-[#F8FAFC] p-2.5 text-left transition active:scale-[0.99] dark:bg-[#0D0E13] ${style.card}`}
+                  >
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <Avatar name={item.member.name} size="sm" />
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-semibold text-slate-900 dark:text-white sm:text-sm">
+                          {item.member.name}
+                        </p>
+                        <p className="mt-0.5 truncate text-[11px] text-slate-500 dark:text-[#94A3B8]">
+                          {scopedBundles.length > 1
+                            ? `${item.churchName} · `
+                            : ''}
+                          {absenceLabel(item.level)}
+                        </p>
+                      </div>
+                    </div>
+                    <span
+                      className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${style.badge}`}
+                    >
+                      <span className={`h-1.5 w-1.5 rounded-full ${style.dot}`} />
+                      {item.consecutiveAbsent >= 3
+                        ? t('home.weekThreePlus')
+                        : item.consecutiveAbsent === 2
+                          ? t('home.weekTwo')
+                          : t('home.weekOne')}
+                    </span>
+                  </button>
+                );
+              })}
+              {mainWorship.alerts.length > HOME_LIST_LIMIT && (
+                <button
+                  type="button"
+                  onClick={() => navigate('/attendance?tab=alerts')}
+                  className="flex w-full items-center justify-center gap-1 rounded-2xl border border-slate-200/80 py-2 text-[11px] font-semibold text-[#0082E6] dark:border-white/[0.08] dark:text-[#2DD4BF]"
+                >
+                  {t('home.viewAllAlerts', {
+                    count: mainWorship.alerts.length,
+                  })}
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </>
+          )}
+        </div>
+      </section>
+
+      {/* House Visit Reminders */}
+      <section className="app-section neon-glow-amber overflow-hidden">
+        <div className="border-b border-slate-100 px-4 py-3 dark:border-white/[0.07]">
+          <div className="flex items-center gap-2">
+            <HeartHandshake className="h-4 w-4 text-amber-600 dark:text-[#FCD34D]" />
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+              {t('home.visitReminderTitle')}
+            </h2>
+          </div>
+          <p className="mt-0.5 text-[11px] text-slate-500 dark:text-[#94A3B8]">
+            {t('home.visitSectionDesc')}
+          </p>
+
+          <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/12 px-2 py-0.5 font-semibold text-amber-700 dark:bg-[#D97706]/25 dark:text-[#FCD34D]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B]" />
+              {visitCounts.dueSoon} {t('home.dueSoon')}
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-red-500/12 px-2 py-0.5 font-semibold text-red-600 dark:bg-[#DC2626]/25 dark:text-[#F87171]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#EF4444]" />
+              {visitCounts.overdue} {t('home.overdue')}
+            </span>
+          </div>
+        </div>
+
+        <div className="space-y-2 p-3">
+          {visitReminders.length === 0 ? (
+            <p className="rounded-2xl border border-dashed border-emerald-200/80 px-3 py-4 text-xs text-emerald-700 dark:border-[#22C55E]/25 dark:text-[#4ADE80]">
+              {t('home.noVisitReminders')}
+            </p>
+          ) : (
+            <>
+              {visitReminders.slice(0, HOME_LIST_LIMIT).map((item) => {
+                const overdue = item.status === 'overdue';
+                return (
+                  <button
+                    key={`${item.churchId}_${item.familyKey}`}
+                    type="button"
+                    onClick={() => navigate('/visits?tab=needs')}
+                    className={`flex w-full items-center justify-between gap-2.5 rounded-2xl border bg-[#F8FAFC] p-2.5 text-left transition active:scale-[0.99] dark:bg-[#0D0E13] ${
+                      overdue
+                        ? 'border-red-200/80 dark:border-[#EF4444]/30'
+                        : 'border-amber-200/80 dark:border-[#F59E0B]/30'
+                    }`}
+                  >
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <span
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
+                          overdue
+                            ? 'bg-red-500/12 text-red-600 dark:bg-[#DC2626]/25 dark:text-[#F87171]'
+                            : 'bg-amber-500/15 text-amber-700 dark:bg-[#D97706]/25 dark:text-[#FCD34D]'
+                        }`}
+                      >
+                        <HeartHandshake className="h-4 w-4" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-semibold text-slate-900 dark:text-white sm:text-sm">
+                          {item.headName}
+                        </p>
+                        <p className="mt-0.5 truncate text-[11px] text-slate-500 dark:text-[#94A3B8]">
+                          {t('home.familyMembersCount', {
+                            count: item.memberCount,
+                          })}
+                          {scopedBundles.length > 1
+                            ? ` · ${item.churchName}`
+                            : ''}
+                          {' · '}
+                          {item.daysSince === null
+                            ? t('home.neverVisited')
+                            : t('home.lastVisitDaysAgo', {
+                                count: item.daysSince,
+                              })}
+                        </p>
+                      </div>
+                    </div>
+                    <span
+                      className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                        overdue
+                          ? 'bg-red-500/12 text-red-600 dark:bg-[#DC2626]/25 dark:text-[#F87171]'
+                          : 'bg-amber-500/15 text-amber-700 dark:bg-[#D97706]/25 dark:text-[#FCD34D]'
+                      }`}
+                    >
+                      {overdue ? t('home.overdueLabel') : t('home.dueSoonLabel')}
+                    </span>
+                  </button>
+                );
+              })}
+              {visitReminders.length > HOME_LIST_LIMIT && (
+                <button
+                  type="button"
+                  onClick={() => navigate('/visits?tab=needs')}
+                  className="flex w-full items-center justify-center gap-1 rounded-2xl border border-slate-200/80 py-2 text-[11px] font-semibold text-[#0082E6] dark:border-white/[0.08] dark:text-[#2DD4BF]"
+                >
+                  {t('home.viewAllVisits', { count: visitReminders.length })}
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </>
+          )}
+        </div>
+      </section>
+
+      {/* Special Days List */}
+      <section className="app-section neon-glow-blue overflow-hidden">
+        <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-3 dark:border-white/[0.07]">
+          <div className="flex items-center gap-2">
+            <Cake className="h-4 w-4 text-[#0082E6] dark:text-[#3B82F6]" />
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+              {t('home.specialDaysTitle', { count: specialDaysWindow })}
+            </h2>
+          </div>
+          <span className="rounded-full bg-blue-500/10 px-2 py-0.5 text-[10px] font-semibold text-[#0082E6] dark:bg-[#3B82F6]/20 dark:text-[#60A5FA]">
+            {specialDays.length}
+          </span>
         </div>
 
         {specialDays.length === 0 ? (
           <p className="px-4 py-4 text-xs text-slate-500 dark:text-[#94A3B8]">
-            {t('home.noSpecialDays')}
+            {t('home.noSpecialDays', { count: specialDaysWindow })}
           </p>
         ) : (
           <div className="divide-y divide-slate-100 dark:divide-white/[0.06]">
@@ -379,13 +483,13 @@ export const HomePage: React.FC = () => {
             })}
           </div>
         )}
-      </div>
+      </section>
 
       {/* Circular Neon-Cyan FAB Overlay */}
       <button
         type="button"
         onClick={() => setQuickDrawerOpen(true)}
-        aria-label="Quick Actions"
+        aria-label={t('home.quickActions')}
         className="app-fab"
       >
         <Plus className="h-6 w-6" strokeWidth={2.5} />
@@ -398,7 +502,7 @@ export const HomePage: React.FC = () => {
             <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-slate-200 dark:bg-white/20 sm:hidden" />
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                Quick Actions
+                {t('home.quickActions')}
               </h2>
               <button
                 type="button"
@@ -410,48 +514,7 @@ export const HomePage: React.FC = () => {
             </div>
 
             <div className="grid grid-cols-1 gap-2">
-              {[
-                {
-                  label: t('attendance.takeTab'),
-                  desc: t('home.mainWorshipTitle'),
-                  icon: CalendarCheck,
-                  to: '/attendance',
-                  glow: 'neon-glow-green',
-                  iconColor: 'text-[#22C55E]',
-                },
-                {
-                  label: t('visits.quickLogTab').replace(/^\+\s*/, ''),
-                  desc: t('home.visitReminderTitle'),
-                  icon: HeartHandshake,
-                  to: '/visits?tab=log',
-                  glow: 'neon-glow-amber',
-                  iconColor: 'text-[#F59E0B]',
-                },
-                {
-                  label: t('nav.members'),
-                  desc: t('members.title'),
-                  icon: Users,
-                  to: '/members',
-                  glow: 'neon-glow-cyan',
-                  iconColor: 'text-[#06B6D4]',
-                },
-                {
-                  label: t('nav.reports'),
-                  desc: t('reports.title'),
-                  icon: FileBarChart,
-                  to: '/reports',
-                  glow: 'neon-glow-blue',
-                  iconColor: 'text-[#3B82F6]',
-                },
-                {
-                  label: t('nav.churches'),
-                  desc: t('church.manageTitle'),
-                  icon: Building2,
-                  to: '/churches',
-                  glow: 'neon-glow-cyan',
-                  iconColor: 'text-[#2DD4BF]',
-                },
-              ].map((item) => {
+              {quickActions.map((item) => {
                 const Icon = item.icon;
                 return (
                   <button
