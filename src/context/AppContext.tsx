@@ -119,7 +119,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return 'dark';
     }
   });
-  const [language, setLanguageState] = useState<LanguageCode>('en');
+  const [language, setLanguageState] = useState<LanguageCode>(() => {
+    try {
+      return localStorage.getItem('mc_language') === 'ta' ? 'ta' : 'en';
+    } catch {
+      return 'en';
+    }
+  });
 
   const [isOnline, setIsOnline] = useState<boolean>(
     typeof navigator !== 'undefined' ? navigator.onLine : true
@@ -211,10 +217,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           setProfile(prof);
           setThemeState(prof.theme || 'dark');
           applyThemeToDOM(prof.theme || 'dark');
-          setLanguageState('en');
-          i18n.changeLanguage('en');
+          const resolvedLang: LanguageCode =
+            prof.language === 'ta'
+              ? 'ta'
+              : (() => {
+                  try {
+                    return localStorage.getItem('mc_language') === 'ta' ? 'ta' : 'en';
+                  } catch {
+                    return 'en';
+                  }
+                })();
+          setLanguageState(resolvedLang);
+          i18n.changeLanguage(resolvedLang);
           try {
-            localStorage.setItem('mc_language', 'en');
+            localStorage.setItem('mc_language', resolvedLang);
           } catch {
             // ignore
           }
@@ -404,7 +420,26 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               (snap) => {
                 if (snap.metadata.hasPendingWrites) setHasPendingWrites(true);
                 const members = snap.docs
-                  .map((d) => ({ ...(d.data() as Member), id: d.id }))
+                  .map((d) => {
+                    const raw = d.data() as Member;
+                    return {
+                      ...raw,
+                      id: d.id,
+                      family_head: raw.family_head || '',
+                      phone: raw.phone || '',
+                      whatsapp: raw.whatsapp || '',
+                      address: raw.address || '',
+                      village: raw.village || '',
+                      maps_link: raw.maps_link || '',
+                      birth_date: raw.birth_date || '',
+                      marriage_date: raw.marriage_date || '',
+                      anniversary_date: raw.anniversary_date || '',
+                      baptism_date: raw.baptism_date || '',
+                      blood_group: raw.blood_group || '',
+                      last_visit_date: raw.last_visit_date || '',
+                      notes: raw.notes || '',
+                    };
+                  })
                   .sort((a, b) => a.name.localeCompare(b.name));
                 updateBundle({ members });
               },

@@ -1,4 +1,4 @@
-export type LanguageCode = 'en';
+export type LanguageCode = 'en' | 'ta';
 export type ThemeMode = 'dark' | 'light';
 
 export type DayOfWeek =
@@ -98,17 +98,28 @@ export interface ChurchManager {
 }
 
 export type AttendanceCategory = 'Regular' | 'Outstation' | 'Inactive';
+export type FamilyRole = 'Head' | 'Spouse' | 'Child';
+export type Gender = 'Male' | 'Female';
+export type MaritalStatus = 'Single' | 'Married' | 'Divorced' | 'Widowed' | 'Separated';
+export type BaptismStatus = 'Baptized' | 'Unbaptized';
 
 export interface Member {
   id: string;
-  name: string;
+  family_id?: string;
+  family_role?: FamilyRole;
   family_head: string;
+  name: string;
+  gender?: Gender;
   phone: string;
   whatsapp: string;
   address: string;
   village: string;
+  maps_link?: string;
   birth_date: string;
+  marital_status?: MaritalStatus;
+  marriage_date?: string;
   anniversary_date: string;
+  baptism_status?: BaptismStatus;
   baptism_date: string;
   blood_group: string;
   attendance_category: AttendanceCategory;
@@ -137,6 +148,8 @@ export const VISIT_PURPOSES: VisitPurpose[] = [
 
 export interface HouseVisit {
   id: string;
+  family_id?: string;
+  family_name?: string;
   member_id: string;
   member_name: string;
   visit_date: string;

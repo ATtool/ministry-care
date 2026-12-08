@@ -20,16 +20,16 @@ import { ChurchSelectorBar } from '../components/ChurchSelectorBar';
 import { Avatar } from '../components/Avatar';
 import {
   computeAbsenteeAlerts,
-  computeVisitReminders,
+  computeFamilyVisitReminders,
   getUpcomingSpecialDays,
   makeWhatsAppLink,
 } from '../utils/helpers';
 
-function getGreetingPrefix(): string {
+function getGreetingKey(): 'home.goodMorning' | 'home.goodAfternoon' | 'home.goodEvening' {
   const hour = new Date().getHours();
-  if (hour < 12) return 'Good Morning';
-  if (hour < 17) return 'Good Afternoon';
-  return 'Good Evening';
+  if (hour < 12) return 'home.goodMorning';
+  if (hour < 17) return 'home.goodAfternoon';
+  return 'home.goodEvening';
 }
 
 export const HomePage: React.FC = () => {
@@ -107,7 +107,11 @@ export const HomePage: React.FC = () => {
     let overdue = 0;
     let dueSoon = 0;
     for (const b of scopedBundles) {
-      const res = computeVisitReminders(b.members, b.church.id, b.church.name);
+      const res = computeFamilyVisitReminders(
+        b.members,
+        b.church.id,
+        b.church.name
+      );
       overdue += res.overdue.length;
       dueSoon += res.dueSoon.length;
     }
@@ -160,11 +164,11 @@ export const HomePage: React.FC = () => {
       {/* Welcome Bar */}
       <div className="app-section neon-glow-cyan px-4 py-3.5 sm:px-5 sm:py-4">
         <p className="text-base font-bold tracking-tight text-slate-900 dark:text-white sm:text-lg">
-          {getGreetingPrefix()},{' '}
+          {t(getGreetingKey())},{' '}
           <span className="text-[#0F766E] dark:text-[#2DD4BF]">{displayName}</span>
         </p>
         <p className="mt-0.5 text-xs font-medium text-slate-500 dark:text-[#94A3B8] sm:text-sm">
-          Welcome to Ministry Care
+          {t('home.welcomeToApp')}
         </p>
       </div>
 

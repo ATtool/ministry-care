@@ -24,11 +24,13 @@ import {
   type VisitPurpose,
 } from '../types';
 import {
-  computeVisitReminders,
-  makeMemberMapsLink,
+  computeFamilyVisitReminders,
+  groupMembersByFamily,
   makeTelLink,
   makeWhatsAppLink,
   todayISO,
+  type FamilyGroup,
+  type FamilyVisitReminderItem,
 } from '../utils/helpers';
 
 type VisitsTab = 'needs' | 'history' | 'log';
@@ -49,10 +51,10 @@ export const VisitsPage: React.FC = () => {
     ['needs', 'history', 'log'].includes(initialTab) ? initialTab : 'needs'
   );
 
-  // Quick Log Visit state
+  // Quick Log Visit state (Family-level)
   const [logChurchId, setLogChurchId] = useState('');
-  const [logMemberId, setLogMemberId] = useState('');
-  const [memberQuery, setMemberQuery] = useState('');
+  const [logFamilyKey, setLogFamilyKey] = useState('');
+  const [familyQuery, setFamilyQuery] = useState('');
   const [visitDate, setVisitDate] = useState(todayISO());
   const [purpose, setPurpose] = useState<VisitPurpose>('Regular Visit');
   const [notes, setNotes] = useState('');
@@ -65,20 +67,6 @@ export const VisitsPage: React.FC = () => {
   const [historyStart, setHistoryStart] = useState('');
   const [historyEnd, setHistoryEnd] = useState('');
 
-  // Handle deep links (?tab=log&churchId=...&memberId=...&purpose=...)
-  useEffect(() => {
-    const qTab = searchParams.get('tab') as VisitsTab | null;
-    const qChurch = searchParams.get('churchId');
-    const qMember = searchParams.get('memberId');
-    const qPurpose = searchParams.get('purpose') as VisitPurpose | null;
-    if (qTab && ['needs', 'history', 'log'].includes(qTab)) {
-      setActiveTab(qTab);
-    }
-    if (qChurch) setLogChurchId(qChurch);
-    if (qMember) setLogMemberId(qMember);
-    if (qPurpose && VISIT_PURPOSES.includes(qPurpose)) setPurpose(qPurpose);
-  }, [searchParams]);
-
   const scopedBundles = useMemo(() => {
     if (selectedChurchId === 'all') return bundles;
     return bundles.filter((b) => b.church.id === selectedChurchId);
@@ -90,12 +78,60 @@ export const VisitsPage: React.FC = () => {
     }
   }, [logChurchId, scopedBundles]);
 
+  const activeLogBundle = useMemo(
+    () =>
+      bundles.find((b) => b.church.id === logChurchId) ||
+      scopedBundles[0] ||
+      null,
+    [bundles, logChurchId, scopedBundles]
+  );
+
+  const activeFamilies = useMemo(() => {
+    if (!activeLogBundle) return [];
+    return groupMembersByFamily(activeLogBundle.members);
+  }, [activeLogBundle]);
+
+  // Handle deep links (?tab=log&churchId=...&familyId=...&memberId=...&purpose=...)
+  useEffect(() => {
+    const qTab = searchParams.get('tab') as VisitsTab | null;
+    const qChurch = searchParams.get('churchId');
+    const qFamily = searchParams.get('familyId');
+    const qMember = searchParams.get('memberId');
+    const qPurpose = searchParams.get('purpose') as VisitPurpose | null;
+    if (qTab && ['needs', 'history', 'log'].includes(qTab)) {
+      setActiveTab(qTab);
+    }
+    if (qChurch) setLogChurchId(qChurch);
+    if (qPurpose && VISIT_PURPOSES.includes(qPurpose)) setPurpose(qPurpose);
+
+    const targetBundle =
+      (qChurch && bundles.find((b) => b.church.id === qChurch)) ||
+      activeLogBundle;
+    if (targetBundle && (qFamily || qMember)) {
+      const fams = groupMembersByFamily(targetBundle.members);
+      const matched =
+        (qFamily &&
+          fams.find(
+            (f) => f.familyId === qFamily || f.familyKey === qFamily
+          )) ||
+        (qMember &&
+          fams.find((f) => f.members.some((m) => m.id === qMember)));
+      if (matched) {
+        setLogFamilyKey(matched.familyKey);
+      }
+    }
+  }, [searchParams, bundles, activeLogBundle]);
+
   const { overdueList, dueSoonList } = useMemo(() => {
-    const overdue: ReturnType<typeof computeVisitReminders>['overdue'] = [];
-    const dueSoon: ReturnType<typeof computeVisitReminders>['dueSoon'] = [];
+    const overdue: FamilyVisitReminderItem[] = [];
+    const dueSoon: FamilyVisitReminderItem[] = [];
     for (const b of scopedBundles) {
       if (b.myRole !== 'Owner' && !b.myPermissions.can_view_visits) continue;
-      const res = computeVisitReminders(b.members, b.church.id, b.church.name);
+      const res = computeFamilyVisitReminders(
+        b.members,
+        b.church.id,
+        b.church.name
+      );
       overdue.push(...res.overdue);
       dueSoon.push(...res.dueSoon);
     }
@@ -103,8 +139,11 @@ export const VisitsPage: React.FC = () => {
   }, [scopedBundles]);
 
   const historyVisits = useMemo(() => {
-    const items: (HouseVisit & { churchId: string; churchName: string; isOwner: boolean })[] =
-      [];
+    const items: (HouseVisit & {
+      churchId: string;
+      churchName: string;
+      isOwner: boolean;
+    })[] = [];
     for (const b of scopedBundles) {
       if (b.myRole !== 'Owner' && !b.myPermissions.can_view_visits) continue;
       for (const v of b.visits) {
@@ -122,30 +161,29 @@ export const VisitsPage: React.FC = () => {
     return items.sort((a, b) => b.visit_date.localeCompare(a.visit_date));
   }, [scopedBundles, historyPurpose, historyStart, historyEnd]);
 
-  const activeLogBundle = useMemo(
-    () => bundles.find((b) => b.church.id === logChurchId) || scopedBundles[0] || null,
-    [bundles, logChurchId, scopedBundles]
-  );
-
-  const filteredLogMembers = useMemo(() => {
-    if (!activeLogBundle) return [];
-    const q = memberQuery.trim().toLowerCase();
-    return activeLogBundle.members.filter(
-      (m) =>
-        !q ||
-        m.name.toLowerCase().includes(q) ||
-        m.village.toLowerCase().includes(q)
+  const filteredLogFamilies = useMemo(() => {
+    const q = familyQuery.trim().toLowerCase();
+    if (!q) return activeFamilies;
+    return activeFamilies.filter(
+      (f) =>
+        f.headName.toLowerCase().includes(q) ||
+        f.address.toLowerCase().includes(q) ||
+        f.members.some((m) => m.name.toLowerCase().includes(q))
     );
-  }, [activeLogBundle, memberQuery]);
+  }, [activeFamilies, familyQuery]);
 
-  const selectedLogMember = useMemo(() => {
-    if (!activeLogBundle || !logMemberId) return null;
-    return activeLogBundle.members.find((m) => m.id === logMemberId) || null;
-  }, [activeLogBundle, logMemberId]);
+  const selectedLogFamily: FamilyGroup | null = useMemo(() => {
+    if (!logFamilyKey) return null;
+    return activeFamilies.find((f) => f.familyKey === logFamilyKey) || null;
+  }, [activeFamilies, logFamilyKey]);
 
-  const openQuickLogFor = (churchId: string, memberId: string, presetPurpose: VisitPurpose = 'Regular Visit') => {
+  const openQuickLogForFamily = (
+    churchId: string,
+    familyKey: string,
+    presetPurpose: VisitPurpose = 'Regular Visit'
+  ) => {
     setLogChurchId(churchId);
-    setLogMemberId(memberId);
+    setLogFamilyKey(familyKey);
     setPurpose(presetPurpose);
     setVisitDate(todayISO());
     setNotes('');
@@ -156,7 +194,7 @@ export const VisitsPage: React.FC = () => {
 
   const handleSaveVisit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!activeLogBundle || !selectedLogMember || !firebaseUser) return;
+    if (!activeLogBundle || !selectedLogFamily || !firebaseUser) return;
 
     const isOwner = activeLogBundle.myRole === 'Owner';
     if (!isOwner && !managerNote.trim()) {
@@ -164,11 +202,17 @@ export const VisitsPage: React.FC = () => {
       return;
     }
 
+    const familyDisplayName = selectedLogFamily.isMultiMember
+      ? t('family.familyTitle', { name: selectedLogFamily.headName })
+      : selectedLogFamily.headName;
+
     setSaving(true);
     try {
       const input = {
-        member_id: selectedLogMember.id,
-        member_name: selectedLogMember.name,
+        family_id: selectedLogFamily.familyId,
+        family_name: familyDisplayName,
+        member_id: selectedLogFamily.headMember.id,
+        member_name: familyDisplayName,
         visit_date: visitDate,
         purpose,
         notes,
@@ -179,8 +223,12 @@ export const VisitsPage: React.FC = () => {
           churchId: activeLogBundle.church.id,
           input,
           loggedByUid: firebaseUser.uid,
-          loggedByName: profile?.display_name || firebaseUser.displayName || 'Pastor',
-          currentMemberLastVisit: selectedLogMember.last_visit_date,
+          loggedByName:
+            profile?.display_name || firebaseUser.displayName || 'Pastor',
+          householdMembers: selectedLogFamily.members.map((m) => ({
+            id: m.id,
+            last_visit_date: m.last_visit_date,
+          })),
         });
         showToast(t('common.saved'));
       } else {
@@ -188,8 +236,10 @@ export const VisitsPage: React.FC = () => {
           churchId: activeLogBundle.church.id,
           churchName: activeLogBundle.church.name,
           input,
+          familyMemberIds: selectedLogFamily.members.map((m) => m.id),
           submittedByUid: firebaseUser.uid,
-          submittedByName: profile?.display_name || firebaseUser.displayName || 'Manager',
+          submittedByName:
+            profile?.display_name || firebaseUser.displayName || 'Manager',
           submittedByRole: activeLogBundle.myRole,
           managerNote,
         });
@@ -198,7 +248,7 @@ export const VisitsPage: React.FC = () => {
       setNotes('');
       setNextFollowupDate('');
       setManagerNote('');
-      setLogMemberId('');
+      setLogFamilyKey('');
       setActiveTab('history');
     } catch {
       showToast(t('common.errorGeneric'), 'error');
@@ -215,6 +265,106 @@ export const VisitsPage: React.FC = () => {
     } catch {
       showToast(t('common.errorGeneric'), 'error');
     }
+  };
+
+  const renderFamilyReminderCard = (
+    item: FamilyVisitReminderItem,
+    tone: 'red' | 'amber'
+  ) => {
+    const familyTitle = item.isMultiMember
+      ? t('family.familyTitle', { name: item.headName })
+      : item.headName;
+    const isRed = tone === 'red';
+
+    return (
+      <div
+        key={`${item.churchId}_${item.familyKey}`}
+        className={`app-section ${isRed ? 'neon-glow-red' : 'neon-glow-amber'} flex items-center justify-between gap-2 px-3.5 py-2.5 sm:px-4 sm:py-3`}
+      >
+        <div className="flex min-w-0 items-center gap-2.5">
+          <Avatar name={item.headName} size="sm" />
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">
+                {familyTitle}
+              </p>
+              {item.memberCount > 1 && (
+                <span className="rounded-full border border-white/10 bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-[#0D0E13] dark:text-[#94A3B8]">
+                  {t('church.membersCount', { count: item.memberCount })}
+                </span>
+              )}
+            </div>
+            <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-[#94A3B8]">
+              <span
+                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                  isRed
+                    ? 'bg-red-500/12 text-red-600 dark:bg-[#DC2626]/25 dark:text-[#F87171]'
+                    : 'bg-amber-500/12 text-amber-700 dark:bg-[#D97706]/25 dark:text-[#FCD34D]'
+                }`}
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    isRed ? 'bg-[#EF4444]' : 'bg-[#F59E0B]'
+                  }`}
+                />
+                {item.daysSince === null
+                  ? t('visits.notYetVisited')
+                  : t('common.daysAgo', { count: item.daysSince })}
+              </span>
+              {scopedBundles.length > 1 && (
+                <span className="text-[#3B82F6] dark:text-[#60A5FA]">
+                  • {item.churchName}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-1">
+          {item.phone && (
+            <a
+              href={makeTelLink(item.phone)}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-blue-500/20 bg-blue-500/10 text-[#0082E6] dark:border-[#3B82F6]/30 dark:bg-[#2563EB]/20 dark:text-[#60A5FA]"
+              aria-label={t('common.call')}
+            >
+              <Phone className="h-3.5 w-3.5" />
+            </a>
+          )}
+          {item.whatsapp && (
+            <a
+              href={makeWhatsAppLink(item.whatsapp)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-emerald-500/25 bg-emerald-500/10 text-emerald-600 dark:border-[#22C55E]/30 dark:bg-[#15803D]/25 dark:text-[#4ADE80]"
+              aria-label={t('common.whatsapp')}
+            >
+              <MessageCircle className="h-3.5 w-3.5" />
+            </a>
+          )}
+          {item.mapsUrl && (
+            <a
+              href={item.mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-cyan-500/20 bg-cyan-500/10 text-cyan-700 dark:border-[#06B6D4]/30 dark:bg-[#06B6D4]/15 dark:text-[#2DD4BF]"
+              aria-label={t('common.openMaps')}
+              title={t('common.openMaps')}
+            >
+              <MapPin className="h-3.5 w-3.5" />
+            </a>
+          )}
+          <button
+            type="button"
+            onClick={() => openQuickLogForFamily(item.churchId, item.familyKey)}
+            className="ml-0.5 inline-flex h-7 items-center gap-1 rounded-full bg-[#F59E0B] px-2.5 text-[11px] font-semibold text-[#080B11] shadow-[0_0_12px_-2px_rgba(245,158,11,0.45)] transition active:scale-95 sm:h-8 sm:px-3"
+          >
+            <Plus className="h-3 w-3" />
+            <span className="hidden sm:inline">{t('visits.logFamilyVisit')}</span>
+            <span className="sm:hidden">{t('members.logVisit')}</span>
+          </button>
+        </div>
+      </div>
+    );
   };
 
   return (
@@ -264,7 +414,7 @@ export const VisitsPage: React.FC = () => {
         </button>
       </div>
 
-      {/* Tab 1: Needs Visit */}
+      {/* Tab 1: Needs Visit (Family-Grouped) */}
       {activeTab === 'needs' && (
         <div className="space-y-3">
           {overdueList.length === 0 && dueSoonList.length === 0 ? (
@@ -283,78 +433,9 @@ export const VisitsPage: React.FC = () => {
                     {t('visits.overdueSection')} ({overdueList.length})
                   </h2>
                   <div className="space-y-2">
-                    {overdueList.map((item) => {
-                      const waPhone = item.member.whatsapp || item.member.phone;
-                      return (
-                        <div
-                          key={`${item.churchId}_${item.member.id}`}
-                          className="app-section neon-glow-red flex items-center justify-between gap-2 px-3.5 py-2.5 sm:px-4 sm:py-3"
-                        >
-                          <div className="flex min-w-0 items-center gap-2.5">
-                            <Avatar name={item.member.name} size="sm" />
-                            <div className="min-w-0">
-                              <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">
-                                {item.member.name}
-                              </p>
-                              <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-[#94A3B8]">
-                                <span className="inline-flex items-center gap-1 rounded-full bg-red-500/12 px-2 py-0.5 text-[10px] font-semibold text-red-600 dark:bg-[#DC2626]/25 dark:text-[#F87171]">
-                                  <span className="h-1.5 w-1.5 rounded-full bg-[#EF4444]" />
-                                  {item.daysSince === null
-                                    ? t('visits.notYetVisited')
-                                    : t('common.daysAgo', { count: item.daysSince })}
-                                </span>
-                                {scopedBundles.length > 1 && (
-                                  <span className="text-[#3B82F6] dark:text-[#60A5FA]">• {item.churchName}</span>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="flex shrink-0 items-center gap-1">
-                            {item.member.phone && (
-                              <a
-                                href={makeTelLink(item.member.phone)}
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-blue-500/20 bg-blue-500/10 text-[#0082E6] dark:border-[#3B82F6]/30 dark:bg-[#2563EB]/20 dark:text-[#60A5FA]"
-                                aria-label={t('common.call')}
-                              >
-                                <Phone className="h-3.5 w-3.5" />
-                              </a>
-                            )}
-                            {waPhone && (
-                              <a
-                                href={makeWhatsAppLink(waPhone)}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-emerald-500/25 bg-emerald-500/10 text-emerald-600 dark:border-[#22C55E]/30 dark:bg-[#15803D]/25 dark:text-[#4ADE80]"
-                                aria-label={t('common.whatsapp')}
-                              >
-                                <MessageCircle className="h-3.5 w-3.5" />
-                              </a>
-                            )}
-                            {makeMemberMapsLink(item.member.village) && (
-                              <a
-                                href={makeMemberMapsLink(item.member.village)!}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-cyan-500/20 bg-cyan-500/10 text-cyan-700 dark:border-[#06B6D4]/30 dark:bg-[#06B6D4]/15 dark:text-[#2DD4BF]"
-                                aria-label={t('common.openMaps')}
-                                title={t('common.openMaps')}
-                              >
-                                <MapPin className="h-3.5 w-3.5" />
-                              </a>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() => openQuickLogFor(item.churchId, item.member.id)}
-                              className="ml-0.5 inline-flex h-7 items-center gap-1 rounded-full bg-[#F59E0B] px-2.5 text-[11px] font-semibold text-[#080B11] shadow-[0_0_12px_-2px_rgba(245,158,11,0.45)] transition active:scale-95 sm:h-8 sm:px-3"
-                            >
-                              <Plus className="h-3 w-3" />
-                              <span>{t('members.logVisit')}</span>
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    })}
+                    {overdueList.map((item) =>
+                      renderFamilyReminderCard(item, 'red')
+                    )}
                   </div>
                 </div>
               )}
@@ -366,74 +447,9 @@ export const VisitsPage: React.FC = () => {
                     {t('visits.dueSoonSection')} ({dueSoonList.length})
                   </h2>
                   <div className="space-y-2">
-                    {dueSoonList.map((item) => {
-                      const waPhone = item.member.whatsapp || item.member.phone;
-                      return (
-                        <div
-                          key={`${item.churchId}_${item.member.id}`}
-                          className="app-section neon-glow-amber flex items-center justify-between gap-2 px-3.5 py-2.5 sm:px-4 sm:py-3"
-                        >
-                          <div className="flex min-w-0 items-center gap-2.5">
-                            <Avatar name={item.member.name} size="sm" />
-                            <div className="min-w-0">
-                              <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">
-                                {item.member.name}
-                              </p>
-                              <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-[#94A3B8]">
-                                <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/12 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:bg-[#D97706]/25 dark:text-[#FCD34D]">
-                                  <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B]" />
-                                  {t('common.daysAgo', { count: item.daysSince ?? 0 })}
-                                </span>
-                                {scopedBundles.length > 1 && (
-                                  <span className="text-[#3B82F6] dark:text-[#60A5FA]">• {item.churchName}</span>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="flex shrink-0 items-center gap-1">
-                            {item.member.phone && (
-                              <a
-                                href={makeTelLink(item.member.phone)}
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-blue-500/20 bg-blue-500/10 text-[#0082E6] dark:border-[#3B82F6]/30 dark:bg-[#2563EB]/20 dark:text-[#60A5FA]"
-                              >
-                                <Phone className="h-3.5 w-3.5" />
-                              </a>
-                            )}
-                            {waPhone && (
-                              <a
-                                href={makeWhatsAppLink(waPhone)}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-emerald-500/25 bg-emerald-500/10 text-emerald-600 dark:border-[#22C55E]/30 dark:bg-[#15803D]/25 dark:text-[#4ADE80]"
-                              >
-                                <MessageCircle className="h-3.5 w-3.5" />
-                              </a>
-                            )}
-                            {makeMemberMapsLink(item.member.village) && (
-                              <a
-                                href={makeMemberMapsLink(item.member.village)!}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-cyan-500/20 bg-cyan-500/10 text-cyan-700 dark:border-[#06B6D4]/30 dark:bg-[#06B6D4]/15 dark:text-[#2DD4BF]"
-                                aria-label={t('common.openMaps')}
-                                title={t('common.openMaps')}
-                              >
-                                <MapPin className="h-3.5 w-3.5" />
-                              </a>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() => openQuickLogFor(item.churchId, item.member.id)}
-                              className="ml-0.5 inline-flex h-7 items-center gap-1 rounded-full bg-[#F59E0B] px-2.5 text-[11px] font-semibold text-[#080B11] shadow-[0_0_12px_-2px_rgba(245,158,11,0.45)] transition active:scale-95 sm:h-8 sm:px-3"
-                            >
-                              <Plus className="h-3 w-3" />
-                              <span>{t('members.logVisit')}</span>
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    })}
+                    {dueSoonList.map((item) =>
+                      renderFamilyReminderCard(item, 'amber')
+                    )}
                   </div>
                 </div>
               )}
@@ -492,7 +508,7 @@ export const VisitsPage: React.FC = () => {
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-sm font-semibold text-slate-900 dark:text-white">
-                          {v.member_name}
+                          {v.family_name || v.member_name}
                         </span>
                         <span className="rounded-full border border-[#06B6D4]/30 bg-cyan-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-[#0070CC] dark:bg-[#06B6D4]/20 dark:text-[#2DD4BF]">
                           {t(`visits.purposes.${v.purpose}`)}
@@ -532,7 +548,7 @@ export const VisitsPage: React.FC = () => {
         </div>
       )}
 
-      {/* Tab 3: Quick Log Visit */}
+      {/* Tab 3: Quick Log Visit (Family-level batch update) */}
       {activeTab === 'log' && (
         <form
           onSubmit={handleSaveVisit}
@@ -540,14 +556,14 @@ export const VisitsPage: React.FC = () => {
         >
           {bundles.length > 1 && (
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-500 dark:text-zinc-400">
+              <label className="mb-1 block text-xs font-medium text-slate-500 dark:text-[#94A3B8]">
                 {t('visits.selectChurch')}
               </label>
               <select
                 value={activeLogBundle?.church.id || ''}
                 onChange={(e) => {
                   setLogChurchId(e.target.value);
-                  setLogMemberId('');
+                  setLogFamilyKey('');
                 }}
                 className="app-input"
               >
@@ -561,34 +577,46 @@ export const VisitsPage: React.FC = () => {
           )}
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-500 dark:text-zinc-400">
-              {t('visits.selectMember')} *
+            <label className="mb-1 block text-xs font-medium text-slate-500 dark:text-[#94A3B8]">
+              {t('visits.selectFamily')} *
             </label>
             <input
               type="text"
-              value={memberQuery}
-              onChange={(e) => setMemberQuery(e.target.value)}
+              value={familyQuery}
+              onChange={(e) => setFamilyQuery(e.target.value)}
               placeholder={t('common.search')}
               className="app-input mb-2"
             />
             <select
               required
-              value={logMemberId}
-              onChange={(e) => setLogMemberId(e.target.value)}
+              value={logFamilyKey}
+              onChange={(e) => setLogFamilyKey(e.target.value)}
               className="app-input"
             >
-              <option value="">-- {t('visits.selectMember')} --</option>
-              {filteredLogMembers.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.name} {m.village ? `(${m.village})` : ''}
-                </option>
-              ))}
+              <option value="">-- {t('visits.selectFamily')} --</option>
+              {filteredLogFamilies.map((f) => {
+                const label = f.isMultiMember
+                  ? `${t('family.familyTitle', { name: f.headName })} (${f.members.length})`
+                  : f.headName;
+                return (
+                  <option key={f.familyKey} value={f.familyKey}>
+                    {label}
+                  </option>
+                );
+              })}
             </select>
+            {selectedLogFamily && selectedLogFamily.members.length > 1 && (
+              <p className="mt-1.5 text-[11px] font-medium text-amber-700 dark:text-[#FCD34D]">
+                {t('visits.familyBatchHint', {
+                  count: selectedLogFamily.members.length,
+                })}
+              </p>
+            )}
           </div>
 
           <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-500 dark:text-zinc-400">
+              <label className="mb-1 block text-xs font-medium text-slate-500 dark:text-[#94A3B8]">
                 {t('visits.visitDate')}
               </label>
               <input
@@ -600,7 +628,7 @@ export const VisitsPage: React.FC = () => {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-500 dark:text-zinc-400">
+              <label className="mb-1 block text-xs font-medium text-slate-500 dark:text-[#94A3B8]">
                 {t('visits.nextFollowup')}
               </label>
               <input
@@ -664,7 +692,7 @@ export const VisitsPage: React.FC = () => {
 
           <button
             type="submit"
-            disabled={saving || !selectedLogMember}
+            disabled={saving || !selectedLogFamily}
             className="app-btn-primary h-10 w-full text-sm sm:h-11"
           >
             {saving

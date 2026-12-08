@@ -153,6 +153,8 @@ export function getUpcomingSpecialDays(
     return null;
   };
 
+  const seenFamilyAnniversaries = new Set<string>();
+
   for (const entry of membersWithChurch) {
     const b = checkDate(entry.member.birth_date);
     if (b) {
@@ -165,8 +167,16 @@ export function getUpcomingSpecialDays(
         displayDate: b.displayDate,
       });
     }
-    const a = checkDate(entry.member.anniversary_date);
+    const marriageStr = entry.member.marriage_date || entry.member.anniversary_date;
+    const a = checkDate(marriageStr);
     if (a) {
+      const famKey = entry.member.family_id?.trim()
+        ? `${entry.churchId}_${entry.member.family_id.trim()}`
+        : null;
+      if (famKey && seenFamilyAnniversaries.has(famKey)) {
+        continue;
+      }
+      if (famKey) seenFamilyAnniversaries.add(famKey);
       items.push({
         member: entry.member,
         churchId: entry.churchId,
@@ -356,7 +366,7 @@ export function computeChurchSummaryCache(
 ): ChurchSummaryCache {
   const regularCount = members.filter((m) => m.attendance_category === 'Regular').length;
   const att = computeAbsenteeAlerts(members, sessions, churchId, churchName);
-  const vis = computeVisitReminders(members, churchId, churchName);
+  const vis = computeFamilyVisitReminders(members, churchId, churchName);
   const pendingCount = pendingChanges.filter((p) => p.status === 'pending').length;
 
   return {
@@ -474,4 +484,231 @@ export function makeMemberMapsLink(locationValue?: string | null): string | null
     return trimmed;
   }
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(trimmed)}`;
+}
+
+export function getMemberRawLocation(
+  member: Pick<Member, 'maps_link' | 'village'>
+): string {
+  return (member.maps_link || member.village || '').trim();
+}
+
+export function getMemberMapsLink(
+  member: Pick<Member, 'maps_link' | 'village'>
+): string | null {
+  return makeMemberMapsLink(getMemberRawLocation(member));
+}
+
+export function getMemberMarriageDate(
+  member: Pick<Member, 'marriage_date' | 'anniversary_date'>
+): string {
+  return (member.marriage_date || member.anniversary_date || '').trim();
+}
+
+export function getMemberFamilyKey(member: Member): string {
+  if (member.family_id && member.family_id.trim()) {
+    return `id:${member.family_id.trim()}`;
+  }
+  if (member.family_head && member.family_head.trim()) {
+    return `head:${member.family_head.trim().toLowerCase()}`;
+  }
+  return `solo:${member.id}`;
+}
+
+export interface FamilyGroup {
+  familyKey: string;
+  familyId: string;
+  headName: string;
+  isMultiMember: boolean;
+  headMember: Member;
+  members: Member[];
+  address: string;
+  rawLocation: string;
+  mapsUrl: string | null;
+  phone: string;
+  whatsapp: string;
+}
+
+const ROLE_ORDER: Record<string, number> = {
+  Head: 0,
+  Spouse: 1,
+  Child: 2,
+};
+
+export function groupMembersByFamily(members: Member[]): FamilyGroup[] {
+  const map = new Map<string, Member[]>();
+  for (const m of members) {
+    const key = getMemberFamilyKey(m);
+    const arr = map.get(key) || [];
+    arr.push(m);
+    map.set(key, arr);
+  }
+
+  const groups: FamilyGroup[] = [];
+  for (const [familyKey, rawMembers] of map.entries()) {
+    const sorted = [...rawMembers].sort((a, b) => {
+      const ra = ROLE_ORDER[a.family_role || ''] ?? 3;
+      const rb = ROLE_ORDER[b.family_role || ''] ?? 3;
+      if (ra !== rb) return ra - rb;
+      return a.name.localeCompare(b.name);
+    });
+
+    const headMember =
+      sorted.find((m) => m.family_role === 'Head') ||
+      sorted.find(
+        (m) =>
+          m.family_head &&
+          m.name.trim().toLowerCase() === m.family_head.trim().toLowerCase()
+      ) ||
+      sorted[0];
+
+    const headName = (headMember.family_head || headMember.name).trim();
+    const isMultiMember =
+      sorted.length > 1 ||
+      Boolean(
+        headMember.family_id &&
+          headMember.marital_status &&
+          headMember.marital_status !== 'Single'
+      );
+
+    const familyId =
+      sorted.find((m) => m.family_id && m.family_id.trim())?.family_id?.trim() ||
+      headMember.id;
+
+    const address =
+      headMember.address?.trim() ||
+      sorted.find((m) => m.address?.trim())?.address?.trim() ||
+      '';
+
+    const rawLocation =
+      getMemberRawLocation(headMember) ||
+      sorted.map((m) => getMemberRawLocation(m)).find(Boolean) ||
+      '';
+
+    const mapsUrl = makeMemberMapsLink(rawLocation);
+    const phone =
+      headMember.phone?.trim() ||
+      sorted.find((m) => m.phone?.trim())?.phone?.trim() ||
+      '';
+    const whatsapp =
+      headMember.whatsapp?.trim() ||
+      headMember.phone?.trim() ||
+      sorted.find((m) => (m.whatsapp || m.phone)?.trim())?.whatsapp?.trim() ||
+      phone;
+
+    groups.push({
+      familyKey,
+      familyId,
+      headName,
+      isMultiMember,
+      headMember,
+      members: sorted,
+      address,
+      rawLocation,
+      mapsUrl,
+      phone,
+      whatsapp,
+    });
+  }
+
+  return groups.sort((a, b) => a.headName.localeCompare(b.headName));
+}
+
+export interface FamilyVisitReminderItem {
+  familyKey: string;
+  familyId: string;
+  headName: string;
+  isMultiMember: boolean;
+  memberCount: number;
+  regularMemberCount: number;
+  headMember: Member;
+  members: Member[];
+  churchId: string;
+  churchName: string;
+  daysSince: number | null;
+  lastVisitDate: string;
+  status: 'overdue' | 'due_soon';
+  mapsUrl: string | null;
+  phone: string;
+  whatsapp: string;
+  address: string;
+}
+
+export function computeFamilyVisitReminders(
+  members: Member[],
+  churchId: string,
+  churchName: string
+): {
+  overdue: FamilyVisitReminderItem[];
+  dueSoon: FamilyVisitReminderItem[];
+} {
+  const families = groupMembersByFamily(members);
+  const overdue: FamilyVisitReminderItem[] = [];
+  const dueSoon: FamilyVisitReminderItem[] = [];
+
+  for (const fam of families) {
+    const regularMembers = fam.members.filter(
+      (m) => m.attendance_category === 'Regular'
+    );
+    if (regularMembers.length === 0) continue;
+
+    // Most recent visit across anyone in the household
+    let latestVisit = '';
+    for (const m of fam.members) {
+      if (m.last_visit_date && m.last_visit_date > latestVisit) {
+        latestVisit = m.last_visit_date;
+      }
+    }
+
+    const days = daysSinceDate(latestVisit);
+    if (days === null || days >= 31) {
+      overdue.push({
+        familyKey: fam.familyKey,
+        familyId: fam.familyId,
+        headName: fam.headName,
+        isMultiMember: fam.isMultiMember,
+        memberCount: fam.members.length,
+        regularMemberCount: regularMembers.length,
+        headMember: fam.headMember,
+        members: fam.members,
+        churchId,
+        churchName,
+        daysSince: days,
+        lastVisitDate: latestVisit,
+        status: 'overdue',
+        mapsUrl: fam.mapsUrl,
+        phone: fam.phone,
+        whatsapp: fam.whatsapp,
+        address: fam.address,
+      });
+    } else if (days >= 15) {
+      dueSoon.push({
+        familyKey: fam.familyKey,
+        familyId: fam.familyId,
+        headName: fam.headName,
+        isMultiMember: fam.isMultiMember,
+        memberCount: fam.members.length,
+        regularMemberCount: regularMembers.length,
+        headMember: fam.headMember,
+        members: fam.members,
+        churchId,
+        churchName,
+        daysSince: days,
+        lastVisitDate: latestVisit,
+        status: 'due_soon',
+        mapsUrl: fam.mapsUrl,
+        phone: fam.phone,
+        whatsapp: fam.whatsapp,
+        address: fam.address,
+      });
+    }
+  }
+
+  overdue.sort((a, b) => {
+    if (a.daysSince === null && b.daysSince !== null) return -1;
+    if (a.daysSince !== null && b.daysSince === null) return 1;
+    return (b.daysSince ?? 9999) - (a.daysSince ?? 9999);
+  });
+  dueSoon.sort((a, b) => (b.daysSince ?? 0) - (a.daysSince ?? 0));
+
+  return { overdue, dueSoon };
 }

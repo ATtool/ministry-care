@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  Languages,
   LogOut,
   Mail,
   Moon,
@@ -15,6 +16,8 @@ export const SettingsPage: React.FC = () => {
   const {
     theme,
     setTheme,
+    language,
+    setLanguage,
     profile,
     firebaseUser,
     signOut,
@@ -55,6 +58,40 @@ export const SettingsPage: React.FC = () => {
           >
             <Sun className="h-3.5 w-3.5" />
             <span>{t('settings.dayMode')}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Language */}
+      <div className="app-section neon-glow-amber p-4">
+        <div className="mb-2.5 flex items-center gap-2">
+          <Languages className="h-4 w-4 text-amber-600 dark:text-[#FCD34D]" />
+          <h2 className="text-xs font-semibold text-slate-900 dark:text-white sm:text-sm">
+            {t('settings.language')}
+          </h2>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => setLanguage('en')}
+            className={`flex h-9 items-center justify-center rounded-full text-xs font-semibold transition sm:h-10 sm:text-sm ${
+              language === 'en'
+                ? 'bg-[#14B8A6] text-[#080B11] shadow-[0_0_15px_-3px_rgba(20,184,166,0.55)]'
+                : 'border border-slate-200/80 bg-[#F1F5F9] text-slate-600 dark:border-white/[0.08] dark:bg-[#0D0E13] dark:text-[#94A3B8]'
+            }`}
+          >
+            English
+          </button>
+          <button
+            type="button"
+            onClick={() => setLanguage('ta')}
+            className={`flex h-9 items-center justify-center rounded-full text-xs font-semibold transition sm:h-10 sm:text-sm ${
+              language === 'ta'
+                ? 'bg-[#14B8A6] text-[#080B11] shadow-[0_0_15px_-3px_rgba(20,184,166,0.55)]'
+                : 'border border-slate-200/80 bg-[#F1F5F9] text-slate-600 dark:border-white/[0.08] dark:bg-[#0D0E13] dark:text-[#94A3B8]'
+            }`}
+          >
+            தமிழ் (Tamil)
           </button>
         </div>
       </div>

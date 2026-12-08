@@ -35,7 +35,9 @@
     "optional": "Optional",
     "saved": "Saved successfully",
     "submittedForApproval": "Submitted for Pastor approval",
-    "errorGeneric": "Something went wrong. Please try again."
+    "errorGeneric": "Something went wrong. Please try again.",
+    "pickDate": "Pick Date",
+    "invalidDate": "Enter a valid DD/MM/YYYY date"
   },
   "days": {
     "Sunday": "Sunday",
@@ -122,6 +124,10 @@
     "pastArchiveBtn": "Past Churches Archive"
   },
   "home": {
+    "goodMorning": "Good Morning",
+    "goodAfternoon": "Good Afternoon",
+    "goodEvening": "Good Evening",
+    "welcomeToApp": "Welcome to Ministry Care",
     "pendingApprovalsTitle": "Pending Manager Approvals",
     "changesWaiting": "{{count}} Changes Waiting Review",
     "reviewNow": "Review Queue",
@@ -182,6 +188,67 @@
     "logVisit": "Log Visit",
     "deleteConfirm": "Permanently delete {{name}}? This cannot be undone."
   },
+  "location": {
+    "getCurrent": "Get Current Location",
+    "locating": "Getting GPS...",
+    "pickOnMap": "Pick on Map",
+    "testPin": "Test Pin",
+    "gpsCaptured": "GPS Pin Captured",
+    "gpsUnsupported": "GPS location is not supported on this device.",
+    "gpsPermissionDenied": "Location permission denied. Please allow GPS access or paste a Google Maps link.",
+    "gpsTimeout": "Location request timed out. Please try again or pick on map.",
+    "gpsError": "Could not capture location. Please paste a Google Maps link.",
+    "pastePlaceholder": "Paste Google Maps link or coordinates..."
+  },
+  "family": {
+    "addFamilyOrMember": "Add Family / Member",
+    "addMemberToFamily": "Add to {{name}}'s Family",
+    "addMemberToFamilyBtn": "+ Add Member",
+    "familiesLabel": "Families",
+    "familyTitle": "{{name}} & Family",
+    "primaryMemberSection": "Primary Member Details",
+    "gender": "Gender",
+    "genders": {
+      "Male": "Male",
+      "Female": "Female"
+    },
+    "maritalStatus": "Marital Status",
+    "maritalOptions": {
+      "Single": "Single",
+      "Married": "Married",
+      "Divorced": "Divorced",
+      "Widowed": "Widowed",
+      "Separated": "Separated"
+    },
+    "baptismStatus": "Baptism Status",
+    "baptismOptions": {
+      "Baptized": "Baptized",
+      "Unbaptized": "Unbaptized"
+    },
+    "marriageDate": "Marriage Date",
+    "wifeDetails": "Wife's Details",
+    "husbandDetails": "Husband's Details",
+    "inheritsAddressNote": "Inherits location & address",
+    "spouseName": "Spouse Full Name",
+    "spouseNamePlaceholder": "Enter spouse's full name (optional if not attending)",
+    "spouseNameRequired": "Please enter the spouse's full name.",
+    "childrenAttendingQuestion": "Are any children attending this same church?",
+    "addChild": "Add Child",
+    "childNumber": "Child #{{count}}",
+    "childName": "Child's Full Name",
+    "childMarital": {
+      "Unmarried": "Unmarried",
+      "Married": "Married"
+    },
+    "marriedChildCutoffNotice": "Married children form their own separate family unit with their spouse. Add them separately as a new family so their house visits stay independent.",
+    "roleLabel": "Family Role",
+    "roles": {
+      "Head": "Head",
+      "Spouse": "Spouse",
+      "Child": "Child"
+    },
+    "saveFamilyMember": "Save Family / Member"
+  },
   "visits": {
     "title": "House Visiting Record",
     "needsVisitTab": "Needs Visit",
@@ -194,6 +261,9 @@
     "noHistory": "No house visits recorded yet.",
     "selectChurch": "Church",
     "selectMember": "Select Member",
+    "selectFamily": "Select Family / Household",
+    "logFamilyVisit": "Log Family Visit",
+    "familyBatchHint": "Logging this visit will update the last visit date for all {{count}} members in this family.",
     "visitDate": "Visit Date",
     "purpose": "Visit Purpose",
     "notes": "Pastoral Visit Notes",

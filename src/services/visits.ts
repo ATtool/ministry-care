@@ -3,6 +3,8 @@ import { db } from './firebase';
 import type { HouseVisit, PendingChange, VisitPurpose } from '../types';
 
 export interface VisitFormInput {
+  family_id?: string;
+  family_name?: string;
   member_id: string;
   member_name: string;
   visit_date: string;
@@ -17,13 +19,15 @@ export async function logHouseVisitDirect(params: {
   loggedByUid: string;
   loggedByName: string;
   currentMemberLastVisit?: string;
+  householdMembers?: { id: string; last_visit_date?: string }[];
 }): Promise<HouseVisit> {
   const visitRef = doc(collection(db, 'churches', params.churchId, 'house_visits'));
-  const memberRef = doc(db, 'churches', params.churchId, 'members', params.input.member_id);
   const now = new Date().toISOString();
 
   const visit: HouseVisit = {
     id: visitRef.id,
+    family_id: params.input.family_id?.trim() || undefined,
+    family_name: params.input.family_name?.trim() || undefined,
     member_id: params.input.member_id,
     member_name: params.input.member_name,
     visit_date: params.input.visit_date,
@@ -35,18 +39,35 @@ export async function logHouseVisitDirect(params: {
     created_at: now,
   };
 
-  const batch = writeBatch(db);
-  batch.set(visitRef, visit);
+  const firestoreVisit: Record<string, unknown> = {
+    ...visit,
+    family_id: visit.family_id || null,
+    family_name: visit.family_name || null,
+  };
 
-  // Only advance member.last_visit_date if this visit is newer or none recorded
-  if (
-    !params.currentMemberLastVisit ||
-    params.input.visit_date >= params.currentMemberLastVisit
-  ) {
-    batch.update(memberRef, {
-      last_visit_date: params.input.visit_date,
-      updated_at: now,
-    });
+  const batch = writeBatch(db);
+  batch.set(visitRef, firestoreVisit);
+
+  const targets =
+    params.householdMembers && params.householdMembers.length > 0
+      ? params.householdMembers
+      : [
+          {
+            id: params.input.member_id,
+            last_visit_date: params.currentMemberLastVisit,
+          },
+        ];
+
+  const seenIds = new Set<string>();
+  for (const m of targets) {
+    if (!m.id || seenIds.has(m.id)) continue;
+    seenIds.add(m.id);
+    if (!m.last_visit_date || params.input.visit_date >= m.last_visit_date) {
+      batch.update(doc(db, 'churches', params.churchId, 'members', m.id), {
+        last_visit_date: params.input.visit_date,
+        updated_at: now,
+      });
+    }
   }
 
   await batch.commit();
@@ -57,6 +78,7 @@ export async function proposeHouseVisit(params: {
   churchId: string;
   churchName: string;
   input: VisitFormInput;
+  familyMemberIds?: string[];
   submittedByUid: string;
   submittedByName: string;
   submittedByRole: string;
@@ -65,12 +87,17 @@ export async function proposeHouseVisit(params: {
   const ref = doc(collection(db, 'churches', params.churchId, 'pending_changes'));
   const now = new Date().toISOString();
   const afterData: Record<string, unknown> = {
+    family_id: params.input.family_id?.trim() || null,
+    family_name: params.input.family_name?.trim() || null,
     member_id: params.input.member_id,
     member_name: params.input.member_name,
     visit_date: params.input.visit_date,
     purpose: params.input.purpose,
     notes: params.input.notes.trim(),
     next_followup_date: params.input.next_followup_date,
+    ...(params.familyMemberIds && params.familyMemberIds.length > 0
+      ? { family_member_ids: params.familyMemberIds }
+      : {}),
   };
 
   const change: PendingChange = {
@@ -82,7 +109,7 @@ export async function proposeHouseVisit(params: {
     action_type: 'create',
     before_data: null,
     after_data: afterData,
-    changed_fields: Object.keys(afterData),
+    changed_fields: Object.keys(afterData).filter((k) => k !== 'family_member_ids'),
     submitted_by_uid: params.submittedByUid,
     submitted_by_name: params.submittedByName,
     submitted_by_role: params.submittedByRole,

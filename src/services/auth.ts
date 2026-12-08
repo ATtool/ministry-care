@@ -64,9 +64,10 @@ export async function ensureUserProfile(user: User): Promise<UserProfile> {
   }
 
   let savedTheme: ThemeMode = 'dark';
-  const savedLang: LanguageCode = 'en';
+  let savedLang: LanguageCode = 'en';
   try {
     if (localStorage.getItem('theme') === 'light') savedTheme = 'light';
+    if (localStorage.getItem('mc_language') === 'ta') savedLang = 'ta';
   } catch {
     // ignore storage errors
   }
